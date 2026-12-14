@@ -1,0 +1,1043 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8fafc">
+  <meta name="description" content="Track household deliveries and daily services, calculate monthly bills, and share a clear payment slip.">
+  <title>HomeTally — Daily service tracker</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='13' fill='%23065b45'/%3E%3Cpath d='M11 23 24 12l13 11v12a2 2 0 0 1-2 2H13a2 2 0 0 1-2-2zM19 27l4 4 7-8' fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <script defer src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root{color-scheme:light;--ink:#152821;--muted:#51655d;--green:#075b44;--deep:#0d382d;--border:#e0e9e4;--paper:#fff;--bg:#f8fafc;--normal-bg:#e6f6ea;--normal-ink:#17613a;--extra-bg:#e9f1ff;--extra-ink:#204f9e;--skip-bg:#fcecee;--skip-ink:#952c45;--radius:25px;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    *,*::before,*::after{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.5}a{color:inherit;text-decoration:none}h1,h2,h3,p,dl,dd{margin:0}button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #347bc2;outline-offset:3px}[hidden]{display:none!important}svg{width:19px;height:19px;flex:none;vertical-align:middle}.shell{width:min(100% - 32px,1176px);margin-inline:auto}
+    .site-header{background:#fff;border-bottom:1px solid var(--border)}.header-inner{min-height:78px;display:flex;align-items:center;justify-content:space-between;gap:12px 24px;padding-block:12px;flex-wrap:wrap}.brand{display:flex;gap:11px;align-items:center;min-width:0}.brand-mark{background:var(--green);color:#fff;border-radius:13px;width:44px;height:44px;display:grid;place-items:center;flex:none}.brand-mark svg{width:25px;height:25px}.brand-title{font-size:1.32rem;font-weight:800;letter-spacing:-.055em;line-height:1.12}.brand-note{font-size:.77rem;color:var(--muted);font-weight:600;margin-top:3px}.header-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.header-select{position:relative}.header-select select{height:44px;appearance:none;background:white;border:1px solid var(--border);border-radius:11px;padding:0 28px 0 10px;font-size:.81rem;font-weight:700;cursor:pointer}.header-select svg,.field-select svg{width:14px;height:14px;position:absolute;right:8px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--muted)}
+    .button{min-height:44px;border:1px solid transparent;border-radius:12px;padding:9px 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:.88rem;line-height:1.25;font-weight:750;text-align:center;transition:background .16s,border-color .16s,transform .16s;white-space:normal}.button:active,.day:active,.tab:active{transform:scale(.96)}.button:disabled:active{transform:none}.primary{background:var(--green);color:white}.primary:hover{background:#064735}.secondary{background:white;border-color:#d8e5dd;color:#234337}.secondary:hover{background:#eff7f2;border-color:#b6d2c2}.ghost{background:transparent;color:#3b5248}.ghost:hover{background:#edf4ef}.danger{background:#a02d47;color:white}.danger:hover{background:#85243b}.icon-button{width:44px;padding:0;flex:none}.icon-button span{font-size:1.38rem;line-height:1}.button.full{width:100%}
+    main.shell{padding-top:28px;padding-bottom:35px}.hero{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 93% 58%,#196950 0%,transparent 52%),linear-gradient(105deg,#10372e,#124837);border-radius:28px;color:#fff;min-height:208px;padding:29px 34px;display:flex;align-items:center}.hero-copy{max-width:610px;position:relative;z-index:1}.hero-tag{display:inline-flex;gap:7px;align-items:center;background:#ffffff17;border:1px solid #ffffff32;border-radius:100px;color:#dbf7e8;padding:4px 10px;font-size:.76rem;font-weight:700}.hero-tag svg{width:14px;height:14px}.hero h1{font-size:clamp(2rem,4.4vw,3.1rem);line-height:1.1;letter-spacing:-.055em;font-weight:800;margin:12px 0 9px}.hero p{color:#d1e8df;font-size:clamp(.93rem,1.8vw,1.03rem);max-width:450px}.hero-art{width:292px;height:210px;position:absolute;right:28px;top:50%;transform:translateY(-50%);pointer-events:none}.orbit{position:absolute;border:1px solid #a2e6c347;border-radius:50%;width:270px;height:270px;right:-7px;top:-24px}.orbit.small{width:216px;height:216px;right:20px;top:3px}.illustration{position:absolute;right:52px;top:34px;width:157px;background:#f2fcf6;border-radius:17px;padding:12px;transform:rotate(-12deg);box-shadow:0 13px 30px #03291d55;color:#135840}.illustration-top{display:flex;gap:7px;align-items:center;margin-bottom:10px}.illustration-top b{height:5px;width:44px;border-radius:4px;background:#afdac1}.mini-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.mini-grid span{height:22px;display:grid;place-items:center;border-radius:5px;background:#e2efe8;color:#17613a;font-size:.76rem;font-weight:800}.mini-grid .a{background:#c7efd4}.mini-grid .b{background:#dce8ff;color:#204f9e}.mini-grid .c{background:#ffdde4;color:#952c45}.art-check{position:absolute;right:24px;bottom:28px;background:#d4f781;color:#153d29;border-radius:16px;width:55px;height:55px;display:grid;place-items:center;transform:rotate(12deg);box-shadow:0 8px 20px #052f24a0}.art-check svg{width:28px;height:28px}.spark{color:#d4f781;position:absolute;font-size:23px;right:15px;top:35px}.spark.second{color:#a4e8c5;right:225px;top:141px;font-size:17px}
+    .section-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:26px 0 11px}.section-bar h2{font-size:1.18rem;letter-spacing:-.027em;font-weight:800}.section-bar .button{flex:none}.tabs{display:flex;gap:9px;overflow-x:auto;scrollbar-width:thin;padding:2px 4px 7px;margin:0 -4px 13px}.tab{flex:0 0 auto;min-height:48px;border-radius:13px;border:1px solid var(--border);background:white;padding:7px 13px;display:inline-flex;gap:8px;align-items:center;max-width:min(260px,80vw);font-size:.9rem;font-weight:750;transition:background .16s,transform .16s}.tab > span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tab[aria-selected=true]{background:#e7f6ed;border-color:#98cbb0;color:#124e37}.tab:hover{border-color:#98cbb0}.service-emoji{font-size:1.15rem;line-height:1;flex:none}.demo-label{color:#235941;background:#dff5e8;border:1px solid #a6d7bb;border-radius:99px;padding:4px 9px;font-size:.75rem;font-weight:750;white-space:nowrap}.section-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .dashboard{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(0,1fr);gap:18px;align-items:start}.panel{background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 6px 18px #163d2c06;min-width:0}.calendar{padding:20px 23px}.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.calendar-id{display:flex;gap:9px;min-width:0;align-items:center}.calendar-icon{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;background:#ecf6f0;color:#155b43}.calendar-head h2,.bill-head h2{font-size:1.24rem;font-weight:800;letter-spacing:-.038em;line-height:1.2;overflow-wrap:anywhere}.micro{font-size:.82rem;color:var(--muted);line-height:1.4;margin-top:3px}.month-nav{display:flex;align-items:center;gap:5px;flex:none}.month-nav .button,.modal-close{border-color:var(--border);background:#fff}.month-nav .button:hover,.modal-close:hover{background:#edf5f0}.legend{display:flex;align-items:center;gap:7px 13px;flex-wrap:wrap;margin:17px 0 12px;font-size:.79rem;font-weight:650;color:#40564c}.legend-item{display:inline-flex;align-items:center;gap:5px}.dot{width:8px;height:8px;border-radius:100%;display:inline-block;background:currentColor}.dot.normal{color:#25824d}.dot.extra{color:#4276c5}.dot.skip{color:#b94460}.dot.unmarked{color:#84958e}.legend .dot.normal{color:#00634a}.legend .dot.extra{color:#1e40af}.legend .dot.skip{color:#a0113b}.legend .dot.unmarked{color:#cbd5e1}.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.weekday{color:#51655d;font-size:.76rem;font-weight:700;text-align:center;padding:2px 0 5px}.day{--day-border:#cbd5e1;display:flex;position:relative;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:51px;border:1px solid var(--day-border);border-radius:11px;background:#f1f5f9;color:#334155;font-size:.94rem;font-weight:750;padding:4px 0;line-height:1.1;transition:box-shadow .16s,transform .16s}.day:hover{box-shadow:inset 0 0 0 2px #778d82}.day[aria-current=date]{box-shadow:inset 0 0 0 3px #10372e}.day[aria-current=date]:is(.normal,.extra,.skip){box-shadow:inset 0 0 0 3px #fff}.day.normal{--day-border:#10b981;background:#00634a;color:#fff;border:2px solid var(--day-border)}.day.extra{--day-border:#3b82f6;background:#1e40af;color:#fff;border:2px solid var(--day-border)}.day.skip{--day-border:#f43f5e;background:#a0113b;color:#fff;border:2px solid var(--day-border)}.day-detail{font-size:.7rem;min-height:12px;font-weight:800;line-height:1;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.day-detail:empty::after{content:'·';color:#71877a}.calendar-foot{margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}.today-button{min-height:44px;padding-inline:10px;margin-right:-6px;font-size:.79rem}
+    .bill{padding:20px}.bill-head{display:flex;align-items:center;gap:10px}.receipt-icon{background:#edf7e8;color:#2b642b}.amount-box{background:#edf7ef;border:1px solid #dceee1;border-radius:17px;padding:13px 15px;margin:15px 0 9px;color:#164735}.amount-label{font-size:.82rem;font-weight:700}.amount{font-weight:800;font-size:clamp(2rem,4vw,2.65rem);line-height:1.12;margin-top:4px;letter-spacing:-.05em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.stats{padding:0 1px;margin:4px 0 13px}.stats>div{border-bottom:1px solid #ecf0ed;display:flex;justify-content:space-between;gap:8px;padding:8px 0;font-size:.87rem}.stats dt{color:#3d5549;display:flex;align-items:center;gap:7px}.stats dd{font-weight:800;white-space:nowrap}.rate-note{font-size:.82rem;line-height:1.45;color:var(--muted);margin:0 0 14px;overflow-wrap:anywhere}.empty{min-height:340px;display:grid;place-items:center;text-align:center;padding:30px 20px}.empty-inner{max-width:440px}.empty-icon{width:62px;height:62px;display:grid;place-items:center;background:#e8f5ed;border:1px solid #d0e9da;color:var(--green);border-radius:20px;margin:0 auto 14px}.empty-icon svg{width:28px;height:28px}.empty h2{font-size:1.52rem;letter-spacing:-.04em;font-weight:800}.empty p{color:var(--muted);margin:7px 0 17px}.empty-actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}.privacy{display:flex;align-items:center;justify-content:center;gap:7px;text-align:center;margin-top:20px;color:#4c6357;font-size:.8rem}.privacy svg{width:15px;height:15px}.storage-alert{background:#fff4d7;color:#624710;border-radius:10px;padding:10px 12px;margin-top:12px;font-size:.87rem}
+    dialog{padding:0;border:1px solid var(--border);border-radius:23px;color:var(--ink);background:#fff;width:min(480px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 20px 75px #081e1760}dialog::backdrop{background:#0c261cb0}body.modal-open{overflow:hidden}.modal{padding:20px}.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:13px}.modal-title{font-size:1.42rem;font-weight:800;letter-spacing:-.04em;line-height:1.2;overflow-wrap:anywhere}.modal-close{border-radius:11px}.modal-close span{font-size:1.25rem}.modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.modal-actions>*{flex:1 1 130px}.day-action{display:flex;align-items:center;justify-content:space-between;gap:8px;border-radius:12px;padding:8px 12px;min-height:48px;border:1px solid transparent;width:100%;text-align:left;font-weight:750}.day-action span,.extra-title>span{display:flex;gap:9px;align-items:center}.day-action.normal{background:var(--normal-bg);color:var(--normal-ink)}.day-action.skip{background:var(--skip-bg);color:var(--skip-ink)}.day-action:hover,.extra-option:hover{border-color:currentColor}.day-actions{display:grid;gap:8px}.extra-group{padding:9px 11px 10px;border-radius:12px;background:var(--extra-bg);color:var(--extra-ink)}.extra-title{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:750}.extra-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:7px}.extra-option{background:#fff;border:1px solid #c5d9fa;border-radius:9px;min-height:44px;font-weight:800}.extra-option[aria-pressed=true],.day-action[aria-pressed=true]{box-shadow:inset 0 0 0 2px currentColor}.current-status{font-size:.84rem;color:var(--muted);margin:0 0 11px}.clear-action{color:#475c51;background:#f5f8f6}.form-fields{display:grid;gap:12px}.form-fields label{display:grid;gap:4px;font-size:.88rem;font-weight:750;min-width:0}.form-fields input,.form-fields select,.slip-text{min-height:44px;border:1px solid #cbdad1;border-radius:10px;padding:8px 10px;width:100%;min-width:0;background:white;font-size:1rem}.form-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}.field-select{position:relative}.field-select select{appearance:none;padding-right:25px}.emoji-picker{display:flex;gap:5px;flex-wrap:wrap}.emoji-picker button{width:44px;height:44px;border:1px solid var(--border);border-radius:10px;background:white;font-size:1.22rem}.emoji-picker button[aria-pressed=true]{background:#e6f6ec;border-color:#82bd9c}.slip-text{display:block;min-height:206px;resize:vertical;background:#f7faf8;font:normal .88rem/1.6 ui-monospace,Consolas,monospace}.toast{position:fixed;z-index:5;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);padding:10px 15px;background:#173a2f;color:white;border-radius:12px;font-size:.9rem;font-weight:700;box-shadow:0 8px 30px #0b2c2350;text-align:center}.toast:empty{display:none}
+    @media(max-width:850px){.hero-art{right:6px;transform:translateY(-50%) scale(.83);transform-origin:right center}.hero-copy{max-width:66%}.dashboard{grid-template-columns:minmax(0,1fr)}.bill{padding:20px 23px}}
+    @media(max-width:620px){.shell{width:calc(100% - 24px)}.header-inner{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:6px;row-gap:8px}.header-controls{display:contents}.header-demo{grid-column:2;grid-row:1}.fresh-button{grid-column:2;grid-row:2;justify-self:end}.header-select select{max-width:100%;height:44px}.brand-note{font-size:.72rem}.brand-title{font-size:1.22rem}.brand{gap:7px}.brand-mark{width:38px;height:38px;border-radius:11px}.brand-mark svg{width:22px;height:22px}main.shell{padding-top:14px}.hero{padding:19px 16px;min-height:165px;border-radius:21px}.hero-copy{max-width:100%}.hero h1{font-size:clamp(1.75rem,7vw,2.35rem);max-width:100%;margin-top:9px}.hero p{font-size:.92rem;max-width:35ch}.hero-art{opacity:.21;right:-106px;transform:translateY(-50%) scale(.64)}.section-bar{margin-top:18px}.calendar,.bill{padding:14px 12px}.calendar-icon{display:none}.calendar-head h2{font-size:1.15rem}.calendar-grid{gap:3px}.day{min-height:46px;border-radius:8px}.day-detail{font-size:.67rem}.legend{gap:6px 9px;margin-top:12px}.calendar-foot .micro{font-size:.77rem}.panel{border-radius:20px}.empty{min-height:290px}.empty .button{padding-inline:10px}.sheet{margin:auto 0 0;width:100%;max-width:none;border-radius:23px 23px 0 0;padding-bottom:env(safe-area-inset-bottom);max-height:94dvh}.sheet .modal{padding:17px 14px}.button{gap:6px}.header-demo,.fresh-button{padding-inline:9px}.header-demo svg,.fresh-button svg{width:16px;height:16px}}
+    @media(max-width:360px){.brand-note{display:none}.header-select select{padding-left:7px;padding-right:22px}.header-select svg{right:5px}.fresh-button{font-size:.78rem}.day{font-size:.87rem}.header-demo{font-size:.8rem}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+    .calendar-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 10px;margin-top:2px}.calendar-meta .micro{margin-top:0;overflow-wrap:anywhere}.vendor-actions,.calendar-foot-actions{display:flex;align-items:center;flex-wrap:wrap;gap:4px;max-width:100%}.vendor-actions{margin-left:auto}.vendor-actions .button{font-size:.82rem;padding-inline:9px}.vendor-actions svg,.paid-badge svg{width:15px;height:15px}.calendar-foot{flex-wrap:wrap}.calendar-foot-actions .button{max-width:100%}.fill-button{font-size:.82rem}.calendar .legend{margin-top:10px}
+    .amount-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px}.paid-badge{display:inline-flex;align-items:center;gap:5px;background:#daf0e1;color:#195338;border:1px solid #b8dec5;border-radius:99px;padding:3px 8px;font-size:.8rem;font-weight:750}.payment-toggle{margin-top:4px}.phone-field{display:grid;gap:4px}.phone-hint{color:var(--muted);font-size:.82rem;font-weight:500}.calendar-foot-actions .today-button{margin-right:0}
+    .hero-tags{display:flex;align-items:center;flex-wrap:wrap;gap:7px}.hero-tag.mom-badge{background:#f5cc8a1f;border-color:#f5cc8a59;color:#ffe6bd}.mom-badge svg{color:#ffd79a}.button.payment-toggle{border-color:#b7cfc2;border-radius:999px}
+    .calendar-column{min-width:0}.reminder-strip{display:flex;align-items:center;gap:6px 10px;margin-bottom:10px;padding:5px 6px 5px 12px;border:1px solid var(--border);border-radius:14px;background:var(--paper)}.reminder-text{flex:1;min-width:0;font-size:.88rem;font-weight:700;line-height:1.35;overflow-wrap:anywhere}.reminder-actions{display:flex;align-items:center;gap:3px;flex:none}.reminder-actions .button{font-size:.82rem;padding-inline:9px}.reminder-actions .icon-button{padding:0}
+    .form-fields input,.form-fields select{transition:border-color .16s,box-shadow .16s}.form-fields input:active,.form-fields select:active{border-color:#98cbb0;box-shadow:0 0 0 2px #e7f6ed}
+    @media(hover:hover){.day:not([aria-current=date]):hover{border-color:var(--day-border,#98cbb0);box-shadow:inset 0 0 0 1px var(--day-border,#98cbb0)}.tab[aria-selected=false]:hover{background:#edf5f0}.form-fields input:hover,.form-fields select:hover{border-color:#98cbb0}}
+    .phone-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:9px;align-items:start}.phone-code{min-width:0;display:grid;gap:8px;position:relative}.phone-options{position:absolute;bottom:calc(100% + 4px);left:0;z-index:3;width:max(100%,190px);max-width:calc(100vw - 70px);max-height:min(210px,35vh);overflow:auto;overscroll-behavior:contain;margin:0;padding:4px;list-style:none;border:1px solid var(--border);border-radius:10px;background:var(--paper);box-shadow:0 6px 18px #163d2c22}.phone-options li{padding:8px 9px;border-radius:6px;font-size:.85rem;cursor:pointer;overflow-wrap:anywhere}.phone-options li:hover,.phone-options li[aria-selected=true]{background:#e7f6ed}
+    .header-selects{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}.bill-copy{min-width:0;overflow-wrap:anywhere}.delete-service{margin-top:8px}.delete-confirm{margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+    @media(max-width:620px){.header-selects{grid-column:1;grid-row:2;gap:6px}}
+
+    @media(max-width:620px){.fresh-button{align-self:start}}
+    :root[data-theme=dark]{
+      color-scheme:dark;--bg:#0f172a;--paper:#1e293b;--border:#334155;--ink:#f8fafc;--muted:#cbd5e1;--green:#087056;
+      --normal-bg:#143b33;--normal-ink:#c7f9e5;--extra-bg:#1e315a;--extra-ink:#dbeafe;--skip-bg:#48253a;--skip-ink:#ffe4e6;
+      --dark-control:#182336;--dark-hover:#2b3d55;--dark-control-border:#52647d;--slip-feedback:#86efac
+    }
+    :root[data-theme=dark] :is(.site-header,.panel,dialog,.tab){background:var(--paper)}
+    :root[data-theme=dark] :is(.header-select select,.form-fields input,.form-fields select,.slip-text,.month-nav .button,.modal-close,.emoji-picker button,.extra-option,.clear-action){
+      background:var(--dark-control);border-color:var(--dark-control-border);color:var(--ink)
+    }
+    :root[data-theme=dark] :is(.form-fields input,.slip-text)::placeholder{color:#a8b6c9;opacity:1}
+    :root[data-theme=dark] :is(.legend,.weekday,.stats dt,.privacy,.ghost){color:var(--muted)}
+    :root[data-theme=dark] :is(.primary:hover,.brand-mark){background:#075b44}
+    :root[data-theme=dark] :is(.secondary,.button.payment-toggle){background:#26384e;border-color:var(--dark-control-border);color:var(--ink)}
+    :root[data-theme=dark] :is(.secondary:hover,.ghost:hover,.month-nav .button:hover,.modal-close:hover,.tab[aria-selected=false]:hover,.phone-options li:hover,.phone-options li[aria-selected=true]){
+      background:var(--dark-hover)
+    }
+    :root[data-theme=dark] :is(.tab[aria-selected=true],.amount-box,.paid-badge,.demo-label,.emoji-picker button[aria-pressed=true],.calendar-icon,.empty-icon){
+      background:#143a33;border-color:#34725f;color:#d1fae5
+    }
+    :root[data-theme=dark] .stats>div{border-color:var(--border)}
+    :root[data-theme=dark] .day:not(:is(.normal,.extra,.skip)){--day-border:#52647d;background:var(--dark-control);color:#e2e8f0}
+    :root[data-theme=dark] .day[aria-current=date]{box-shadow:inset 0 0 0 3px #f8fafc}
+    :root[data-theme=dark] .day-detail:empty::after{color:#9eafc6}
+    :root[data-theme=dark] .dot.normal{color:#34d399}
+    :root[data-theme=dark] .dot.extra{color:#60a5fa}
+    :root[data-theme=dark] .dot.skip{color:#fb7185}
+    :root[data-theme=dark] .dot.unmarked{color:#94a3b8}
+    :root[data-theme=dark] .storage-alert{background:#493618;color:#fde7b0}
+    :root[data-theme=dark] .phone-options{box-shadow:0 6px 18px #02061780}
+    :root[data-theme=dark] dialog::backdrop{background:#020617bd}
+    :root[data-theme=dark] :is(button,a,input,select,textarea):focus-visible{outline-color:#93c5fd}
+    :root[data-theme=dark] :is(.form-fields input,.form-fields select):active{border-color:#93c5fd;box-shadow:0 0 0 2px #254465}
+    @media(hover:hover){:root[data-theme=dark] :is(.form-fields input,.form-fields select):hover{border-color:#93c5fd}}
+    :root[data-theme=dark] .illustration{background:#172b3d;color:#a7f3d0}
+    :root[data-theme=dark] .illustration-top b{background:#436169}
+    :root[data-theme=dark] .mini-grid span{background:#24394a;color:#cbd5e1}
+    :root[data-theme=dark] .mini-grid .a{background:#175044;color:#d1fae5}
+    :root[data-theme=dark] .mini-grid .b{background:#1e40af;color:#eff6ff}
+    :root[data-theme=dark] .mini-grid .c{background:#881337;color:#ffe4e6}
+    :root[data-theme=dark] .art-check{background:#a3cf68;color:#10261a}
+  </style>
+</head>
+<body class="antialiased">
+  <header class="site-header">
+    <div class="shell header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15 16 6l11 9v11H5zM11 18l4 4 6-7"/></svg></span>
+        <div><div class="brand-title">HomeTally</div><div class="brand-note" data-text="tagline"></div></div>
+      </div>
+      <div class="header-controls">
+        <div class="header-selects">
+        <div class="header-select currency"><select id="currency" aria-label="Currency" data-label="currency"><option value="INR">₹ INR</option><option value="USD">$ USD</option><option value="EUR">€ EUR</option></select><i data-lucide="chevron-down" aria-hidden="true"></i></div>
+        <div class="header-select language"><select id="language" aria-label="Language" data-label="language"><option value="en">English</option><option value="hi">हिन्दी</option></select><i data-lucide="chevron-down" aria-hidden="true"></i></div>
+        <div class="header-select theme"><select id="theme" aria-label="Theme" data-label="theme"><option value="system" data-text="themeSystem">System</option><option value="light" data-text="themeLight">Light</option><option value="dark" data-text="themeDark">Dark</option></select><i data-lucide="chevron-down" aria-hidden="true"></i></div>
+        </div>
+        <button id="demo" class="button primary header-demo" type="button"></button>
+        <button id="fresh" class="button ghost fresh-button" type="button"><i data-lucide="rotate-ccw" aria-hidden="true"></i><span data-text="fresh"></span></button>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="hero" aria-labelledby="main-title">
+      <div class="hero-copy">
+        <div class="hero-tags">
+          <span class="hero-tag"><i data-lucide="calendar-days" aria-hidden="true"></i><span id="today-label"></span></span>
+          <span class="hero-tag mom-badge"><i data-lucide="heart" aria-hidden="true"></i><span data-text="madeForMom"></span></span>
+        </div>
+        <h1 id="main-title" data-text="hero"></h1>
+        <p data-text="heroBody"></p>
+      </div>
+      <div class="hero-art select-none" aria-hidden="true">
+        <div class="orbit"></div><div class="orbit small"></div><span class="spark">✦</span><span class="spark second">✦</span>
+        <div class="illustration"><div class="illustration-top"><i data-lucide="calendar-days"></i><b></b></div><div class="mini-grid"><span class="a">✓</span><span class="a">✓</span><span class="b">+1</span><span></span><span class="a">✓</span><span class="c">×</span><span class="a">✓</span><span></span><span class="a">✓</span><span class="b">+½</span><span class="a">✓</span><span></span></div></div>
+        <div class="art-check"><i data-lucide="check"></i></div>
+      </div>
+    </section>
+    <p id="storage-alert" class="storage-alert" role="alert" hidden></p>
+    <div id="workspace"></div>
+    <footer class="privacy"><i data-lucide="lock-keyhole" aria-hidden="true"></i><span data-text="privacy"></span></footer>
+  </main>
+  <dialog id="modal" aria-labelledby="modal-title"></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script>
+    'use strict';
+
+    const messages = {
+      en: {
+        theme:'Theme', themeSystem:'System', themeLight:'Light', themeDark:'Dark',
+        fillPresent:'Fill Present up to Today', reminderPresent:'Mark Present', billUpdated:'Bill updated. The Paid status was cleared.', slipStatus:'Status', noMonthlyEntries:'This month has no marked days.',
+        deleteService:'Delete Service', deleteServiceBody:'Permanently delete this service and all its entries?', serviceDeleted:'Service deleted.',
+        madeForMom:'Made for Mom',
+        reminderToday:"Today isn't marked yet", reminderBill:'Bill pending settlement', reminderNormal:'Mark Normal', reminderShare:'Share Slip', reminderDismiss:'Dismiss reminder',
+        iconMilk:'Milk', iconHelp:'House Help', iconWater:'Water Can', iconTiffin:'Tiffin', iconNews:'Newspaper', iconLaundry:'Laundry', iconPlants:'Gardener / Plants', iconGeneral:'Home / General',
+        editService:'Edit Service', serviceUpdated:'Service updated.',
+        tagline:'Daily service tracker', hero:'Track today. Settle the month.', heroBody:'Mark deliveries and visits on the calendar. HomeTally works out the bill.',
+        today:'Today', currency:'Currency', language:'Language', demo:'Try Demo', exitDemo:'Exit Demo', fresh:'Start Fresh', services:'Your services', demoMode:'Demo mode', add:'Add Service',
+        emptyTitle:'Add your first service', emptyBody:'Start with milk, house help, water cans, or anything your household pays for regularly.', privacy:'Your records stay in this browser.', storage:'Browser storage is unavailable. Changes will last only while this tab is open.',
+        calendar:'Calendar', previous:'Previous month', next:'Next month', dateHint:'Tap a date to mark what happened.', normal:'Delivered', present:'Present', extra:'Extra', skipped:'Skipped', absent:'Absent', unmarked:'Unmarked', clearDay:'Clear Day', current:'Current entry',
+        monthlyBill:'Monthly bill', due:'Amount due', activeDays:'Active days', skippedDays:'Skipped days', absentDays:'Absent days', extraUnits:'Extra units', units:'Total units', days:'Days in month', skippedDates:'Skipped dates', absentDates:'Absent dates', none:'None', deductions:'Absence deduction', monthlyRate:'Monthly rate', unitRate:'Per-unit rate', noExtraCharge:'Extra units are recorded without a surcharge on monthly plans.', share:'Share Monthly Slip', shareTitle:'Monthly slip', slipLabel:'Bill slip text', copy:'Copy Slip', copied:'Copied!', copyFailed:'Select the slip text to copy it manually.', whatsapp:'Send on WhatsApp',
+        close:'Close', detailRateMonthly:'per month', detailRateUnit:'per', name:'Service name', nameHint:'e.g. Tiffin Delivery', emoji:'Emoji or icon', pricing:'Pricing type', perUnit:'Per unit / day', monthly:'Monthly with absence deductions', rate:'Rate', unitName:'Unit label', unitHint:'e.g. L or can', regularQty:'Regular quantity', optional:'optional', save:'Add Service', cancel:'Cancel', invalidName:'Enter a service name.', invalidRate:'Enter a rate from 0 to 1,000,000 with at most two decimal places.', invalidQty:'Enter a regular quantity from 0.01 to 99 with at most two decimal places.',
+        freshTitle:'Start fresh?', freshDemoBody:'Clear these sample entries and return to your household tracker?', freshBody:'Permanently clear your services and marked days from this browser?', clearData:'Clear Data', clearDemo:'Clear Demo', added:'Service added', saved:'Day updated', cleared:'Day cleared', clearedAll:'Data cleared', demoLoaded:'Demo ready. Tap a marked day to try an edit.', demoExited:'Back to your household tracker.', currencyChanged:'Currency updated. Household rates stay as entered.',
+        milk:'Milk Delivery', help:'House Help', water:'Water Can', unit:'unit', litre:'L', can:'can',
+        fill:'Fill Normal up to Today', nothingToFill:'All eligible days are already marked.', futureFill:'Filling is available for this month and past months.',
+        filledNormal:(count)=>`Filled ${count} ${count===1?'day':'days'} as Normal.`, filledPresent:(count)=>`Marked ${count} ${count===1?'day':'days'} as present.`,
+        edit:'Edit', call:'Call', vendorPhone:'Phone number', phoneCode:'Country code', phoneHint:'Optional. Search by country name or code, then enter the local number.', invalidPhoneCode:'Please enter a valid country code (e.g., +91).', invalidPhoneChars:'Use digits, spaces, and dashes for the local number.', phoneCodeMismatch:'Select the matching country code or enter just the local number.', invalidNationalPhone:'Please enter a valid phone number for this country.', saveChanges:'Save Changes', phoneSaved:'Vendor phone saved.', phoneRemoved:'Vendor phone removed.', invalidPhone:'Enter at least 6 local digits and 7–15 digits including the country code.',
+        markPaid:'Mark Month as Paid', markUnpaid:'Mark Month as Unpaid', paid:'Paid', billTotal:'Bill total', markedPaid:'Month marked as paid.', markedUnpaid:'Month marked as unpaid.',
+      },
+      hi: {
+        theme:'थीम', themeSystem:'सिस्टम', themeLight:'हल्का', themeDark:'गहरा',
+        fillPresent:'आज तक हाज़िर दर्ज करें', reminderPresent:'हाज़िर दर्ज करें', billUpdated:'बिल अपडेट हुआ। भुगतान का निशान हटा दिया गया।', slipStatus:'स्थिति', noMonthlyEntries:'इस महीने की कोई एंट्री दर्ज नहीं है।',
+        deleteService:'सेवा हटाएँ', deleteServiceBody:'इस सेवा और इसकी सभी एंट्री को हमेशा के लिए हटाएँ?', serviceDeleted:'सेवा हटा दी गई।',
+        madeForMom:'माँ के लिए',
+        reminderToday:'आज की एंट्री बाकी है', reminderBill:'बिल का भुगतान बाकी है', reminderNormal:'सामान्य दर्ज करें', reminderShare:'पर्ची शेयर करें', reminderDismiss:'रिमाइंडर हटाएँ',
+        iconMilk:'दूध', iconHelp:'घरेलू मदद', iconWater:'पानी की कैन', iconTiffin:'टिफिन', iconNews:'अखबार', iconLaundry:'कपड़े धोना', iconPlants:'माली / पौधे', iconGeneral:'घर / सामान्य',
+        editService:'सेवा में बदलाव करें', serviceUpdated:'सेवा अपडेट हो गई।',
+        fill:'आज तक सामान्य भरें', nothingToFill:'इन सभी दिनों की एंट्री पहले से है।', futureFill:'इस महीने और पिछले महीनों की एंट्री भर सकते हैं।',
+        filledNormal:(count)=>`${count} ${count===1?'दिन':'दिनों'} की सामान्य एंट्री दर्ज की।`, filledPresent:(count)=>`${count} ${count===1?'दिन':'दिनों'} की हाज़िरी दर्ज की।`,
+        edit:'बदलें', call:'कॉल करें', vendorPhone:'फ़ोन नंबर', phoneCode:'देश कोड', phoneHint:'वैकल्पिक। देश का नाम या कोड खोजें, फिर स्थानीय नंबर डालें।', invalidPhoneCode:'कृपया सही कंट्री कोड दर्ज करें (जैसे +91)।', invalidPhoneChars:'स्थानीय नंबर में केवल अंक, स्पेस और डैश डालें।', phoneCodeMismatch:'सही देश कोड चुनें या सिर्फ़ स्थानीय नंबर डालें।', invalidNationalPhone:'कृपया इस देश के लिए सही फ़ोन नंबर दर्ज करें।', saveChanges:'बदलाव सेव करें', phoneSaved:'फ़ोन नंबर सेव हो गया।', phoneRemoved:'फ़ोन नंबर हट गया।', invalidPhone:'स्थानीय नंबर में कम से कम 6 अंक और देश कोड सहित कुल 7–15 अंक डालें।',
+        markPaid:'भुगतान दर्ज करें', markUnpaid:'बकाया दर्ज करें', paid:'भुगतान हो गया', billTotal:'बिल की रकम', markedPaid:'इस महीने का भुगतान दर्ज हो गया।', markedUnpaid:'यह महीना फिर से बकाया है।',
+        tagline:'रोज़ की सेवाओं का हिसाब', hero:'आज की एंट्री, महीने का हिसाब।', heroBody:'कैलेंडर में डिलीवरी और हाज़िरी दर्ज करें। HomeTally आपका बिल बनाएगा।',
+        today:'आज', currency:'मुद्रा', language:'भाषा', demo:'डेमो देखें', exitDemo:'डेमो से बाहर', fresh:'नई शुरुआत', services:'आपकी सेवाएँ', demoMode:'डेमो मोड', add:'सेवा जोड़ें',
+        emptyTitle:'पहली सेवा जोड़ें', emptyBody:'दूध, घरेलू मदद, पानी के कैन या घर की कोई भी नियमित सेवा जोड़ें।', privacy:'आपका हिसाब इसी ब्राउज़र में रहता है।', storage:'ब्राउज़र में सेव नहीं हो पा रहा है। बदलाव इस टैब के खुले रहने तक रहेंगे।',
+        calendar:'कैलेंडर', previous:'पिछला महीना', next:'अगला महीना', dateHint:'एंट्री करने के लिए तारीख चुनें।', normal:'डिलीवरी हुई', present:'हाज़िर', extra:'अतिरिक्त', skipped:'डिलीवरी नहीं', absent:'ग़ैरहाज़िर', unmarked:'एंट्री बाकी', clearDay:'एंट्री हटाएँ', current:'अभी की एंट्री',
+        monthlyBill:'महीने का बिल', due:'देय रकम', activeDays:'सेवा के दिन', skippedDays:'बिना डिलीवरी के दिन', absentDays:'ग़ैरहाज़िरी के दिन', extraUnits:'अतिरिक्त यूनिट', units:'कुल यूनिट', days:'महीने के दिन', skippedDates:'बिना डिलीवरी की तारीखें', absentDates:'ग़ैरहाज़िरी की तारीखें', none:'कोई नहीं', deductions:'ग़ैरहाज़िरी की कटौती', monthlyRate:'महीने का रेट', unitRate:'प्रति यूनिट रेट', noExtraCharge:'महीने के रेट पर अतिरिक्त यूनिट दर्ज होती हैं। उनकी अलग फ़ीस नहीं जुड़ती।', share:'महीने की पर्ची शेयर करें', shareTitle:'महीने की पर्ची', slipLabel:'बिल की पर्ची का टेक्स्ट', copy:'पर्ची कॉपी करें', copied:'कॉपी हो गई!', copyFailed:'पर्ची का टेक्स्ट चुनकर कॉपी करें।', whatsapp:'WhatsApp पर भेजें',
+        close:'बंद करें', detailRateMonthly:'प्रति महीना', detailRateUnit:'प्रति', name:'सेवा का नाम', nameHint:'जैसे टिफिन डिलीवरी', emoji:'इमोजी या आइकन', pricing:'रेट का प्रकार', perUnit:'प्रति यूनिट / दिन', monthly:'महीने का रेट, ग़ैरहाज़िरी की कटौती के साथ', rate:'रेट', unitName:'यूनिट का नाम', unitHint:'जैसे L या कैन', regularQty:'रोज़ की मात्रा', optional:'वैकल्पिक', save:'सेवा जोड़ें', cancel:'रद्द करें', invalidName:'सेवा का नाम डालें।', invalidRate:'0 से 10,00,000 तक का रेट डालें। दशमलव के बाद ज़्यादा से ज़्यादा दो अंक रखें।', invalidQty:'0.01 से 99 तक की मात्रा डालें। दशमलव के बाद ज़्यादा से ज़्यादा दो अंक रखें।',
+        freshTitle:'नई शुरुआत करें?', freshDemoBody:'डेमो की एंट्री हटाकर अपना हिसाब खोलें?', freshBody:'इस ब्राउज़र से सारी सेवाएँ और एंट्री हमेशा के लिए हटाएँ?', clearData:'डेटा हटाएँ', clearDemo:'डेमो हटाएँ', added:'सेवा जुड़ गई', saved:'एंट्री अपडेट हो गई', cleared:'एंट्री हट गई', clearedAll:'डेटा हट गया', demoLoaded:'डेमो तैयार है। बदलाव के लिए पहले से दर्ज कोई दिन चुनें।', demoExited:'आपका हिसाब फिर से खुल गया।', currencyChanged:'मुद्रा बदल गई। आपके डाले हुए रेट वही हैं।',
+        milk:'दूध डिलीवरी', help:'घर का काम', water:'पानी का कैन', unit:'यूनिट', litre:'L', can:'कैन',
+      },
+    };
+
+    const STORAGE_KEY = 'hometally-v1';
+    const THEMES = ['system','light','dark'];
+    const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+    const DEMO_VERSION = 2;
+    const CURRENCIES = {INR:'₹', USD:'$', EUR:'€'};
+    const EXTRAS = [50,100,200];
+    const DEMO_RATES = {milk:{INR:60,USD:1.5,EUR:1.4},help:{INR:4500,USD:180,EUR:160},water:{INR:40,USD:2,EUR:1.8}};
+    const DEFAULT_PHONE_CODES = {INR:'+91',USD:'+1',EUR:'+49'};
+    const PHONE_PRESETS = {
+      '+91':["India","भारत","XXXXX XXXXX"],
+      '+1':["US / Canada","अमेरिका / कनाडा","XXX-XXX-XXXX","united states usa america"],
+      '+44':["UK","यूके","XXXX XXXXXX","united kingdom britain england"],
+      '+971':["UAE","यूएई","XX XXX XXXX","united arab emirates"],
+      '+61':["Australia","ऑस्ट्रेलिया","XXX XXX XXX"],
+      '+49':["Germany","जर्मनी","XXX XXXXXXXX"],
+      '+33':["France","फ़्रांस","X XX XX XX XX"],
+      '+65':["Singapore","सिंगापुर","XXXX XXXX"],
+      '+81':["Japan","जापान","XX XXXX XXXX"],
+      '+82':["South Korea","दक्षिण कोरिया","XX XXXX XXXX"],
+      '+86':["China","चीन","XXX XXXX XXXX"],
+      '+852':["Hong Kong","हांगकांग","XXXX XXXX"],
+      '+60':["Malaysia","मलेशिया","XX XXX XXXX"],
+      '+64':["New Zealand","न्यूज़ीलैंड","XX XXX XXXX"],
+      '+31':["Netherlands","नीदरलैंड्स","X XXXXXXXX"],
+      '+34':["Spain","स्पेन","XXX XXX XXX"],
+      '+39':["Italy","इटली","XXX XXX XXXX"],
+      '+977':["Nepal","नेपाल","XXXXXXXXXX"],
+      '+353':["Ireland","आयरलैंड","XX XXX XXXX"],
+      '+966':["Saudi Arabia","सऊदी अरब","XX XXX XXXX"],
+      '+974':["Qatar","क़तर","XXXX XXXX"],
+      '+92':["Pakistan","पाकिस्तान","XXX XXXXXXX"],
+      '+880':["Bangladesh","बांग्लादेश","XXXX XXXXXX"],
+      '+55':["Brazil","ब्राज़ील","XX XXXXX-XXXX"],
+      '+94':["Sri Lanka","श्रीलंका","XX XXX XXXX"],
+    };
+    // Geographic and active global ITU-T E.164 codes. Reserved and withdrawn codes are excluded.
+    // https://www.itu.int/oth/T0202.aspx?parent=T0202
+    // https://www.itu.int/dms_pub/itu-t/opb/sp/T-SP-E.164D-2016-PDF-E.pdf
+    const CALLING_CODES = new Set([
+      '1 7 20 27 30 31 32 33 34 36 39 40 41 43 44 45 46 47 48',
+      '49 51 52 53 54 55 56 57 58 60 61 62 63 64 65 66 81 82 84',
+      '86 90 91 92 93 94 95 98 211 212 213 216 218 220 221 222 223 224 225',
+      '226 227 228 229 230 231 232 233 234 235 236 237 238 239 240 241 242 243 244',
+      '245 246 247 248 249 250 251 252 253 254 255 256 257 258 260 261 262 263 264',
+      '265 266 267 268 269 290 291 297 298 299 350 351 352 353 354 355 356 357 358',
+      '359 370 371 372 373 374 375 376 377 378 380 381 382 383 385 386 387 389 420',
+      '421 423 500 501 502 503 504 505 506 507 508 509 590 591 592 593 594 595 596',
+      '597 598 599 670 672 673 674 675 676 677 678 679 680 681 682 683 685 686 687',
+      '688 689 690 691 692 850 852 853 855 856 870 880 881 882 886 960 961 962 963',
+      '964 965 966 967 968 970 971 972 973 974 975 976 977 992 993 994 995 996 998',
+      '800 808 883 979',
+    ].join(' ').split(' '));
+    const WEEKDAYS = {en:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],hi:['सोम','मंगल','बुध','गुरु','शुक्र','शनि','रवि']};
+    const SERVICE_ICONS = [
+      ['🥛','iconMilk'], ['🧹','iconHelp'], ['💧','iconWater'], ['🍱','iconTiffin'],
+      ['📰','iconNews'], ['🧺','iconLaundry'], ['🌿','iconPlants'], ['🏠','iconGeneral'],
+    ];
+    const workspace = document.querySelector('#workspace');
+    const modal = document.querySelector('#modal');
+    let storageOK = true;
+    let state = load();
+    let view = firstOfMonth(new Date());
+    let selected = activeData()[0]?.id;
+    let returnTarget = null;
+    let toastTimer;
+
+    function defaults() { return { language:'en', currency:'INR', theme:'system', mode:'home', home:[], demo:null }; }
+    function load() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (!saved || !Array.isArray(saved.home)) return defaults();
+        const demo = Array.isArray(saved.demo?.services) ? saved.demo : null;
+        const mode = saved.mode === 'demo' && demo ? 'demo' : 'home';
+        return {
+          language:saved.language === 'hi' ? 'hi' : 'en',
+          currency:Object.hasOwn(CURRENCIES,saved.currency) ? saved.currency : 'INR',
+          theme:THEMES.includes(saved.theme) ? saved.theme : 'system',
+          mode,
+          home:saved.home,
+          demo:mode==='demo' ? currentDemo(demo,new Date()) : demo,
+        };
+      } catch {
+        storageOK = false;
+        return defaults();
+      }
+    }
+    function persist() {
+      try { localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); storageOK = true; }
+      catch { storageOK = false; }
+      updateStorageAlert();
+    }
+    function updateStorageAlert() {
+      const alert = document.querySelector('#storage-alert');
+      alert.hidden = storageOK;
+      alert.textContent = t('storage');
+    }
+    function t(key) { return messages[state.language][key] ?? key; }
+    function locale() { return state.language === 'hi' ? 'hi-IN' : state.currency === 'INR' ? 'en-IN' : 'en-GB'; }
+    function activeData() { return state.mode === 'demo' ? state.demo.services : state.home; }
+    function activeService() { return activeData().find(service => service.id === selected) ?? activeData()[0]; }
+    function firstOfMonth(date) { return new Date(date.getFullYear(),date.getMonth(),1); }
+    function pad(number) { return String(number).padStart(2,'0'); }
+    function monthKey(date) { return `${date.getFullYear()}-${pad(date.getMonth()+1)}`; }
+    function dateKey(date) { return `${monthKey(date)}-${pad(date.getDate())}`; }
+    function dateAt(month,day) { return new Date(month.getFullYear(),month.getMonth(),day); }
+    function monthLength(month) { return new Date(month.getFullYear(),month.getMonth()+1,0).getDate(); }
+    function lastFillDay(month,today=new Date()) {
+      const current = firstOfMonth(today);
+      const viewed = firstOfMonth(month);
+      if(viewed>current) return 0;
+      return +viewed===+current ? today.getDate() : monthLength(month);
+    }
+    function fillNormalDays(service,month,today) {
+      let count = 0;
+      const end = lastFillDay(month,today);
+      for(let day=1;day<=end;day++) {
+        const key = dateKey(dateAt(month,day));
+        if(Object.hasOwn(service.entries,key)) continue;
+        service.entries[key] = {type:'normal'};
+        count++;
+      }
+      return count;
+    }
+    function monthText(month) { return new Intl.DateTimeFormat(locale(),{month:'long',year:'numeric'}).format(month); }
+    function fullDate(date) { return new Intl.DateTimeFormat(locale(),{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(date); }
+    function currency(cents) {
+      return new Intl.NumberFormat(locale(),{style:'currency',currency:state.currency,minimumFractionDigits:cents%100 ? 2 : 0,maximumFractionDigits:2}).format(cents/100);
+    }
+    function quantity(hundredths) { return new Intl.NumberFormat(locale(),{maximumFractionDigits:2}).format(hundredths/100); }
+    function esc(value) { return String(value).replace(/[&<>"']/g,character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character])); }
+    function icon(name) { return `<i data-lucide="${name}" aria-hidden="true"></i>`; }
+    function paintIcons() { window.lucide?.createIcons(); }
+    function buttonLabel(iconName,label) { return `${icon(iconName)}<span>${esc(label)}</span>`; }
+    function serviceName(service) { return service.name ?? t(service.sample); }
+    function servicePhone(service) {
+      const text = String(service.phone ?? '').trim();
+      if(!/^\+[\d\s().-]+$/.test(text)) return '';
+      const digits = text.replace(/\D/g,'');
+      return /^[1-9]\d{6,14}$/.test(digits) ? digits : '';
+    }
+
+    function splitPhone(service) {
+      if(!service?.phone) return {code:DEFAULT_PHONE_CODES[state.currency],local:''};
+      const number = servicePhone(service);
+      const savedCode = service.phoneCode;
+      if(number && savedCode && CALLING_CODES.has(savedCode.slice(1)) && `+${number}`.startsWith(savedCode)) {
+        return {code:savedCode,local:number.slice(savedCode.length-1)};
+      }
+      const prefix = [3,2,1].map(length=>number.slice(0,length)).find(code=>CALLING_CODES.has(code));
+      return prefix ? {code:`+${prefix}`,local:number.slice(prefix.length)} : {code:'',local:service.phone};
+    }
+    function whatsappLink(service,slip) { return `https://wa.me/${servicePhone(service)}?text=${encodeURIComponent(slip)}`; }
+    function isMonthPaid(service,month) { return service.paidMonths?.[monthKey(month)] === true; }
+    function clearPaidMonth(service,month) {
+      if(!isMonthPaid(service,month)) return false;
+      delete service.paidMonths[monthKey(month)];
+      return true;
+    }
+    function togglePaidMonth(service,month) {
+      if(clearPaidMonth(service,month)) return false;
+      (service.paidMonths ??= {})[monthKey(month)] = true;
+      return true;
+    }
+    function serviceUnit(service) {
+      if(service.unit!==undefined) return service.unit || t('unit');
+      if(service.sample === 'milk') return t('litre');
+      if(service.sample === 'water') return t('can');
+      return t('unit');
+    }
+    function rateFor(service) {
+      if(!service.sample) return service.rate;
+      return service.demoRates?.[state.currency] ?? Math.round(100*DEMO_RATES[service.sample][state.currency]);
+    }
+    function normalLabel(service) { return t(service.type === 'monthly' ? 'present' : 'normal'); }
+    function skipLabel(service) { return t(service.type === 'monthly' ? 'absent' : 'skipped'); }
+    function entryLabel(service,entry) {
+      if(!entry) return t('unmarked');
+      if(entry.type === 'skip') return skipLabel(service);
+      if(entry.type === 'extra') return `${t('extra')} +${quantity(entry.extra)} ${serviceUnit(service)}`;
+      return service.type === 'monthly' ? normalLabel(service) : `${normalLabel(service)} · ${quantity(service.regular)} ${serviceUnit(service)}`;
+    }
+
+    function monthlyTotals(service,month) {
+      const rate = rateFor(service);
+      const days = monthLength(month);
+      const skipped = [];
+      let active = 0;
+      let extra = 0;
+      for (let day=1;day<=days;day++) {
+        const date = dateAt(month,day);
+        const entry = service.entries[dateKey(date)];
+        if(!entry) continue;
+        if(entry.type === 'skip') skipped.push(date);
+        else {
+          active++;
+          if(entry.type === 'extra') extra += entry.extra;
+        }
+      }
+      const units = active*service.regular + extra;
+      const monthly = service.type==='monthly';
+      const marked = active + skipped.length;
+      const due = monthly ? (marked ? Math.round(rate*(days-skipped.length)/days) : 0) : Math.round(rate*units/100);
+      return {rate,days,skipped,active,extra,units,due,marked,deduction:monthly && marked ? rate-due : 0};
+    }
+
+    function demoServices(now) {
+      const month = firstOfMonth(now);
+      const previous = new Date(month.getFullYear(),month.getMonth()-1,1);
+      const milk = {id:'demo-milk',sample:'milk',emoji:'🥛',type:'unit',regular:100,entries:{}};
+      const help = {id:'demo-help',sample:'help',emoji:'🧹',type:'monthly',regular:100,entries:{}};
+      const water = {id:'demo-water',sample:'water',emoji:'💧',type:'unit',regular:100,entries:{}};
+      for(const [period,lastDay] of [[previous,monthLength(previous)],[month,now.getDate()-1]]) {
+        for(let day=1;day<=lastDay;day++) {
+          const date = dateAt(period,day);
+          const key = dateKey(date);
+          milk.entries[key] = day%6===0 ? {type:'skip'} : day%4===0 ? {type:'extra',extra:day%8===0 ? 100 : 50} : {type:'normal'};
+          if(date.getDay()!==0) help.entries[key] = {type:day===5 || day%13===0 ? 'skip' : 'normal'};
+          if(day%3===1) water.entries[key] = day===7 || day===22 ? {type:'skip'} : day%2===0 ? {type:'extra',extra:100} : {type:'normal'};
+        }
+      }
+      water.paidMonths = {[monthKey(previous)]:true};
+      return [milk,help,water];
+    }
+
+    function currentDemo(demo,now) {
+      const month = monthKey(now);
+      if(demo?.version===DEMO_VERSION && demo.month===month) return demo;
+      const custom = demo?.month===month ? demo.services.filter(service=>!service.sample) : [];
+      return {month,version:DEMO_VERSION,services:[...demoServices(now),...custom]};
+    }
+
+    function toast(message) {
+      const element = document.querySelector('#toast');
+      element.textContent = message;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { element.textContent = ''; },3000);
+    }
+
+    function applyTheme() {
+      const dark = state.theme==='dark' || (state.theme==='system' && systemTheme.matches);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      document.querySelector('#theme').value = state.theme;
+      document.querySelector('meta[name="theme-color"]').content = dark ? '#0f172a' : '#f8fafc';
+    }
+
+    function render() {
+      applyTheme();
+      document.documentElement.lang = state.language;
+      for(const node of document.querySelectorAll('[data-text]')) node.textContent = t(node.dataset.text);
+      for(const node of document.querySelectorAll('[data-label]')) node.setAttribute('aria-label',t(node.dataset.label));
+      document.querySelector('#today-label').textContent = new Intl.DateTimeFormat(locale(),{weekday:'short',day:'numeric',month:'short'}).format(new Date());
+      document.querySelector('#currency').value = state.currency;
+      document.querySelector('#language').value = state.language;
+      const demoButton = document.querySelector('#demo');
+      demoButton.innerHTML = state.mode === 'demo' ? buttonLabel('log-out',t('exitDemo')) : buttonLabel('play',t('demo'));
+      demoButton.classList.toggle('primary',state.mode === 'home');
+      demoButton.classList.toggle('secondary',state.mode === 'demo');
+      updateStorageAlert();
+      const service = activeService();
+      selected = service?.id;
+      workspace.innerHTML = service ? renderWorkspace(service) : renderEmpty();
+      paintIcons();
+    }
+
+    function renderEmpty() {
+      return `<div class="section-bar"><h2>${t('services')}</h2></div><section class="panel empty" aria-labelledby="empty-title">
+        <div class="empty-inner"><div class="empty-icon">${icon('calendar-plus')}</div>
+        <h2 id="empty-title">${t('emptyTitle')}</h2><p>${t('emptyBody')}</p>
+        <div class="empty-actions"><button type="button" class="button primary" data-action="demo">${buttonLabel('play',t('demo'))}</button>
+        <button type="button" class="button secondary" data-action="add">${buttonLabel('plus',t('add'))}</button></div></div></section>`;
+    }
+
+    function renderWorkspace(service) {
+      const now = new Date();
+      const tabs = activeData().map(item => {
+        const current = item.id === service.id;
+        return `<button id="tab-${esc(item.id)}" type="button" class="tab" role="tab" aria-selected="${current}" aria-controls="active-service" tabindex="${current ? 0 : -1}" data-action="service" data-service="${esc(item.id)}">
+          <span class="service-emoji" aria-hidden="true">${esc(item.emoji)}</span><span>${esc(serviceName(item))}</span></button>`;
+      }).join('');
+      return `<div class="section-bar"><div class="section-title"><h2 id="services-title">${t('services')}</h2>${state.mode === 'demo' ? `<span class="demo-label">${t('demoMode')}</span>` : ''}</div>
+        <button type="button" class="button secondary" data-action="add">${buttonLabel('plus',t('add'))}</button></div>
+        <div class="tabs" role="tablist" aria-labelledby="services-title">${tabs}</div>
+        <div class="dashboard" id="active-service" role="tabpanel" aria-labelledby="tab-${esc(service.id)}"><div class="calendar-column">${renderReminder(reminderFor(service,view,now),service)}${renderCalendar(service,now)}</div>${renderBill(service)}</div>`;
+    }
+
+    function reminderFor(service,month,now=new Date()) {
+      const current = firstOfMonth(now);
+      if(monthKey(month)===monthKey(current)) {
+        const key = dateKey(now);
+        if(!Object.hasOwn(service.entries,key) && service.dismissedTodayReminder!==key) return {kind:'day',key};
+      } else if(month<current) {
+        const key = monthKey(month);
+        if(!service.dismissedBillReminders?.[key] && !isMonthPaid(service,month) && monthlyTotals(service,month).due>0) return {kind:'bill',key};
+      }
+      return null;
+    }
+
+    function renderReminder(reminder,service) {
+      if(!reminder) return '';
+      const day = reminder.kind==='day';
+      return `<div class="reminder-strip" data-reminder-key="${reminder.key}">
+        <p class="reminder-text">${t(day?'reminderToday':'reminderBill')}</p>
+        <div class="reminder-actions">
+          <button type="button" class="button secondary" data-action="${day?'reminder-normal':'reminder-share'}">${t(day ? (service.type==='monthly'?'reminderPresent':'reminderNormal') : 'reminderShare')}</button>
+          <button type="button" class="button ghost icon-button" data-action="reminder-dismiss" aria-label="${t('reminderDismiss')}"><span aria-hidden="true">×</span></button>
+        </div></div>`;
+    }
+
+    function legendItem(status,label) { return `<span class="legend-item"><span class="dot ${status}" aria-hidden="true"></span>${label}</span>`; }
+    function renderCalendar(service,now) {
+      const today = dateKey(now);
+      const phone = servicePhone(service);
+      const canFill = lastFillDay(view,now) > 0;
+      const leadingDays = (view.getDay()+6)%7;
+      const rate = currency(rateFor(service));
+      const rateLabel = service.type === 'monthly' ? `${rate} ${t('detailRateMonthly')}` : `${rate} ${t('detailRateUnit')} ${serviceUnit(service)}`;
+      const days = [];
+      for(let day=1;day<=monthLength(view);day++) {
+        const date = dateAt(view,day);
+        const key = dateKey(date);
+        const entry = service.entries[key];
+        let detail = '';
+        if (entry?.type === 'normal') detail = service.type === 'monthly' ? '✓' : quantity(service.regular);
+        if (entry?.type === 'extra') detail = `+${quantity(entry.extra)}`;
+        if (entry?.type === 'skip') detail = '×';
+        const label = `${fullDate(date)} · ${entryLabel(service,entry)}`;
+        days.push(`<button type="button" class="day ${entry?.type ?? ''}"${key===today ? ' aria-current="date"' : ''} aria-label="${esc(label)}" data-day="${day}" data-action="day"><span>${day}</span><span class="day-detail" aria-hidden="true">${detail}</span></button>`);
+      }
+      return `<section class="panel calendar" aria-labelledby="month-title">
+        <div class="calendar-head"><div class="calendar-id"><div class="calendar-icon">${icon('calendar-days')}</div><h2 id="month-title" aria-live="polite">${monthText(view)}</h2></div>
+        <div class="month-nav"><button class="button icon-button" type="button" data-action="prev" aria-label="${t('previous')}"><span aria-hidden="true">‹</span></button><button class="button icon-button" type="button" data-action="next" aria-label="${t('next')}"><span aria-hidden="true">›</span></button></div></div>
+        <div class="calendar-meta"><p class="micro">${esc(rateLabel)}</p><div class="vendor-actions">
+          <button type="button" class="button ghost" data-action="edit" aria-label="${t('editService')}">${buttonLabel('pencil',t('edit'))}</button>
+          ${phone ? `<a class="button ghost" href="tel:+${phone}">${buttonLabel('phone',t('call'))}</a>` : ''}
+        </div></div>
+        <div class="legend">${legendItem('normal',normalLabel(service))}${legendItem('extra',t('extra'))}${legendItem('skip',skipLabel(service))}${legendItem('unmarked',t('unmarked'))}</div>
+        <div class="calendar-grid" aria-label="${t('calendar')}">${WEEKDAYS[state.language].map(day=>`<span class="weekday">${day}</span>`).join('')}${'<span aria-hidden="true"></span>'.repeat(leadingDays)}${days.join('')}</div>
+        <div class="calendar-foot"><p class="micro">${t('dateHint')}</p><div class="calendar-foot-actions">
+          ${monthKey(view) !== monthKey(now) ? `<button type="button" class="button ghost today-button" data-action="today">${t('today')}</button>` : ''}
+          <button type="button" class="button secondary fill-button" data-action="fill"${canFill ? '' : ` disabled title="${t('futureFill')}"`}>${buttonLabel('calendar-check',t(service.type==='monthly'?'fillPresent':'fill'))}</button>
+        </div></div></section>`;
+    }
+
+    function stat(label,value,status='') { return `<div><dt>${status ? `<span class="dot ${status}" aria-hidden="true"></span>` : ''}${label}</dt><dd>${esc(value)}</dd></div>`; }
+    function renderBill(service) {
+      const totals = monthlyTotals(service,view);
+      const monthly = service.type === 'monthly';
+      const paid = isMonthPaid(service,view);
+      const label = monthly ? t('absentDays') : t('skippedDays');
+      const rateLine = monthly
+        ? (totals.marked ? `${currency(totals.rate)} − ${currency(totals.deduction)} ${t('deductions').toLocaleLowerCase(locale())}` : t('noMonthlyEntries'))
+        : `${quantity(totals.units)} ${serviceUnit(service)} × ${currency(totals.rate)}`;
+      return `<section class="panel bill" aria-labelledby="bill-title">
+        <div class="bill-head"><div class="calendar-icon receipt-icon">${icon('receipt-text')}</div><div class="bill-copy"><h2 id="bill-title">${t('monthlyBill')}</h2><p class="micro">${esc(serviceName(service))} · ${monthText(view)}</p></div></div>
+        <div class="amount-box"><div class="amount-heading"><div class="amount-label">${t(paid?'billTotal':'due')}</div>${paid ? `<span class="paid-badge">${buttonLabel('check',t('paid'))}</span>` : ''}</div><div class="amount tabular-nums" id="bill-due">${currency(totals.due)}</div></div>
+        <dl class="stats">${stat(t('activeDays'),totals.active,'normal')}${stat(label,totals.skipped.length,'skip')}${stat(t('extraUnits'),quantity(totals.extra),'extra')}${monthly ? '' : stat(t('units'),`${quantity(totals.units)} ${serviceUnit(service)}`)}</dl>
+        <p class="rate-note">${esc(rateLine)}${monthly && totals.extra ? `<br>${t('noExtraCharge')}` : ''}</p>
+        <button type="button" class="button primary full" data-action="share">${buttonLabel('share-2',t('share'))}</button>
+        <button type="button" class="button secondary full payment-toggle" data-action="paid">${t(paid?'markUnpaid':'markPaid')}</button></section>`;
+    }
+
+    function changeMonth(offset,action) {
+      view = offset === 0 ? firstOfMonth(new Date()) : new Date(view.getFullYear(),view.getMonth()+offset,1);
+      render();
+      (workspace.querySelector(`[data-action="${action}"]`) ?? workspace.querySelector('[aria-current="date"]'))?.focus({preventScroll:true});
+    }
+
+    function fillCalendar(service) {
+      const count = fillNormalDays(service,view,new Date());
+      if(!count) { toast(t('nothingToFill')); return; }
+      const reopened = clearPaidMonth(service,view);
+      persist();
+      render();
+      workspace.querySelector('[data-action="fill"]')?.focus({preventScroll:true});
+      const filled = t(service.type==='monthly' ? 'filledPresent' : 'filledNormal');
+      toast(reopened ? `${filled(count)} ${t('billUpdated')}` : filled(count));
+    }
+
+    function handleReminder(service,trigger) {
+      const reminder = reminderFor(service,view);
+      if(!reminder || reminder.key!==trigger.closest('[data-reminder-key]')?.dataset.reminderKey) { render(); return; }
+      const action = trigger.dataset.action;
+      if(action==='reminder-share') { openSlip(service,trigger); return; }
+      const marking = action==='reminder-normal';
+      const reopened = marking && clearPaidMonth(service,view);
+      if(marking) service.entries[reminder.key] = {type:'normal'};
+      else if(reminder.kind==='day') service.dismissedTodayReminder = reminder.key;
+      else (service.dismissedBillReminders ??= {})[reminder.key] = true;
+      persist();
+      render();
+      workspace.querySelector(reminder.kind==='day' ? '[aria-current="date"]' : '[data-action="share"]')?.focus({preventScroll:true});
+      if(marking) toast(t(reopened?'billUpdated':'saved'));
+    }
+
+    function togglePayment(service) {
+      const paid = togglePaidMonth(service,view);
+      persist();
+      render();
+      workspace.querySelector('[data-action="paid"]')?.focus({preventScroll:true});
+      toast(t(paid?'markedPaid':'markedUnpaid'));
+    }
+
+    function openDialog(title,body,trigger,sheet=false) {
+      returnTarget = trigger?.id ? `#${trigger.id}` : trigger?.dataset.day ? `[data-day="${trigger.dataset.day}"]` : `[data-action="${trigger?.dataset.action}"]`;
+      modal.classList.toggle('sheet',sheet);
+      modal.innerHTML = `<div class="modal"><div class="modal-head"><h2 class="modal-title" id="modal-title">${esc(title)}</h2>
+        <button type="button" class="button icon-button modal-close" data-dismiss aria-label="${t('close')}"><span aria-hidden="true">×</span></button></div>${body}</div>`;
+      modal.showModal();
+      document.body.classList.add('modal-open');
+      paintIcons();
+    }
+    modal.addEventListener('click',event => {
+      if(event.target.closest('[data-dismiss]')) modal.close();
+      if(event.target === modal) {
+        const box = modal.getBoundingClientRect();
+        if(event.clientX<box.left || event.clientX>box.right || event.clientY<box.top || event.clientY>box.bottom) modal.close();
+      }
+    });
+    modal.addEventListener('close',() => {
+      document.body.classList.remove('modal-open');
+      const target = returnTarget ? document.querySelector(returnTarget) : null;
+      (target ?? workspace.querySelector('[aria-selected="true"]') ?? document.querySelector('#demo'))?.focus({preventScroll:true});
+    });
+
+    function openDay(service,day,trigger) {
+      const date = dateAt(view,day);
+      const key = dateKey(date);
+      const entry = service.entries[key];
+      openDialog(fullDate(date),`<p class="current-status">${t('current')} · ${esc(entryLabel(service,entry))}</p>
+        <div class="day-actions">
+          <button type="button" class="day-action normal" data-status="normal" aria-pressed="${entry?.type==='normal'}"><span>${buttonLabel('check',normalLabel(service))}</span>${service.type==='unit' ? `<small>${esc(quantity(service.regular)+' '+serviceUnit(service))}</small>` : ''}</button>
+          <div class="extra-group"><div class="extra-title"><span>${buttonLabel('plus',t('extra'))}</span></div><div class="extra-options">${EXTRAS.map(extra=>`<button type="button" class="extra-option" data-status="extra" data-extra="${extra}" aria-label="${esc(`${t('extra')} +${quantity(extra)} ${serviceUnit(service)}`)}" aria-pressed="${entry?.type==='extra' && entry.extra===extra}">+${quantity(extra)}</button>`).join('')}</div></div>
+          <button type="button" class="day-action skip" data-status="skip" aria-pressed="${entry?.type==='skip'}"><span>${buttonLabel('minus',skipLabel(service))}</span></button>
+          <button type="button" class="day-action clear-action" data-status="clear"${entry ? '' : ' disabled'}><span>${buttonLabel('eraser',t('clearDay'))}</span></button>
+        </div>`,trigger,true);
+      for(const button of modal.querySelectorAll('[data-status]')) button.addEventListener('click',() => {
+        const target = activeData().find(item => item.id === service.id);
+        if(!target) { modal.close(); return; }
+        const type = button.dataset.status;
+        const next = type==='extra' ? {type,extra:Number(button.dataset.extra)} : {type};
+        const current = target.entries[key];
+        if(type===current?.type && next.extra===current.extra) { modal.close(); return; }
+        if(type==='clear') delete target.entries[key];
+        else target.entries[key] = next;
+        const reopened = clearPaidMonth(target,date);
+        persist();
+        modal.close();
+        render();
+        toast(t(reopened ? 'billUpdated' : type==='clear'?'cleared':'saved'));
+      });
+    }
+
+    function phonePlaceholder(code) { return PHONE_PRESETS[code]?.[2] ?? 'XXXXXXXXXX'; }
+
+    function validCountryCode(code) { return /^\+[1-9]\d{0,2}$/.test(code) && CALLING_CODES.has(code.slice(1)); }
+
+    function countryMatches(query) {
+      const term = query.trim().replace(/^\+/,'').toLowerCase();
+      return Object.entries(PHONE_PRESETS).filter(([code,[english,hindi,,aliases]]) =>
+        /^\d*$/.test(term) ? code.slice(1).startsWith(term) : `${english} ${hindi} ${aliases ?? ''}`.toLowerCase().includes(term)
+      );
+    }
+
+    function phoneField(service) {
+      const {code,local} = splitPhone(service);
+      return `<div class="phone-field"><div class="phone-grid">
+        <div class="phone-code"><label>${t('phoneCode')}
+          <input type="text" name="phoneCode" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="phone-country-options" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="42" value="${esc(code)}" placeholder="+…">
+        </label><ul class="phone-options" id="phone-country-options" role="listbox" aria-label="${t('phoneCode')}" hidden></ul></div>
+        <label>${t('vendorPhone')}<input type="tel" name="phone" autocomplete="tel-national" maxlength="28" value="${esc(local)}" placeholder="${phonePlaceholder(code)}" aria-describedby="phone-hint"></label>
+        </div><p class="phone-hint" id="phone-hint">${t('phoneHint')}</p></div>`;
+    }
+
+    function nationalNumber(value,code) {
+      if(value.startsWith('+')) {
+        const full = value.replace(/[ -]/g,'');
+        if(!/^\+\d+$/.test(full)) return {error:'invalidPhoneChars'};
+        if(!validCountryCode(code) || !full.startsWith(code)) return {error:'phoneCodeMismatch'};
+        return {digits:full.slice(code.length)};
+      }
+      if(!/^[\d -]+$/.test(value)) return {error:'invalidPhoneChars'};
+      return {digits:value.replace(/[ -]/g,'')};
+    }
+
+    function bindPhoneFields(form) {
+      const {phoneCode,phone} = form.elements;
+      const list = form.querySelector('#phone-country-options');
+      const feedback = form.querySelector('#form-error');
+      const localeIndex = state.language==='hi' ? 1 : 0;
+      let choices = [];
+      let active = -1;
+      function closeList() {
+        list.hidden = true;
+        phoneCode.setAttribute('aria-expanded','false');
+        phoneCode.removeAttribute('aria-activedescendant');
+      }
+      function showList(query) {
+        choices = countryMatches(query);
+        active = -1;
+        phoneCode.removeAttribute('aria-activedescendant');
+        list.innerHTML = choices.map(([code,country]) =>
+          `<li id="phone-option-${code.slice(1)}" role="option" aria-selected="false" data-country="${code}">${code} ${esc(country[localeIndex])}</li>`
+        ).join('');
+        list.hidden = !choices.length;
+        phoneCode.setAttribute('aria-expanded',String(!list.hidden));
+      }
+      function selectCode(code) {
+        phoneCode.value = code;
+        phone.placeholder = phonePlaceholder(code);
+        feedback.hidden = true;
+        closeList();
+        phone.focus();
+      }
+      phoneCode.addEventListener('focus',() => { phoneCode.select(); showList(''); });
+      function refreshCodeSearch() {
+        if(/^\d+$/.test(phoneCode.value)) phoneCode.value = `+${phoneCode.value}`;
+        feedback.hidden = true;
+        phone.placeholder = phonePlaceholder(phoneCode.value.trim());
+        showList(phoneCode.value);
+      }
+      phoneCode.addEventListener('input',event => { if(!event.isComposing) refreshCodeSearch(); });
+      phoneCode.addEventListener('compositionend',refreshCodeSearch);
+      phoneCode.addEventListener('blur',closeList);
+      phoneCode.addEventListener('keydown',event => {
+        const key = event.key;
+        if(key==='Escape' && !list.hidden) {
+          event.preventDefault();
+          closeList();
+        } else if(key==='ArrowDown' || key==='ArrowUp') {
+          if(list.hidden) showList(phoneCode.value);
+          if(!choices.length) return;
+          event.preventDefault();
+          const offset = key==='ArrowDown' ? 1 : -1;
+          active = active<0 ? (offset===1 ? 0 : choices.length-1) : (active+offset+choices.length)%choices.length;
+          for(const [index,option] of [...list.children].entries()) option.setAttribute('aria-selected',String(index===active));
+          const option = list.children[active];
+          phoneCode.setAttribute('aria-activedescendant',option.id);
+          option.scrollIntoView({block:'nearest'});
+        } else if(key==='Enter') {
+          const typed = phoneCode.value.trim();
+          const highlighted = !list.hidden ? choices[active]?.[0] : '';
+          const uniqueName = !list.hidden && choices.length===1 && /[^\d+]/.test(typed) ? choices[0][0] : '';
+          const code = highlighted || (validCountryCode(typed) ? typed : uniqueName);
+          if(code) { event.preventDefault(); selectCode(code); }
+        }
+      });
+      list.addEventListener('mousedown',event=>event.preventDefault());
+      list.addEventListener('click',event => {
+        const option = event.target.closest('[data-country]');
+        if(option) selectCode(option.dataset.country);
+      });
+      phone.addEventListener('beforeinput',event => {
+        if(event.data && !event.isComposing && !/^[\d -]+$/.test(event.data)) {
+          event.preventDefault();
+          invalidField(form,phone,'invalidPhoneChars');
+        }
+      });
+      phone.addEventListener('input',()=>{feedback.hidden = true;});
+      phone.addEventListener('paste',event => {
+        const paste = event.clipboardData?.getData('text').trim();
+        if(!paste) return;
+        const parsed = nationalNumber(paste,phoneCode.value.trim());
+        if(!paste.startsWith('+') && !parsed.error) return;
+        event.preventDefault();
+        if(parsed.error) invalidField(form,phone,parsed.error);
+        else { phone.value = parsed.digits; feedback.hidden = true; }
+      });
+    }
+
+    function invalidField(form,field,message) {
+      const error = form.querySelector('#form-error');
+      error.textContent = t(message);
+      error.hidden = false;
+      field.focus();
+    }
+
+    function readVendorPhone(form) {
+      const {phoneCode,phone} = form.elements;
+      const code = phoneCode.value.trim();
+      const local = phone.value.trim();
+      if((!code || code==='+') && !local) return {phone:'',phoneCode:''};
+      if(!validCountryCode(code)) return invalidField(form,phoneCode,'invalidPhoneCode');
+      if(!local) return {phone:'',phoneCode:''};
+      const parsed = nationalNumber(local,code);
+      if(parsed.error) return invalidField(form,phone,parsed.error);
+      const stripTrunk = code==='+91' || code==='+44';
+      const digits = stripTrunk ? parsed.digits.replace(/^0/,'') : parsed.digits;
+      const patterns = {'+91':/^[6-9]\d{9}$/,'+1':/^[2-9]\d{2}[2-9]\d{6}$/,'+44':/^[1237]\d{9}$/,'+971':/^[2345679]\d{8}$/,'+65':/^\d{8}$/};
+      const rule = patterns[code];
+      if(/^(\d)\1*$/.test(digits) || (rule && !rule.test(digits))) return invalidField(form,phone,'invalidNationalPhone');
+      const full = code+digits;
+      if(digits.length<6 || !/^\+[1-9]\d{6,14}$/.test(full)) return invalidField(form,phone,'invalidPhone');
+      return {phone:full,phoneCode:code};
+    }
+
+    function renderIconPicker(selectedEmoji) {
+      const options = SERVICE_ICONS.map(([emoji,key]) => {
+        const label = esc(t(key));
+        return `<button type="button" data-emoji="${emoji}" title="${label}" aria-label="${label}" aria-pressed="${emoji===selectedEmoji}">${emoji}</button>`;
+      }).join('');
+      return `<div class="emoji-picker" role="group" aria-label="${t('emoji')}">${options}</div>`;
+    }
+
+    function bindIconPicker(form) {
+      const field = form.elements.emoji;
+      const buttons = [...form.querySelectorAll('[data-emoji]')];
+      const markSelected = () => buttons.forEach(button=>button.setAttribute('aria-pressed',button.dataset.emoji===field.value.trim()));
+      for(const button of buttons) button.addEventListener('click',() => { field.value = button.dataset.emoji; markSelected(); });
+      field.addEventListener('input',markSelected);
+    }
+
+    function serviceFormFields(service,unit) {
+      const emoji = service?.emoji ?? '🥛';
+      const rate = service ? rateFor(service)/100 : '';
+      return `<div class="form-fields">
+        <label>${t('name')}<input name="name" maxlength="50" required autofocus value="${esc(service ? serviceName(service) : '')}" placeholder="${t('nameHint')}"></label>
+        <div class="form-grid">
+          <label>${t('emoji')}<input name="emoji" maxlength="12" value="${esc(emoji)}"></label>
+          <label>${t('rate')} (${CURRENCIES[state.currency]})<input type="number" name="rate" min="0" max="1000000" step="0.01" inputmode="decimal" required value="${rate}" placeholder="0.00"></label>
+        </div>
+        ${renderIconPicker(emoji)}
+        ${service ? '' : `<label>${t('pricing')}<span class="field-select"><select name="pricing"><option value="unit">${t('perUnit')}</option><option value="monthly">${t('monthly')}</option></select>${icon('chevron-down')}</span></label>`}
+        <div class="form-grid" id="unit-fields">
+          <label>${t('unitName')} (${t('optional')})<input name="unit" maxlength="14" value="${esc(unit)}" placeholder="${t('unitHint')}"></label>
+          <label>${t('regularQty')}<input type="number" name="regular" min="0.01" max="99" step="0.01" inputmode="decimal" value="${(service?.regular ?? 100)/100}" required></label>
+        </div>
+        ${phoneField(service)}
+        <p id="form-error" class="micro" role="alert" hidden></p>
+      </div>`;
+    }
+
+    function readServiceFields(form) {
+      const fields = form.elements;
+      const name = fields.name.value.trim();
+      const rate = fields.rate.valueAsNumber;
+      const regular = fields.regular.disabled ? 1 : fields.regular.valueAsNumber;
+      if(!name) return invalidField(form,fields.name,'invalidName');
+      if(!Number.isFinite(rate) || rate<0 || rate>1000000 || fields.rate.validity.stepMismatch) return invalidField(form,fields.rate,'invalidRate');
+      if(!Number.isFinite(regular) || regular<.01 || regular>99 || fields.regular.validity.stepMismatch) return invalidField(form,fields.regular,'invalidQty');
+      const contact = readVendorPhone(form);
+      if(!contact) return;
+      return {name,rate:Math.round(rate*100),regular:Math.round(regular*100),
+        emoji:fields.emoji.value.trim() || '🏠',unit:fields.unit.disabled ? '' : fields.unit.value.trim(),...contact};
+    }
+
+    function bindDeleteService(form,service) {
+      const start = form.querySelector('[data-delete-service]');
+      const confirmation = form.querySelector('[data-delete-confirmation]');
+      const cancel = form.querySelector('[data-cancel-delete]');
+      start.addEventListener('click',() => {
+        start.hidden = true;
+        confirmation.hidden = false;
+        cancel.focus();
+      });
+      cancel.addEventListener('click',() => {
+        confirmation.hidden = true;
+        start.hidden = false;
+        start.focus();
+      });
+      form.querySelector('[data-confirm-delete]').addEventListener('click',() => {
+        const services = activeData();
+        const index = services.findIndex(item=>item.id===service.id);
+        if(index===-1) { modal.close(); return; }
+        services.splice(index,1);
+        selected = (services[index] ?? services.at(-1))?.id;
+        returnTarget = selected ? `#tab-${selected}` : '[data-action="add"]';
+        persist();
+        modal.close();
+        render();
+        revealTab();
+        toast(t('serviceDeleted'));
+      });
+    }
+
+    function openServiceForm(trigger,service) {
+      const editing = !!service;
+      const displayUnit = service?.unit ?? (service?.sample==='milk' || service?.sample==='water' ? serviceUnit(service) : '');
+      const deleteControls = editing ? `<button type="button" class="button ghost delete-service" data-delete-service>${t('deleteService')}</button>
+        <div class="delete-confirm" data-delete-confirmation hidden>
+          <p class="micro">${t('deleteServiceBody')}</p>
+          <div class="modal-actions"><button type="button" class="button secondary" data-cancel-delete>${t('cancel')}</button>
+          <button type="button" class="button danger" data-confirm-delete>${t('deleteService')}</button></div>
+        </div>` : '';
+      openDialog(t(editing?'editService':'add'),`<form novalidate>
+        ${serviceFormFields(service,displayUnit)}
+        <div class="modal-actions"><button type="button" class="button secondary" data-dismiss>${t('cancel')}</button>
+        <button type="submit" class="button primary">${t(editing?'saveChanges':'save')}</button></div>
+        ${deleteControls}</form>`,trigger);
+      const form = modal.querySelector('form');
+      const fields = form.elements;
+      bindIconPicker(form);
+      bindPhoneFields(form);
+      if(editing) bindDeleteService(form,service);
+      else fields.pricing.addEventListener('change',() => {
+        const monthly = fields.pricing.value==='monthly';
+        form.querySelector('#unit-fields').hidden = monthly;
+        fields.regular.disabled = monthly;
+        fields.unit.disabled = monthly;
+      });
+
+      form.addEventListener('submit',event => {
+        event.preventDefault();
+        const values = readServiceFields(form);
+        if(!values) return;
+        const {name,rate,regular,emoji,unit,phone,phoneCode} = values;
+        const savedDigits = service ? servicePhone(service) : '';
+        const previousPhone = savedDigits ? `+${savedDigits}` : service?.phone ?? '';
+        if(editing) {
+          if(!service.sample || name!==serviceName(service)) service.name = name;
+          if(!service.sample) service.rate = rate;
+          else if(rate!==rateFor(service)) (service.demoRates ??= {})[state.currency] = rate;
+          if(!service.sample || unit!==displayUnit) service.unit = unit;
+          service.regular = regular;
+          service.emoji = emoji;
+          if(phone) Object.assign(service,{phone,phoneCode});
+          else {
+            delete service.phone;
+            delete service.phoneCode;
+          }
+        } else {
+          const id = globalThis.crypto?.randomUUID?.() ?? `service-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+          activeData().push({id,name,rate,regular,emoji,unit,type:fields.pricing.value,entries:{},...(phone ? {phone,phoneCode} : {})});
+          selected = id;
+          view = firstOfMonth(new Date());
+          returnTarget = `#tab-${id}`;
+        }
+        persist();
+        modal.close();
+        render();
+        revealTab();
+        toast(t(!editing?'added':phone===previousPhone?'serviceUpdated':phone?'phoneSaved':'phoneRemoved'));
+      });
+    }
+
+    function buildSlip(service,month) {
+      const totals = monthlyTotals(service,month);
+      const monthly = service.type==='monthly';
+      const dates = totals.skipped.map(date=>date.getDate()).join(', ') || t('none');
+      const lines = [`${service.emoji} ${serviceName(service)} · ${monthText(month)}`,'',`${t('activeDays')}: ${totals.active}`,
+        `${t(monthly?'absentDays':'skippedDays')}: ${totals.skipped.length}`,`${t(monthly?'absentDates':'skippedDates')}: ${dates}`,`${t('extraUnits')}: ${quantity(totals.extra)}`];
+      if (monthly) lines.push(`${t('days')}: ${totals.days}`,`${t('monthlyRate')}: ${currency(totals.rate)}`,`${t('deductions')}: ${currency(totals.deduction)}`);
+      else lines.push(`${t('units')}: ${quantity(totals.units)} ${serviceUnit(service)}`,`${t('unitRate')}: ${currency(totals.rate)}`);
+      lines.push('');
+      if(isMonthPaid(service,month)) lines.push(`${t('billTotal')}: ${currency(totals.due)}`,`${t('slipStatus')}: ${t('paid')}`);
+      else lines.push(`${t('due')}: ${currency(totals.due)}`);
+      return lines.join('\n');
+    }
+    function openSlip(service,trigger) {
+      const slip = buildSlip(service,view);
+      openDialog(t('shareTitle'),`<textarea class="slip-text" readonly aria-label="${t('slipLabel')}"></textarea>
+        <div class="modal-actions"><button type="button" class="button secondary" data-copy>${buttonLabel('copy',t('copy'))}</button>
+        <a class="button primary" target="_blank" rel="noopener noreferrer" data-whatsapp>${buttonLabel('message-circle',t('whatsapp'))}</a></div>
+        <p class="micro" role="status" data-feedback style="text-align:center;min-height:1.35em;margin-top:8px;font-weight:750;color:var(--slip-feedback,#075b44)"></p>`,trigger,true);
+      const slipField = modal.querySelector('textarea');
+      slipField.value = slip;
+      modal.querySelector('[data-whatsapp]').href = whatsappLink(service,slip);
+      modal.querySelector('[data-copy]').addEventListener('click',async () => {
+        let copied = false;
+        try { await navigator.clipboard.writeText(slip); copied = true; }
+        catch {
+          slipField.focus();
+          slipField.select();
+          try { copied = document.execCommand('copy'); } catch { /* Leave the text selected for manual copying. */ }
+        }
+        modal.querySelector('[data-feedback]')?.replaceChildren(t(copied?'copied':'copyFailed'));
+      });
+    }
+
+    function toggleDemo() {
+      if(state.mode === 'demo') {
+        state.mode = 'home';
+        toast(t('demoExited'));
+      } else {
+        const now = new Date();
+        state.demo = currentDemo(state.demo,now);
+        state.mode = 'demo';
+        toast(t('demoLoaded'));
+      }
+      selected = activeData()[0]?.id;
+      view = firstOfMonth(new Date());
+      persist();
+      render();
+    }
+
+    function resetData(trigger) {
+      const demo = state.mode === 'demo';
+      if(!demo && !state.home.length) {
+        workspace.querySelector('[data-action="add"]')?.focus();
+        return;
+      }
+      openDialog(t('freshTitle'),`<p>${t(demo?'freshDemoBody':'freshBody')}</p><div class="modal-actions">
+        <button type="button" class="button secondary" data-dismiss autofocus>${t('cancel')}</button>
+        <button type="button" class="button danger" data-confirm>${t(demo?'clearDemo':'clearData')}</button></div>`,trigger);
+      modal.querySelector('[data-confirm]').addEventListener('click',() => {
+        if(demo) state.demo = null;
+        else state.home = [];
+        state.mode = 'home';
+        selected = activeData()[0]?.id;
+        view = firstOfMonth(new Date());
+        persist();
+        modal.close();
+        render();
+        toast(t('clearedAll'));
+      });
+    }
+
+    function revealTab(focus=false) {
+      const tab = workspace.querySelector('[aria-selected="true"]');
+      if(!tab) return;
+      tab.scrollIntoView({block:'nearest',inline:'nearest'});
+      if(focus) tab.focus({preventScroll:true});
+    }
+    workspace.addEventListener('click',event => {
+      const trigger = event.target.closest('[data-action]');
+      if(!trigger) return;
+      const action = trigger.dataset.action;
+      const service = activeService();
+      switch(action) {
+        case 'demo': toggleDemo(); document.querySelector('#demo').focus({preventScroll:true}); break;
+        case 'add': openServiceForm(trigger); break;
+        case 'edit': openServiceForm(trigger,service); break;
+        case 'service': selected = trigger.dataset.service; render(); revealTab(true); break;
+        case 'prev': changeMonth(-1,action); break;
+        case 'next': changeMonth(1,action); break;
+        case 'today': changeMonth(0,action); break;
+        case 'fill': fillCalendar(service); break;
+        case 'day': openDay(service,Number(trigger.dataset.day),trigger); break;
+        case 'reminder-normal':
+        case 'reminder-share':
+        case 'reminder-dismiss': handleReminder(service,trigger); break;
+        case 'share': openSlip(service,trigger); break;
+        case 'paid': togglePayment(service); break;
+      }
+    });
+    workspace.addEventListener('keydown',event => {
+      if(!event.target.matches('[role="tab"]')) return;
+      const tabs = activeData();
+      const index = tabs.findIndex(service=>service.id===selected);
+      const next = {ArrowLeft:(index+tabs.length-1)%tabs.length,ArrowRight:(index+1)%tabs.length,Home:0,End:tabs.length-1}[event.key];
+      if(next === undefined) return;
+      event.preventDefault();
+      selected = tabs[next].id;
+      render();
+      revealTab(true);
+    });
+    document.querySelector('#demo').addEventListener('click',toggleDemo);
+    document.querySelector('#fresh').addEventListener('click',event=>resetData(event.currentTarget));
+    document.querySelector('#currency').addEventListener('change',event => {
+      state.currency = event.target.value;
+      persist();
+      render();
+      if(state.home.length) toast(t('currencyChanged'));
+    });
+    document.querySelector('#theme').addEventListener('change',event => {
+      state.theme = event.target.value;
+      persist();
+      applyTheme();
+    });
+    const followSystemTheme = () => { if(state.theme==='system') applyTheme(); };
+    if(systemTheme.addEventListener) systemTheme.addEventListener('change',followSystemTheme);
+    else systemTheme.addListener(followSystemTheme);
+    document.querySelector('#language').addEventListener('change',event => {
+      state.language = event.target.value;
+      persist();
+      render();
+    });
+    window.addEventListener('storage',event => {
+      if(event.key!==STORAGE_KEY && event.key!==null) return;
+      if(modal.open) modal.close();
+      state = load();
+      render();
+    });
+    document.addEventListener('DOMContentLoaded',paintIcons,{once:true});
+    render();
+  </script>
+</body>
+</html>
