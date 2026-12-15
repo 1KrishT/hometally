@@ -1,19 +1,17 @@
 # HomeTally
 
-HomeTally is a mobile-friendly tracker for recurring household services. It was built to make it easier to see which deliveries or visits happened and what is owed at the end of the month.
+A mobile-friendly tracker for recurring household services, made for Mom. Use the calendar to record milk, water cans, house help, or your own services, and HomeTally works out the monthly bills.
 
-**[Open HomeTally](https://1krisht.github.io/hometally/)** · Select **Try Demo** to explore sample data without entering personal details.
+**[Open HomeTally](https://1krisht.github.io/hometally/)** · Select **Try Demo** to explore with sample records.
 
-- Track milk, water cans, house help, or custom services in a monthly calendar.
-- Record deliveries, extra quantities, and skipped days; the monthly bill updates automatically.
-- Mark bills as paid, copy an itemized slip, or open it in WhatsApp.
+- Mark deliveries, extras, and skipped days. See individual bills and a combined monthly total.
+- Mark a month as paid, copy a monthly slip, or open the slip in WhatsApp to review before sending.
+- Use service presets, unit-aware quantities, and optional vendor contact details.
 - Switch between English and Hindi, INR/USD/EUR, and System/Light/Dark themes.
+- Export or import a JSON backup. Import replaces existing records on that copy.
 
-## Run it locally
+## Install or run
 
-Open `index.html` in a modern browser. No build step, server, or account is required. The page loads its CSS and icons from public CDNs.
+Open the site online once. Use the browser’s **Install app** or **Add to Home Screen** option when offered. The app can cache its core files for offline use after it loads. To develop locally, serve this folder over localhost rather than opening the file directly so that the service worker can run.
 
-Your entries are stored in the browser on the site where you enter them, not in this repository. Entries saved on the original ChatGPT-hosted site do not automatically carry over to GitHub Pages. Sharing a slip on WhatsApp opens WhatsApp for you to review and send it.
-
-This repository contains the static app from HomeTally v11. The [original ChatGPT-hosted site](https://hometally.electaria4.chatgpt.site/) remains available.
-
+The GitHub Pages edition is based on HomeTally **v19**. The [original ChatGPT Sites edition](https://hometally.electaria4.chatgpt.site/) is hosted separately. Records stay in the browser for each site; they are not uploaded to this repository or synced between the two addresses.

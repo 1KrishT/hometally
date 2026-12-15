@@ -6,7 +6,12 @@
   <meta name="theme-color" content="#f8fafc">
   <meta name="description" content="Track household deliveries and daily services, calculate monthly bills, and share a clear payment slip.">
   <title>HomeTally — Daily service tracker</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='13' fill='%23065b45'/%3E%3Cpath d='M11 23 24 12l13 11v12a2 2 0 0 1-2 2H13a2 2 0 0 1-2-2zM19 27l4 4 7-8' fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='13' fill='%23065b45'/%3E%3Cpath d='M11 23 24 12l13 11v12a2 2 0 0 1-2 2H13a2 2 0 0 1-2-2zM19 27l4 4 7-8' fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
+  <meta name="apple-mobile-web-app-title" content="HomeTally">
   <script defer src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
   <style>
@@ -29,7 +34,55 @@
     .calendar-column{min-width:0}.reminder-strip{display:flex;align-items:center;gap:6px 10px;margin-bottom:10px;padding:5px 6px 5px 12px;border:1px solid var(--border);border-radius:14px;background:var(--paper)}.reminder-text{flex:1;min-width:0;font-size:.88rem;font-weight:700;line-height:1.35;overflow-wrap:anywhere}.reminder-actions{display:flex;align-items:center;gap:3px;flex:none}.reminder-actions .button{font-size:.82rem;padding-inline:9px}.reminder-actions .icon-button{padding:0}
     .form-fields input,.form-fields select{transition:border-color .16s,box-shadow .16s}.form-fields input:active,.form-fields select:active{border-color:#98cbb0;box-shadow:0 0 0 2px #e7f6ed}
     @media(hover:hover){.day:not([aria-current=date]):hover{border-color:var(--day-border,#98cbb0);box-shadow:inset 0 0 0 1px var(--day-border,#98cbb0)}.tab[aria-selected=false]:hover{background:#edf5f0}.form-fields input:hover,.form-fields select:hover{border-color:#98cbb0}}
-    .phone-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:9px;align-items:start}.phone-code{min-width:0;display:grid;gap:8px;position:relative}.phone-options{position:absolute;bottom:calc(100% + 4px);left:0;z-index:3;width:max(100%,190px);max-width:calc(100vw - 70px);max-height:min(210px,35vh);overflow:auto;overscroll-behavior:contain;margin:0;padding:4px;list-style:none;border:1px solid var(--border);border-radius:10px;background:var(--paper);box-shadow:0 6px 18px #163d2c22}.phone-options li{padding:8px 9px;border-radius:6px;font-size:.85rem;cursor:pointer;overflow-wrap:anywhere}.phone-options li:hover,.phone-options li[aria-selected=true]{background:#e7f6ed}
+    .services-total{min-width:0;margin:0 0 12px;padding:6px 10px;border:1px solid var(--border);border-radius:10px;background:var(--paper);color:var(--muted);font-size:clamp(.68rem,3.15vw,.82rem);font-weight:650;line-height:1.5;white-space:nowrap;overflow-x:auto}
+    .services-total strong{color:var(--ink);font-weight:800}
+    footer.privacy{flex-wrap:wrap;column-gap:12px;row-gap:0}
+    .privacy-note,.backup-actions{display:inline-flex;align-items:center;justify-content:center;gap:7px;max-width:100%}
+    .backup-actions{flex-wrap:wrap;column-gap:14px;row-gap:0}
+    .backup-actions button{border:0;background:none;color:inherit;min-height:44px;padding:0 2px;text-decoration:underline;text-underline-offset:3px}
+    .backup-actions button:hover{color:var(--ink)}
+    .day{transition-duration:.16s,.1s}
+    .day:active{transform:scale(.95)}
+    @media(prefers-reduced-motion:no-preference){
+      .bill.bill-paid-pulse{animation:bill-paid-pulse .52s ease-out}
+    }
+    @keyframes bill-paid-pulse{
+      0%,100%{box-shadow:0 6px 18px #163d2c06}
+      40%{box-shadow:0 0 0 3px #10b98150,0 6px 18px #10b98130}
+    }
+    .phone-field{min-width:0;display:grid;gap:4px}
+    .service-options,.service-units{display:grid;gap:6px;min-width:0}
+    .service-field-title{font-size:.88rem;font-weight:750}
+    .service-chips{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+    .service-chips .button{max-width:100%;padding-inline:9px;overflow-wrap:anywhere}
+    .service-chips .button[aria-pressed=true]{background:#e6f6ec;border-color:#82bd9c;color:#075b44}
+    .service-quantity{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px;min-width:0}
+    .service-quantity input{text-align:center;appearance:textfield}
+    .service-quantity input::-webkit-inner-spin-button,.service-quantity input::-webkit-outer-spin-button{appearance:none}
+    .service-quantity .button{padding:0;font-size:1.18rem}
+    .day-extra-form{margin-top:6px;gap:7px}
+    .day-extra-form .button.full{border-color:currentColor;background:var(--paper);color:var(--extra-ink)}
+    :root[data-theme=dark] .service-chips .button[aria-pressed=true]{background:#133a34;border-color:#3a836e;color:#d2f5e8}
+    .phone-control{min-width:0;display:flex;align-items:center;gap:8px;border:1px solid #cbdad1;border-radius:10px;background:var(--paper);transition:border-color .16s}
+    .phone-control:focus-within{outline:3px solid #347bc2;outline-offset:2px}
+    .phone-trigger{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;min-width:60px;padding:0 9px;border:0;border-inline-end:1px solid var(--border);border-radius:9px 0 0 9px;background:none;font-size:.84rem;font-weight:800}
+    .phone-trigger:hover,.phone-trigger[aria-expanded=true]{background:#e7f6ed}
+    .phone-trigger svg{width:13px;height:13px;color:var(--muted)}
+    .phone-dial{flex:none;font-size:.94rem;font-weight:700;color:var(--ink)}
+    .form-fields .phone-control input{flex:1;min-height:44px;width:0;border:0;border-radius:0;background:transparent;padding:8px 9px 8px 0;outline:none;box-shadow:none}
+    #vendor-phone:-webkit-autofill{animation:vendor-phone-autofill 1ms}
+    @keyframes vendor-phone-autofill{from{--vendor-phone-autofilled:0}to{--vendor-phone-autofilled:1}}
+    .phone-menu{position:fixed;inset:auto;z-index:4;margin:0;padding:0;display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid var(--border);border-radius:13px;color:var(--ink);background:var(--paper);box-shadow:0 8px 24px #163d2c26}
+    .phone-search{flex:none;padding:7px;background:var(--paper);border-bottom:1px solid var(--border)}
+    .form-fields .phone-search input{min-height:40px;font-size:.9rem}
+    .phone-options{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;margin:0;padding:4px;list-style:none}
+    .phone-options li{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:7px 8px;border-radius:7px;font-size:.88rem;cursor:pointer}
+    .phone-options li:hover,.phone-options li[data-active=true]{background:#e7f6ed}
+    .modal.phone-menu-open::after{content:"";display:block;height:var(--phone-menu-reserve,0px)}
+    .phone-option-name{min-width:0;overflow-wrap:anywhere}
+    .phone-option-code{flex:none;display:flex;align-items:center;gap:6px;color:var(--muted);font-weight:700}
+    .phone-check{width:1em;color:var(--green);text-align:center}
+    .phone-empty{font-size:.88rem;color:var(--muted);padding:9px 11px}
     .header-selects{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}.bill-copy{min-width:0;overflow-wrap:anywhere}.delete-service{margin-top:8px}.delete-confirm{margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
     @media(max-width:620px){.header-selects{grid-column:1;grid-row:2;gap:6px}}
 
@@ -47,7 +100,7 @@
     :root[data-theme=dark] :is(.legend,.weekday,.stats dt,.privacy,.ghost){color:var(--muted)}
     :root[data-theme=dark] :is(.primary:hover,.brand-mark){background:#075b44}
     :root[data-theme=dark] :is(.secondary,.button.payment-toggle){background:#26384e;border-color:var(--dark-control-border);color:var(--ink)}
-    :root[data-theme=dark] :is(.secondary:hover,.ghost:hover,.month-nav .button:hover,.modal-close:hover,.tab[aria-selected=false]:hover,.phone-options li:hover,.phone-options li[aria-selected=true]){
+    :root[data-theme=dark] :is(.secondary:hover,.ghost:hover,.month-nav .button:hover,.modal-close:hover,.tab[aria-selected=false]:hover,.phone-trigger:hover,.phone-trigger[aria-expanded=true],.phone-options li:hover,.phone-options li[data-active=true]){
       background:var(--dark-hover)
     }
     :root[data-theme=dark] :is(.tab[aria-selected=true],.amount-box,.paid-badge,.demo-label,.emoji-picker button[aria-pressed=true],.calendar-icon,.empty-icon){
@@ -62,7 +115,11 @@
     :root[data-theme=dark] .dot.skip{color:#fb7185}
     :root[data-theme=dark] .dot.unmarked{color:#94a3b8}
     :root[data-theme=dark] .storage-alert{background:#493618;color:#fde7b0}
-    :root[data-theme=dark] .phone-options{box-shadow:0 6px 18px #02061780}
+    :root[data-theme=dark] .phone-menu{box-shadow:0 8px 24px #02061780}
+    :root[data-theme=dark] .phone-control{background:var(--dark-control);border-color:var(--dark-control-border)}
+    :root[data-theme=dark] .phone-control:focus-within{outline-color:#93c5fd}
+    :root[data-theme=dark] .form-fields .phone-control input{background:transparent;box-shadow:none}
+    :root[data-theme=dark] .phone-check{color:#6ee7b7}
     :root[data-theme=dark] dialog::backdrop{background:#020617bd}
     :root[data-theme=dark] :is(button,a,input,select,textarea):focus-visible{outline-color:#93c5fd}
     :root[data-theme=dark] :is(.form-fields input,.form-fields select):active{border-color:#93c5fd;box-shadow:0 0 0 2px #254465}
@@ -112,7 +169,15 @@
     </section>
     <p id="storage-alert" class="storage-alert" role="alert" hidden></p>
     <div id="workspace"></div>
-    <footer class="privacy"><i data-lucide="lock-keyhole" aria-hidden="true"></i><span data-text="privacy"></span></footer>
+    <footer class="privacy">
+      <span class="privacy-note"><i data-lucide="lock-keyhole" aria-hidden="true"></i><span data-text="privacy"></span></span>
+      <span class="backup-actions">
+        <button type="button" id="export-backup" data-text="exportBackup"></button>
+        <button type="button" id="import-backup" data-text="importBackup"></button>
+        <button type="button" id="install-app" data-text="installApp" hidden></button>
+        <input type="file" id="backup-file" accept=".json,application/json" hidden>
+      </span>
+    </footer>
   </main>
   <dialog id="modal" aria-labelledby="modal-title"></dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -121,6 +186,15 @@
 
     const messages = {
       en: {
+        extraTotalQuantity:'Total delivered that day', saveExtra:'Save Extra', invalidExtraWhole:(min,max)=>`Enter a whole total from ${min} to ${max}.`, invalidExtraMeasured:(min,max)=>`Enter a total from ${min} to ${max} in steps of 0.25.`,
+        routineService:'Service type', presetMilk:'Milk', presetWater:'Water Can', presetNewspaper:'Newspaper', presetTiffin:'Tiffin', presetHelp:'House Help', presetLaundry:'Laundry', presetGardener:'Gardener', presetCustom:'Custom',
+        unitChoice:'Unit', unitLabels:{unit:'unit',L:'L',kg:'kg',packet:'packet',can:'can',bottle:'bottle',copy:'copy',tiffin:'tiffin',meal:'meal',visit:'visit',piece:'piece',load:'load'},
+        decreaseQuantity:'Decrease quantity', increaseQuantity:'Increase quantity', invalidWholeQty:'Enter a whole quantity from 1 to 99.', invalidMeasuredQty:'Enter a quantity from 0.25 to 99 in increments of 0.25.',
+        phoneLength:(digits,country,code)=>`Enter a valid ${digits}-digit ${country} (${code}) number.`,
+        phoneInvalid:"This doesn't look like a valid phone number. Please check and try again.",
+        allServicesTotal:(month,amount,paid,count)=>`${month} Total: <strong>${amount}</strong> · ${paid} of ${count} paid`,
+        installApp:'Install App',
+        exportBackup:'Export Backup', importBackup:'Import Backup', backupTitle:'Restore this backup?', backupBody:'This replaces the services, marked days, and settings in this browser.', invalidBackup:'Choose a valid HomeTally JSON backup.', backupRestored:'Backup restored.', backupFailed:'The backup could not be saved in this browser.', backupExportFailed:'The backup could not be downloaded.',
         theme:'Theme', themeSystem:'System', themeLight:'Light', themeDark:'Dark',
         fillPresent:'Fill Present up to Today', reminderPresent:'Mark Present', billUpdated:'Bill updated. The Paid status was cleared.', slipStatus:'Status', noMonthlyEntries:'This month has no marked days.',
         deleteService:'Delete Service', deleteServiceBody:'Permanently delete this service and all its entries?', serviceDeleted:'Service deleted.',
@@ -138,10 +212,19 @@
         milk:'Milk Delivery', help:'House Help', water:'Water Can', unit:'unit', litre:'L', can:'can',
         fill:'Fill Normal up to Today', nothingToFill:'All eligible days are already marked.', futureFill:'Filling is available for this month and past months.',
         filledNormal:(count)=>`Filled ${count} ${count===1?'day':'days'} as Normal.`, filledPresent:(count)=>`Marked ${count} ${count===1?'day':'days'} as present.`,
-        edit:'Edit', call:'Call', vendorPhone:'Phone number', phoneCode:'Country code', phoneHint:'Optional. Search by country name or code, then enter the local number.', invalidPhoneCode:'Please enter a valid country code (e.g., +91).', invalidPhoneChars:'Use digits, spaces, and dashes for the local number.', phoneCodeMismatch:'Select the matching country code or enter just the local number.', invalidNationalPhone:'Please enter a valid phone number for this country.', saveChanges:'Save Changes', phoneSaved:'Vendor phone saved.', phoneRemoved:'Vendor phone removed.', invalidPhone:'Enter at least 6 local digits and 7–15 digits including the country code.',
+        edit:'Edit', call:'Call', vendorPhone:'Phone number', phoneCode:'Country code', countrySearch:'Search countries', noCountries:'No matching countries', internationalCode:'International service', phoneHint:'Optional. Choose a country, then enter a number.', invalidPhoneCode:'Please enter a valid country code (e.g., +91).', invalidPhoneChars:'Use digits, spaces, and dashes for the local number.', phoneCodeMismatch:'Select the matching country code or enter just the local number.', invalidNationalPhone:'Please enter a valid phone number for this country.', saveChanges:'Save Changes', phoneSaved:'Vendor phone saved.', phoneRemoved:'Vendor phone removed.', invalidPhone:'Enter at least 6 local digits and 7–15 digits including the country code.',
         markPaid:'Mark Month as Paid', markUnpaid:'Mark Month as Unpaid', paid:'Paid', billTotal:'Bill total', markedPaid:'Month marked as paid.', markedUnpaid:'Month marked as unpaid.',
       },
       hi: {
+        extraTotalQuantity:'उस दिन की कुल डिलीवरी', saveExtra:'अतिरिक्त दर्ज करें', invalidExtraWhole:(min,max)=>`${min} से ${max} तक की पूर्ण संख्या दर्ज करें।`, invalidExtraMeasured:(min,max)=>`${min} से ${max} तक, 0.25 के अंतर में कुल मात्रा दर्ज करें।`,
+        routineService:'सेवा का प्रकार', presetMilk:'दूध', presetWater:'पानी का जार', presetNewspaper:'अखबार', presetTiffin:'टिफ़िन', presetHelp:'कामवाली', presetLaundry:'कपड़े', presetGardener:'माली', presetCustom:'अन्य',
+        unitChoice:'इकाई', unitLabels:{unit:'इकाई',L:'लीटर',kg:'किलो',packet:'पैकेट',can:'जार',bottle:'बोतल',copy:'प्रति',tiffin:'टिफ़िन',meal:'भोजन',visit:'भेंट',piece:'नग',load:'खेप'},
+        decreaseQuantity:'मात्रा घटाएँ', increaseQuantity:'मात्रा बढ़ाएँ', invalidWholeQty:'1 से 99 तक की पूर्ण संख्या दर्ज करें।', invalidMeasuredQty:'0.25 से 99 तक, 0.25 के अंतर में मात्रा दर्ज करें।',
+        phoneLength:(digits,country,code)=>`कृपया सही ${digits} अंकों का ${country} (${code}) नंबर दर्ज करें।`,
+        phoneInvalid:'यह सही फ़ोन नंबर नहीं लगता। कृपया जांच कर दोबारा दर्ज करें।',
+        allServicesTotal:(month,amount,paid,count)=>`${month} कुल: <strong>${amount}</strong> · ${paid}/${count} भुगतान`,
+        installApp:'ऐप इंस्टॉल करें',
+        exportBackup:'बैकअप डाउनलोड करें', importBackup:'बैकअप रीस्टोर करें', backupTitle:'यह बैकअप रीस्टोर करें?', backupBody:'इस ब्राउज़र की मौजूदा सेवाएँ, दर्ज दिन और सेटिंग्स बैकअप से बदल जाएँगी।', invalidBackup:'कृपया HomeTally की सही JSON बैकअप फ़ाइल चुनें।', backupRestored:'बैकअप रीस्टोर हो गया।', backupFailed:'इस ब्राउज़र में बैकअप सेव नहीं हो सका।', backupExportFailed:'बैकअप डाउनलोड नहीं हो सका।',
         theme:'थीम', themeSystem:'सिस्टम', themeLight:'हल्का', themeDark:'गहरा',
         fillPresent:'आज तक हाज़िर दर्ज करें', reminderPresent:'हाज़िर दर्ज करें', billUpdated:'बिल अपडेट हुआ। भुगतान का निशान हटा दिया गया।', slipStatus:'स्थिति', noMonthlyEntries:'इस महीने की कोई एंट्री दर्ज नहीं है।',
         deleteService:'सेवा हटाएँ', deleteServiceBody:'इस सेवा और इसकी सभी एंट्री को हमेशा के लिए हटाएँ?', serviceDeleted:'सेवा हटा दी गई।',
@@ -151,7 +234,7 @@
         editService:'सेवा में बदलाव करें', serviceUpdated:'सेवा अपडेट हो गई।',
         fill:'आज तक सामान्य भरें', nothingToFill:'इन सभी दिनों की एंट्री पहले से है।', futureFill:'इस महीने और पिछले महीनों की एंट्री भर सकते हैं।',
         filledNormal:(count)=>`${count} ${count===1?'दिन':'दिनों'} की सामान्य एंट्री दर्ज की।`, filledPresent:(count)=>`${count} ${count===1?'दिन':'दिनों'} की हाज़िरी दर्ज की।`,
-        edit:'बदलें', call:'कॉल करें', vendorPhone:'फ़ोन नंबर', phoneCode:'देश कोड', phoneHint:'वैकल्पिक। देश का नाम या कोड खोजें, फिर स्थानीय नंबर डालें।', invalidPhoneCode:'कृपया सही कंट्री कोड दर्ज करें (जैसे +91)।', invalidPhoneChars:'स्थानीय नंबर में केवल अंक, स्पेस और डैश डालें।', phoneCodeMismatch:'सही देश कोड चुनें या सिर्फ़ स्थानीय नंबर डालें।', invalidNationalPhone:'कृपया इस देश के लिए सही फ़ोन नंबर दर्ज करें।', saveChanges:'बदलाव सेव करें', phoneSaved:'फ़ोन नंबर सेव हो गया।', phoneRemoved:'फ़ोन नंबर हट गया।', invalidPhone:'स्थानीय नंबर में कम से कम 6 अंक और देश कोड सहित कुल 7–15 अंक डालें।',
+        edit:'बदलें', call:'कॉल करें', vendorPhone:'फ़ोन नंबर', phoneCode:'देश का कोड', countrySearch:'देश खोजें', noCountries:'कोई देश नहीं मिला', internationalCode:'अंतरराष्ट्रीय सेवा', phoneHint:'वैकल्पिक। देश चुनें, फिर फ़ोन नंबर दर्ज करें।', invalidPhoneCode:'कृपया सही कंट्री कोड दर्ज करें (जैसे +91)।', invalidPhoneChars:'स्थानीय नंबर में केवल अंक, स्पेस और डैश डालें।', phoneCodeMismatch:'सही देश कोड चुनें या सिर्फ़ स्थानीय नंबर डालें।', invalidNationalPhone:'कृपया इस देश के लिए सही फ़ोन नंबर दर्ज करें।', saveChanges:'बदलाव सेव करें', phoneSaved:'फ़ोन नंबर सेव हो गया।', phoneRemoved:'फ़ोन नंबर हट गया।', invalidPhone:'स्थानीय नंबर में कम से कम 6 अंक और देश कोड सहित कुल 7–15 अंक डालें।',
         markPaid:'भुगतान दर्ज करें', markUnpaid:'बकाया दर्ज करें', paid:'भुगतान हो गया', billTotal:'बिल की रकम', markedPaid:'इस महीने का भुगतान दर्ज हो गया।', markedUnpaid:'यह महीना फिर से बकाया है।',
         tagline:'रोज़ की सेवाओं का हिसाब', hero:'आज की एंट्री, महीने का हिसाब।', heroBody:'कैलेंडर में डिलीवरी और हाज़िरी दर्ज करें। HomeTally आपका बिल बनाएगा।',
         today:'आज', currency:'मुद्रा', language:'भाषा', demo:'डेमो देखें', exitDemo:'डेमो से बाहर', fresh:'नई शुरुआत', services:'आपकी सेवाएँ', demoMode:'डेमो मोड', add:'सेवा जोड़ें',
@@ -169,36 +252,134 @@
     const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
     const DEMO_VERSION = 2;
     const CURRENCIES = {INR:'₹', USD:'$', EUR:'€'};
-    const EXTRAS = [50,100,200];
     const DEMO_RATES = {milk:{INR:60,USD:1.5,EUR:1.4},help:{INR:4500,USD:180,EUR:160},water:{INR:40,USD:2,EUR:1.8}};
-    const DEFAULT_PHONE_CODES = {INR:'+91',USD:'+1',EUR:'+49'};
-    const PHONE_PRESETS = {
-      '+91':["India","भारत","XXXXX XXXXX"],
-      '+1':["US / Canada","अमेरिका / कनाडा","XXX-XXX-XXXX","united states usa america"],
-      '+44':["UK","यूके","XXXX XXXXXX","united kingdom britain england"],
-      '+971':["UAE","यूएई","XX XXX XXXX","united arab emirates"],
-      '+61':["Australia","ऑस्ट्रेलिया","XXX XXX XXX"],
-      '+49':["Germany","जर्मनी","XXX XXXXXXXX"],
-      '+33':["France","फ़्रांस","X XX XX XX XX"],
-      '+65':["Singapore","सिंगापुर","XXXX XXXX"],
-      '+81':["Japan","जापान","XX XXXX XXXX"],
-      '+82':["South Korea","दक्षिण कोरिया","XX XXXX XXXX"],
-      '+86':["China","चीन","XXX XXXX XXXX"],
-      '+852':["Hong Kong","हांगकांग","XXXX XXXX"],
-      '+60':["Malaysia","मलेशिया","XX XXX XXXX"],
-      '+64':["New Zealand","न्यूज़ीलैंड","XX XXX XXXX"],
-      '+31':["Netherlands","नीदरलैंड्स","X XXXXXXXX"],
-      '+34':["Spain","स्पेन","XXX XXX XXX"],
-      '+39':["Italy","इटली","XXX XXX XXXX"],
-      '+977':["Nepal","नेपाल","XXXXXXXXXX"],
-      '+353':["Ireland","आयरलैंड","XX XXX XXXX"],
-      '+966':["Saudi Arabia","सऊदी अरब","XX XXX XXXX"],
-      '+974':["Qatar","क़तर","XXXX XXXX"],
-      '+92':["Pakistan","पाकिस्तान","XXX XXXXXXX"],
-      '+880':["Bangladesh","बांग्लादेश","XXXX XXXXXX"],
-      '+55':["Brazil","ब्राज़ील","XX XXXXX-XXXX"],
-      '+94':["Sri Lanka","श्रीलंका","XX XXX XXXX"],
+    const DEFAULT_PHONE_REGIONS = {INR:'IN',USD:'US',EUR:'DE'};
+    // ISO regions, shared-code defaults, and leading digits from Google libphonenumber metadata.
+    const PHONE_REGIONS_BY_CODE = [
+      "1 US AG AI AS BB BM BS CA DM DO GD GU JM KN KY LC MP MS PR SX TC TT VC VG VI;7 RU KZ;20 EG;27 ZA;30 GR;31 NL;32 BE;33 FR;34 ES;36 HU",
+      "39 IT VA;40 RO;41 CH;43 AT;44 GB GG IM JE;45 DK;46 SE;47 NO SJ;48 PL;49 DE",
+      "51 PE;52 MX;53 CU;54 AR;55 BR;56 CL;57 CO;58 VE;60 MY;61 AU CC CX",
+      "62 ID;63 PH;64 NZ;65 SG;66 TH;81 JP;82 KR;84 VN;86 CN;90 TR",
+      "91 IN;92 PK;93 AF;94 LK;95 MM;98 IR;211 SS;212 MA EH;213 DZ;216 TN",
+      "218 LY;220 GM;221 SN;222 MR;223 ML;224 GN;225 CI;226 BF;227 NE;228 TG",
+      "229 BJ;230 MU;231 LR;232 SL;233 GH;234 NG;235 TD;236 CF;237 CM;238 CV",
+      "239 ST;240 GQ;241 GA;242 CG;243 CD;244 AO;245 GW;246 IO;247 AC;248 SC",
+      "249 SD;250 RW;251 ET;252 SO;253 DJ;254 KE;255 TZ;256 UG;257 BI;258 MZ",
+      "260 ZM;261 MG;262 RE YT;263 ZW;264 NA;265 MW;266 LS;267 BW;268 SZ;269 KM",
+      "290 SH TA;291 ER;297 AW;298 FO;299 GL;350 GI;351 PT;352 LU;353 IE;354 IS",
+      "355 AL;356 MT;357 CY;358 FI AX;359 BG;370 LT;371 LV;372 EE;373 MD;374 AM",
+      "375 BY;376 AD;377 MC;378 SM;380 UA;381 RS;382 ME;383 XK;385 HR;386 SI",
+      "387 BA;389 MK;420 CZ;421 SK;423 LI;500 FK;501 BZ;502 GT;503 SV;504 HN",
+      "505 NI;506 CR;507 PA;508 PM;509 HT;590 GP BL MF;591 BO;592 GY;593 EC;594 GF",
+      "595 PY;596 MQ;597 SR;598 UY;599 CW BQ;670 TL;672 NF;673 BN;674 NR;675 PG",
+      "676 TO;677 SB;678 VU;679 FJ;680 PW;681 WF;682 CK;683 NU;685 WS;686 KI",
+      "687 NC;688 TV;689 PF;690 TK;691 FM;692 MH;850 KP;852 HK;853 MO;855 KH",
+      "856 LA;880 BD;886 TW;960 MV;961 LB;962 JO;963 SY;964 IQ;965 KW;966 SA",
+      "967 YE;968 OM;970 PS;971 AE;972 IL;973 BH;974 QA;975 BT;976 MN;977 NP",
+      "992 TJ;993 TM;994 AZ;995 GE;996 KG;998 UZ",
+    ].join(';').split(';').map(group=>group.split(' '));
+    const PHONE_LEADING_DIGITS = {"AG": "268","AI": "264","AS": "684","AX": "18","BB": "246","BM": "441","BQ": "[347]","BS": "242","CW": "[69]","DM": "767","DO": "8001|8[024]9","FI": "1[03-79]|[2-9]","GD": "473","GU": "671","IM": "74576|(?:16|7[56])24","JM": "658|876","KN": "869","KY": "345","KZ": "7","LC": "758","MA": "[5-8]","MP": "670","MS": "664","NO": "[02-689]|7[0-8]","PR": "787|939","RU": "[3489]","SH": "[2569]","SJ": "79","SX": "721","TA": "8","TC": "649","TT": "868","VA": "06698","VC": "784","VG": "284","VI": "340"};
+    const PHONE_REGIONAL_PATTERNS = {
+      BL: "(?:59(?:0(?:2[7-9]|3[3-7]|5[12]|87)|87\\d)|80[6-9]\\d\\d)\\d{4}|(?:69(?:0\\d\\d|1(?:2[2-9]|3[0-5]))|7090[0-4])\\d{4}",
+      CA: "(?:2(?:04|[23]6|[48]9|5[07]|[67]3)|3(?:06|43|54|6[578]|82)|4(?:03|1[68]|[26]8|3[178]|50|74)|5(?:06|1[49]|48|79|8[147])|6(?:04|[18]3|39|47|72)|7(?:0[59]|42|53|78|8[02])|8(?:[06]7|19|25|7[39])|9(?:0[25]|42))[2-9]\\d{6}|(?:2(?:04|[23]6|[48]9|5[07]|[67]3)|3(?:06|43|54|6[578]|82)|4(?:03|1[68]|[26]8|3[178]|50|74)|5(?:06|1[49]|48|79|8[147])|6(?:04|[18]3|39|47|72)|7(?:0[59]|42|53|78|8[02])|8(?:[06]7|19|25|7[39])|9(?:0[25]|42))[2-9]\\d{6}",
+      CC: "8(?:51(?:0(?:02|31|60|89)|1(?:18|76)|223)|91(?:0(?:1[0-2]|29)|1(?:[28]2|50|79)|2(?:10|64)|3(?:[06]8|22)|4[29]8|62\\d|70[23]|959))\\d{3}|4(?:79[01]|83[0-36-9]|9(?:5[0-3]|6[0-4]))\\d{5}|4(?:[0-36]\\d|4[047-9]|[58][0-24-9]|7[02-8]|9[0-47-9])\\d{6}",
+      CX: "8(?:51(?:0(?:01|30|59|88)|1(?:17|46|75)|2(?:22|35))|91(?:00[6-9]|1(?:[28]1|49|78)|2(?:09|63)|3(?:12|26|75)|4(?:56|97)|64\\d|7(?:0[01]|1[0-2])|958))\\d{3}|4(?:79[01]|83[0-36-9]|9(?:5[0-3]|6[0-4]))\\d{5}|4(?:[0-36]\\d|4[047-9]|[58][0-24-9]|7[02-8]|9[0-47-9])\\d{6}",
+      EH: "528[89]\\d{5}|(?:6(?:[0-79]\\d|8[0-247-9])|7(?:[016-8]\\d|2[0-8]|3[01]|5[0-5]))\\d{6}",
+      GG: "1481[25-9]\\d{5}|7(?:(?:781|839)\\d|911[17])\\d{5}",
+      JE: "1534[0-24-8]\\d{5}|7(?:(?:(?:50|82)9|937)\\d|7(?:00[378]|97\\d))\\d{5}",
+      MF: "(?:59(?:0(?:0[079]|[14]3|[27][79]|3[03-7]|5[0-268]|87)|87\\d)|80[6-9]\\d\\d)\\d{4}|(?:69(?:0\\d\\d|1(?:2[2-9]|3[0-5]))|7090[0-4])\\d{4}",
+      YT: "26(?:89\\d|9(?:0[0-467]|15|5[0-4]|6\\d|[78]0))\\d{4}|(?:639(?:0[0-79]|1[019]|[267]\\d|3[09]|40|5[05-9]|9[04-79])|7093[5-7])\\d{4}",
     };
+    const PHONE_PRESETS = {
+      '+91':'XXXXX XXXXX',
+      '+1':'XXX-XXX-XXXX',
+      '+44':'XXXX XXXXXX',
+      '+971':'XX XXX XXXX',
+      '+61':'XXX XXX XXX',
+      '+49':'XXX XXXXXXXX',
+      '+33':'X XX XX XX XX',
+      '+65':'XXXX XXXX',
+      '+81':'XX XXXX XXXX',
+      '+82':'XX XXXX XXXX',
+      '+86':'XXX XXXX XXXX',
+      '+852':'XXXX XXXX',
+      '+60':'XX XXX XXXX',
+      '+64':'XX XXX XXXX',
+      '+31':'X XXXXXXXX',
+      '+34':'XXX XXX XXX',
+      '+39':'XXX XXX XXXX',
+      '+977':'XXXXXXXXXX',
+      '+353':'XX XXX XXXX',
+      '+966':'XX XXX XXXX',
+      '+974':'XXXX XXXX',
+      '+92':'XXX XXXXXXX',
+      '+93':'XX XXX XXXX',
+      '+880':'XXXX XXXXXX',
+      '+55':'XX XXXXX-XXXX',
+      '+94':'XX XXX XXXX',
+      '+231':'XXX XXX XXXX',
+    };
+    // Fixed-line and mobile plans from Google libphonenumber PhoneNumberMetadata.xml.
+    // The separate India mobile and NANP rules apply to HomeTally vendor contacts.
+    const PHONE_NATIONAL_RULES = {
+      '+1':[[10],/^(?:[2-9]\d{2}[2-9]\d{6})$/],
+      '+7':[[10],/^(?:(?:3(?:0[12]|36|4[1-35-79]|5[1-3]|65|8[1-58]|9[0145])|4(?:01|1[1356]|2[13467]|7[1-5]|8[1-7]|9[1-689])|8(?:1[1-8]|2[01]|3[13-6]|4[0-8]|5[15-7]|6[0-35-79]|7[1-37-9]))\d{7}|7(?:0[0-25-8]|47|6[0-4]|7[15-8]|85)\d{7}|7(?:1(?:0(?:[23]\d|4[0-3]|59|63)|1(?:[23]\d|4[0-79]|59)|2(?:[23]\d|59)|3(?:2\d|3[0-79]|4[0-35-9]|59)|4(?:[24]\d|3[013-9]|5[1-9]|97)|5(?:2\d|3[1-9]|4[0-7]|59)|6(?:[2-4]\d|5[19]|61)|72\d|8(?:[27]\d|3[1-46-9]|4[0-5]|59))|2(?:1(?:[23]\d|4[46-9]|5[3469])|2(?:2\d|3[0679]|46|5[12679])|3(?:[2-4]\d|5[139])|4(?:2\d|3[1-35-9]|59)|5(?:[23]\d|4[0-8]|59|61)|6(?:2\d|3[1-9]|4[0-4]|59)|7(?:[2379]\d|40|5[279])|8(?:[23]\d|4[0-3]|59)|9(?:2\d|3[124578]|59)))\d{5}|9\d{9})$/],
+      '+20':[[8,9,10],/^(?:13[23]\d{6}|(?:15|57)\d{6,7}|(?:2\d|3|4[05-8]|5[05]|6[24-689]|8[2468]|9[235-7])\d{7}|1[0-25]\d{8})$/],
+      '+27':[[5,6,7,8,9],/^(?:(?:1(?:3492[0-25]|4495[0235]|549(?:20|5[01]))|4[34]492[01])\d{3}|8[1-4]\d{3,7}|(?:2[27]|47|54)4950\d{3}|(?:1(?:049[2-4]|9[12]\d\d)|(?:50[0-2]|[67]\d\d)\d\d|8(?:5\d{3}|7(?:08[67]|158|28[5-9]|310)))\d{4}|(?:1[6-8]|28|3[2-69]|4[025689]|5[36-8])4920\d{3}|(?:12|[2-5]1)492\d{4}|(?:2(?:0330|4302)|52087)0\d{3}|(?:1[0-8]|2[1-378]|3[1-69]|4\d|5[1346-8])\d{7})$/],
+      '+30':[[10],/^(?:2(?:1\d\d|2(?:2[1-46-9]|[36][1-8]|4[1-7]|5[1-4]|7[1-5]|[89][1-9])|3(?:1\d|2[1-57]|[35][1-3]|4[13]|7[1-7]|8[124-6]|9[1-79])|4(?:1\d|2[1-8]|3[1-4]|4[13-5]|6[1-578]|9[1-5])|5(?:1\d|[29][1-4]|3[1-5]|4[124]|5[1-6])|6(?:1\d|[269][1-6]|3[1245]|4[1-7]|5[13-9]|7[14]|8[1-5])|7(?:1\d|2[1-5]|3[1-6]|4[1-7]|5[1-57]|6[135]|9[125-7])|8(?:1\d|2[1-5]|[34][1-4]|9[1-57]))\d{6}|68[57-9]\d{7}|(?:69|94)\d{8})$/],
+      '+31':[[9,11],/^(?:(?:1(?:[035]\d|1[13-578]|6[124-8]|7[24]|8[0-467])|2(?:[0346]\d|2[2-46-9]|5[125]|9[479])|3(?:[03568]\d|1[3-8]|2[01]|4[1-8])|4(?:[0356]\d|1[1-368]|7[58]|8[15-8]|9[23579])|5(?:[0358]\d|[19][1-9]|2[1-57-9]|4[13-8]|6[126]|7[0-3578])|7\d\d)\d{6}|(?:6[1-58]|970\d)\d{7})$/],
+      '+32':[[8,9],/^(?:4[5-9]\d{7}|80[2-8]\d{5}|(?:1[0-69]|[23][2-8]|4[23]|5\d|6[013-57-9]|71|8[1-79]|9[2-4])\d{6})$/],
+      '+33':[[9],/^(?:(?:26[013-9]|59[1-35-9])\d{6}|(?:[13]\d|2[0-57-9]|4[1-9]|5[0-8])\d{7}|(?:6(?:[0-24-8]\d|3[0-8]|9[589])|7[3-9]\d)\d{6})$/],
+      '+34':[[9],/^(?:9(?:6906(?:09|10)|7390\d\d)\d\d|(?:6\d|7[1-48])\d{7}|96906(?:0[0-8]|1[1-9]|[2-9]\d)\d\d|9(?:69(?:0[0-57-9]|[1-9]\d)|73(?:[0-8]\d|9[1-9]))\d{4}|(?:400|8(?:[1356]\d|[28][0-8]|[47][1-9])|9(?:[135]\d|[268][0-8]|4[1-9]|7[124-9]))\d{6})$/],
+      '+36':[[8,9],/^(?:(?:1\d|[27][2-9]|3[2-7]|4[24-9]|5[2-79]|6[23689]|8[2-57-9]|9[2-69])\d{6}|(?:[257]0|3[01])\d{7})$/],
+      '+39':[[6,7,8,9,10,11,12],/^(?:0(?:669[0-79]\d{1,6}|831\d{2,8})|0(?:1(?:[0159]\d|[27][1-5]|31|4[1-4]|6[1356]|8[2-57])|2\d\d|3(?:[0159]\d|2[1-4]|3[12]|[48][1-6]|6[2-59]|7[1-7])|4(?:[0159]\d|[23][1-9]|4[245]|6[1-5]|7[1-4]|81)|5(?:[0159]\d|2[1-5]|3[2-6]|4[1-79]|6[4-6]|7[1-578]|8[3-8])|6(?:[0-57-9]\d|6[0-8])|7(?:[0159]\d|2[12]|3[1-7]|4[2-46]|6[13569]|7[13-6]|8[1-59])|8(?:[0159]\d|2[3-578]|3[2356]|[6-8][1-5])|9(?:[0159]\d|[238][1-5]|4[12]|6[1-8]|7[1-6]))\d{2,7}|06698\d{1,6}|3[1-9]\d{8}|3[2-9]\d{7}|3[2-9]\d{7,8}|(?:31|43)\d{8})$/],
+      '+40':[[6,9],/^(?:7020\d{5}|7(?:0[013-9]|1[0-3]|[2-7]\d|8[03-8]|9[0-39])\d{6}|[23][13-6]\d{7}|(?:2(?:19\d|[3-6]\d9)|31\d\d)\d\d)$/],
+      '+41':[[9],/^(?:(?:2[12467]|3[1-4]|4[134]|5[256]|6[12]|[7-9]1)\d{7}|(?:6[89]|7[235-9])\d{7})$/],
+      '+43':[[5,6,7,8,9,10,11,12,13],/^(?:1(?:11\d|[2-9]\d{3,11})|(?:316|463)\d{3,10}|648[34]\d{3,9}|(?:51|66|73)2\d{3,10}|(?:2(?:1[467]|2[13-8]|5[2357]|6[1-46-8]|7[1-8]|8[124-7]|9[1458])|3(?:1[1-578]|3[23568]|4[5-7]|5[1378]|6[1-38]|8[3-68])|4(?:2[1-8]|35|7[1368]|8[2457])|5(?:2[1-8]|3[357]|4[147]|5[12578]|6[37])|6(?:13|2[1-47]|4[135-7]|5[468])|7(?:2[1-8]|35|4[13478]|5[68]|6[16-8]|7[1-6]|9[45]))\d{4,10}|6(?:485|(?:5[0-3579]|6[013-9]|[7-9]\d)\d)\d{3,9})$/],
+      '+44':[[9,10],/^(?:(?:1(?:1(?:3(?:[0-58]\d\d|73[0-5])|4(?:(?:[0-5]\d|70)\d|69[7-9])|(?:(?:5[0-26-9]|[78][0-49])\d|6(?:[0-4]\d|5[01]))\d)|(?:2(?:(?:0[024-9]|2[3-9]|3[3-79]|4[1-689]|[58][02-9]|6[0-47-9]|7[013-9]|9\d)\d|1(?:[0-7]\d|8[0-3]))|(?:3(?:0\d|1[0-8]|[25][02-9]|3[02-579]|[468][0-46-9]|7[1-35-79]|9[2-578])|4(?:0[03-9]|[137]\d|[28][02-57-9]|4[02-69]|5[0-8]|[69][0-79])|5(?:0[1-35-9]|[16]\d|2[024-9]|3[015689]|4[02-9]|5[03-9]|7[0-35-9]|8[0-468]|9[0-57-9])|6(?:0[034689]|1\d|2[0-35689]|[38][013-9]|4[1-467]|5[0-69]|6[13-9]|7[0-8]|9[0-24578])|7(?:0[0246-9]|2\d|3[0236-8]|4[03-9]|5[0-46-9]|6[013-9]|7[0-35-9]|8[024-9]|9[02-9])|8(?:0[35-9]|2[1-57-9]|3[02-578]|4[0-578]|5[124-9]|6[2-69]|7\d|8[02-9]|9[02569])|9(?:0[02-589]|[18]\d|2[02-689]|3[1-57-9]|4[2-9]|5[0-579]|6[2-47-9]|7[0-24578]|9[2-57]))\d)\d)|2(?:0[013478]|3[0189]|4[017]|8[0-46-9]|9[0-2])\d{3})\d{4}|1(?:2(?:0(?:46[1-4]|87[2-9])|545[1-79]|76(?:2\d|3[1-8]|6[1-6])|9(?:7(?:2[0-4]|3[2-5])|8(?:2[2-8]|7[0-47-9]|8[3-5])))|3(?:6(?:38[2-5]|47[23])|8(?:47[04-9]|64[0157-9]))|4(?:044[1-7]|20(?:2[23]|8\d)|6(?:0(?:30|5[2-57]|6[1-8]|7[2-8])|140)|8(?:052|87[1-3]))|5(?:2(?:4(?:3[2-79]|6\d)|76\d)|6(?:26[06-9]|686))|6(?:06(?:4\d|7[4-79])|295[5-7]|35[34]\d|47(?:24|61)|59(?:5[08]|6[67]|74)|9(?:55[0-4]|77[23]))|7(?:26(?:6[13-9]|7[0-7])|(?:442|688)\d|50(?:2[0-3]|[3-68]2|76))|8(?:27[56]\d|37(?:5[2-5]|8[239])|843[2-58])|9(?:0(?:0(?:6[1-8]|85)|52\d)|3583|4(?:66[1-8]|9(?:2[01]|81))|63(?:23|3[1-4])|9561))\d{3}|1481[25-9]\d{5}|1534[0-24-8]\d{5}|1624(?:230|[5-8]\d\d)\d{3}|7(?:(?:(?:50|82)9|937)\d|7(?:00[378]|97\d))\d{5}|7(?:(?:781|839)\d|911[17])\d{5}|7(?:457[0-57-9]|700[01]|911[028])\d{5}|7(?:[1-3]\d\d|4(?:[0-46-9]\d|5[0-689])|5(?:0[0-8]|[13-9]\d|2[0-35-9])|7(?:0[1-9]|[1-7]\d|8[02-9]|9[0-689])|8(?:[014-9]\d|[23][0-8])|9(?:[024-9]\d|1[02-9]|3[0-689]))\d{6}|76245[06]\d{4}|7(?:4576|[59]24\d|624[0-4689])\d{5})$/],
+      '+45':[[8],/^(?:(?:2(?:[0-59][1-9]|[6-8]\d)|3(?:[0-3][1-9]|4[13]|5[1-58]|6[1347-9]|8[1-8]|9[1-79])|4(?:[0-25][1-9]|[34][2-9]|6[13-579]|7[13579]|8[1-47]|9[127])|5(?:[0-36][1-9]|4[146-9]|5[3-57-9]|7[568]|8[1-358]|9[1-69])|6(?:[0135][1-9]|2[1-68]|4[2-8]|6[1689]|[78]\d|9[15689])|7(?:[0-69][1-9]|7[3-9]|8[147])|8(?:[16-9][1-9]|2[1-58])|9(?:[1-47-9][1-9]|6\d))\d{5}|(?:2[6-8]|6[78]|96)\d{6}|(?:2[0-59]|3[0-689]|[457]\d|6[0-69]|8[126-9]|9[1-47-9])[1-9]\d{5})$/],
+      '+46':[[7,8,9],/^(?:(?:(?:[12][136]|3[356]|4[0246]|6[03]|8\d)\d|90[1-9])\d{4,6}|(?:1(?:2[0-35]|4[0-4]|5[0-25-9]|7[13-6]|[89]\d)|2(?:2[0-7]|4[0136-8]|5[0138]|7[018]|8[01]|9[0-57])|3(?:0[0-4]|1\d|2[0-25]|4[056]|7[0-2]|8[0-3]|9[023])|4(?:1[013-8]|3[0135]|5[14-79]|7[0-246-9]|8[0156]|9[0-689])|5(?:0[0-6]|[15][0-5]|2[0-68]|3[0-4]|4\d|6[03-5]|7[013]|8[0-79]|9[01])|6(?:1[1-3]|2[0-4]|4[02-57]|5[0-37]|6[0-3]|7[0-2]|8[0247]|9[0-356])|9(?:1[0-68]|2\d|3[02-5]|4[0-3]|5[0-4]|[68][01]|7[0135-8]))\d{5,6}|7[023689]\d{7})$/],
+      '+47':[[8],/^(?:(?:2[1-4]|3[1-3578]|5[1-35-7]|6[1-46-9]|7[0-8])\d{6}|45(?:[0-24-9]\d|3[0-57-9])\d{4}|(?:4[016-8]|9\d)\d{6}|79\d{6})$/],
+      '+48':[[7,9],/^(?:(?:30|47\d\d)\d{5}|(?:1[2-8]|2[2-69]|3[2-4]|4[1-468]|5[24-689]|6[1-3578]|7[14-7]|8[1-79]|9[145])(?:[02-9]\d{6}|1(?:[0-8]\d{5}|9\d{3}(?:\d{2})?))|21(?:1[013-5]|2\d|3[1-9])\d{5}|(?:45|5[0137]|6[069]|7[2389]|88)\d{7})$/],
+      '+49':[[5,6,7,8,9,10,11,12,13],/^(?:1(?:6[023]|7\d)\d{7,8}|15(?:[0-25-9]\d\d|3(?:10|33)|410)\d{6}|32\d{9,11}|49[1-6]\d{10}|322\d{6}|49[0-7]\d{3,9}|(?:[34]0|[68]9)\d{3,13}|(?:2(?:0[1-689]|[1-3569]\d|4[0-8]|7[1-7]|8[0-7])|3(?:[3569]\d|4[0-79]|7[1-7]|8[1-8])|4(?:1[02-9]|[2-48]\d|5[0-6]|6[0-8]|7[0-79])|5(?:0[2-8]|[124-6]\d|[38][0-8]|[79][0-7])|6(?:0[02-9]|[1-358]\d|[47][0-8]|6[1-9])|7(?:0[2-8]|1[1-9]|[27][0-7]|3\d|[4-6][0-8]|8[0-5]|9[013-7])|8(?:0[2-9]|1[0-79]|2\d|3[0-46-9]|4[0-6]|5[013-9]|6[1-8]|7[0-8]|8[0-24-6])|9(?:0[6-9]|[1-4]\d|[589][0-7]|6[0-8]|7[0-467]))\d{3,12})$/],
+      '+51':[[8,9],/^(?:(?:(?:19[02-68]|(?:4[34]|5[14])[0-8]|687)\d|7(?:173|(?:3[0-8]|55)\d)|8(?:10[05689]|6(?:0[06-9]|1[6-9]|29)|7(?:0[0569]|[56]0)))\d{4}|(?:1[0-8]|4[12]|5[236]|6[1-7]|7[246]|8[2-4])\d{6}|9\d{8})$/],
+      '+52':[[10],/^(?:(?:2(?:0[01]|2\d|3[1-35-8]|4[13-9]|7[1-689]|8[1-578]|9[467])|3(?:1[1-79]|[2458][1-9]|3\d|7[1-8]|9[1-5])|4(?:1[1-57-9]|[267][1-9]|3[1-8]|[45]\d|8[1-35-9]|9[2-689])|5(?:[56]\d|88|9[1-79])|6(?:1[2-68]|[2-4][1-9]|5[1-36-9]|6[0-57-9]|7[1-7]|8[67]|9[4-8])|7(?:[1346][1-9]|[27]\d|5[13-9]|8[1-69]|9[17])|8(?:1\d|2[13-689]|3[1-6]|4[124-6]|6[1246-9]|7[0-378]|9[12479])|9(?:1[346-9]|2[1-4]|3[2-46-8]|5[1348]|[69]\d|7[12]|8[1-8]))\d{7}|(?:2(?:2\d|3[1-35-8]|4[13-9]|7[1-689]|8[1-578]|9[467])|3(?:1[1-79]|[2458][1-9]|3\d|7[1-8]|9[1-5])|4(?:1[1-57-9]|[267][1-9]|3[1-8]|[45]\d|8[1-35-9]|9[2-689])|5(?:[56]\d|88|9[1-79])|6(?:1[2-68]|[2-4][1-9]|5[1-36-9]|6[0-57-9]|7[1-7]|8[67]|9[4-8])|7(?:[1346][1-9]|[27]\d|5[13-9]|8[1-69]|9[17])|8(?:1\d|2[13-689]|3[1-6]|4[124-6]|6[1246-9]|7[0-378]|9[12479])|9(?:1[346-9]|2[1-4]|3[2-46-8]|5[1348]|[69]\d|7[12]|8[1-8]))\d{7})$/],
+      '+54':[[10,11],/^(?:(?:2972[245]|3(?:7(?:1[15]|81)|8(?:21|4[16]|69|9[12]))[46])\d{5}|(?:2(?:2(?:2[59]|44|52)|3(?:26|44)|47[35]|9(?:02|2[26]|34|46))|3327)[45]\d{5}|(?:2(?:657|9(?:54|66))|3(?:48[27]|7(?:55|77)|8(?:65|78)))[2-8]\d{5}|(?:2(?:284|3(?:02|23)|477|622|920)|3(?:4(?:46|89|92)|541))[2-7]\d{5}|(?:(?:11[0-8]|670)\d|2(?:2(?:0[45]|1[2-6]|3[3-6])|3(?:[06]4|7[45])|494|6(?:04|1[2-8]|[36][45]|4[3-6])|80[45]|9(?:[17][4-6]|[48][45]|9[3-6]))|3(?:364|4(?:1[2-8]|[25][4-6]|3[3-6]|84)|5(?:1[2-9]|[38][4-6])|6(?:2[45]|44)|7[069][45]|8(?:0[45]|1[2-7]|3[4-6]|5[3-6]|7[2-6]|8[3-68])))\d{6}|(?:2(?:2(?:62|81)|320|9(?:42|83))|3(?:329|4(?:62|7[16])|5(?:43|64)|7(?:18|5[17])))[2-6]\d{5}|2(?:2(?:21|4[23]|6[145]|7[1-4]|8[356]|9[267])|3(?:16|3[13-8]|43|5[346-8]|9[3-5])|6(?:2[46]|4[78]|5[1568])|9(?:03|2[1457-9]|3[1356]|4[08]|[56][23]|82))4\d{5}|(?:2(?:257|3(?:24|46|92)|9(?:01|23|64))|3(?:4(?:42|64)|5(?:25|37|4[47]|71)|7(?:35|72)|825))[3-6]\d{5}|(?:2(?:2(?:02|2[3467]|4[156]|5[45]|6[6-8]|91)|3(?:1[47]|25|[45][25]|96)|47[48]|625|932)|3(?:38[2578]|4(?:0[0-24-9]|3[78]|4[457]|58|6[035-9]|72|83|9[136-8])|5(?:2[124]|[368][23]|4[2689]|7[2-6])|7(?:16|2[15]|3[14]|4[13]|5[468]|7[3-5]|8[26])|8(?:2[67]|3[278]|4[3-5]|5[78]|6[1-378]|[78]7|94)))[4-6]\d{5}|9(?:2972[245]|3(?:7(?:1[15]|81)|8(?:21|4[16]|69|9[12]))[46])\d{5}|9(?:2(?:2(?:2[59]|44|52)|3(?:26|44)|47[35]|9(?:02|2[26]|34|46))|3327)[45]\d{5}|9(?:2(?:657|9(?:54|66))|3(?:48[27]|7(?:55|77)|8(?:65|78)))[2-8]\d{5}|9(?:2(?:284|3(?:02|23)|477|622|920)|3(?:4(?:46|89|92)|541))[2-7]\d{5}|(?:675\d|9(?:11[0-8]\d|2(?:2(?:0[45]|1[2-6]|3[3-6])|3(?:[06]4|7[45])|494|6(?:04|1[2-8]|[36][45]|4[3-6])|80[45]|9(?:[17][4-6]|[48][45]|9[3-6]))|3(?:364|4(?:1[2-8]|[25][4-6]|3[3-6]|84)|5(?:1[2-9]|[38][4-6])|6(?:2[45]|44)|7[069][45]|8(?:0[45]|1[2-7]|3[4-6]|5[3-6]|7[2-6]|8[3-68]))))\d{6}|9(?:2(?:2(?:62|81)|320|9(?:42|83))|3(?:329|4(?:62|7[16])|5(?:43|64)|7(?:18|5[17])))[2-6]\d{5}|92(?:2(?:21|4[23]|6[145]|7[1-4]|8[356]|9[267])|3(?:16|3[13-8]|43|5[346-8]|9[3-5])|6(?:2[46]|4[78]|5[1568])|9(?:03|2[1457-9]|3[1356]|4[08]|[56][23]|82))4\d{5}|9(?:2(?:257|3(?:24|46|92)|9(?:01|23|64))|3(?:4(?:42|64)|5(?:25|37|4[47]|71)|7(?:35|72)|825))[3-6]\d{5}|9(?:2(?:2(?:02|2[3467]|4[156]|5[45]|6[6-8]|91)|3(?:1[47]|25|[45][25]|96)|47[48]|625|932)|3(?:38[2578]|4(?:0[0-24-9]|3[78]|4[457]|58|6[035-9]|72|83|9[136-8])|5(?:2[124]|[368][23]|4[2689]|7[2-6])|7(?:16|2[15]|3[14]|4[13]|5[468]|7[3-5]|8[26])|8(?:2[67]|3[278]|4[3-5]|5[78]|6[1-378]|[78]7|94)))[4-6]\d{5})$/],
+      '+55':[[10,11],/^(?:(?:[14689][1-9]|2[12478]|3[1-578]|5[13-5]|7[13-579])(?:7|9\d)\d{7}|(?:[14689][1-9]|2[12478]|3[1-578]|5[13-5]|7[13-579])[2-5]\d{7})$/],
+      '+56':[[9],/^(?:2(?:1982[0-6]|3314[05-9])\d{3}|(?:2(?:1(?:160|962)|3(?:(?:[24]\d|50)\d|3(?:[0346-9]\d|1[0-35-9]|2[1-9]|5[0-24-9])|600)|646[59])|(?:600|80[1-9])\d\d|9(?:(?:10[0-2]|7[1-9]\d)\d|3(?:[0-57-9]\d\d|6(?:0[02-9]|[1-9]\d))|6(?:[0-8]\d\d|9(?:[02-79]\d|1[05-9]))|9(?:[03-9]\d\d|1(?:[0235-9]\d|4[0-24-9])|2(?:[0-79]\d|8[0-46-9]))))\d{4}|(?:22|3[2-5]|[47][1-35]|5[1-3578]|6[13-57]|8[1-9]|9[2458])\d{7}|2(?:1982[0-6]|3314[05-9])\d{3}|(?:2(?:1(?:160|962)|3(?:(?:[24]\d|50)\d|3(?:[0346-9]\d|1[0-35-9]|2[1-9]|5[0-24-9])|600)|646[59])|80[1-8]\d\d|9(?:(?:10[0-2]|7[1-9]\d)\d|3(?:[0-57-9]\d\d|6(?:0[02-9]|[1-9]\d))|6(?:[0-8]\d\d|9(?:[02-79]\d|1[05-9]))|9(?:[03-9]\d\d|1(?:[0235-9]\d|4[0-24-9])|2(?:[0-79]\d|8[0-46-9]))))\d{4}|(?:22|3[2-5]|[47][1-35]|5[1-3578]|6[13-57]|8[1-9]|9[2458])\d{7})$/],
+      '+57':[[8,10],/^(?:333301[0-5]\d{3}|3333(?:00|2[5-9]|[3-9]\d)\d{4}|(?:3(?:24[1-9]|3(?:00|3[0-24-9]))|9408)\d{6}|3(?:0[0-5]|1\d|2[0-3]|5[01]|70)\d{7}|601055(?:[0-4]\d|50)\d\d|6010(?:[0-4]\d|5[0-4])\d{4}|(?:46|60(?:[18][1-9]|[24-7][2-9]))\d{6})$/],
+      '+60':[[8,9,10],/^(?:1(?:(?:1888[689]|4400|8(?:47|8[27])[0-4])\d{4}|9\d{7,8})|1(?:0(?:[23568]\d|4[0-6]|7[016-9]|9[0-8])|1(?:[1-5]\d\d|6(?:0[5-9]|[1-9]\d)|7(?:[0-4]\d|5[0-79]|6[02-4]|8[02-5]))|(?:[26]\d|[37][1-9]|4[235-9])\d|5(?:31|9\d\d)|8(?:1[23]|[236]\d|4[06]|5(?:46|[7-9])|7[016-9]|8[01]|9[0-8]))\d{5}|427[01]\d{4}|(?:3(?:2[0-36-9]|3[0-368]|4[0-278]|5[0-24-8]|6[0-467]|7[1246-9]|8\d|9[0-57])\d|4(?:2[0-689]|[3-79]\d|8[1-35689])|5(?:2[0-589]|[3468]\d|5[0-489]|7[1-9]|9[23])|6(?:2[2-9]|3[1357-9]|[46]\d|5[0-6]|7[0-35-9]|85|9[015-8])|7(?:[2579]\d|3[03-68]|4[0-8]|6[5-9]|8[0-35-9])|8(?:[24][2-8]|3[2-5]|5[2-7]|6[2-589]|7[2-578]|[89][2-9])|9(?:0[57]|13|[25-7]\d|[3489][0-8]))\d{5})$/],
+      '+61':[[9],/^(?:(?:(?:241|349)0\d\d|8(?:51(?:0(?:0[03-9]|[12479]\d|3[2-9]|5[0-8]|6[1-9]|8[0-7])|1(?:[0235689]\d|1[0-69]|4[0-589]|7[0-47-9])|2(?:0[0-79]|[18][13579]|2[14-9]|3[0-46-9]|[4-6]\d|7[89]|9[0-4])|[34]\d\d)|91(?:(?:[0-58]\d|6[0135-9])\d|7(?:0[0-24-9]|[1-9]\d)|9(?:[0-46-9]\d|5[0-79]))))\d{3}|(?:2(?:[0-26-9]\d|3[0-8]|4[02-9]|5[0135-9])|3(?:[0-3589]\d|4[0-578]|6[1-9]|7[0-35-9])|7(?:[013-57-9]\d|2[0-8])|8(?:55|6[0-8]|[78]\d|9[02-9]))\d{6}|4(?:79[01]|83[0-36-9]|9(?:5[0-3]|6[0-4]))\d{5}|4(?:[0-36]\d|4[047-9]|[58][0-24-9]|7[02-8]|9[0-47-9])\d{6}|8(?:51(?:0(?:01|30|59|88)|1(?:17|46|75)|2(?:22|35))|91(?:00[6-9]|1(?:[28]1|49|78)|2(?:09|63)|3(?:12|26|75)|4(?:56|97)|64\d|7(?:0[01]|1[0-2])|958))\d{3}|8(?:51(?:0(?:02|31|60|89)|1(?:18|76)|223)|91(?:0(?:1[0-2]|29)|1(?:[28]2|50|79)|2(?:10|64)|3(?:[06]8|22)|4[29]8|62\d|70[23]|959))\d{3})$/],
+      '+62':[[7,8,9,10,11,12],/^(?:2[124]\d{7,8}|619\d{8}|2(?:1(?:14|500)|2\d{3})\d{3}|61\d{5,8}|(?:2(?:[35][1-4]|6[0-8]|7[1-6]|8\d|9[1-8])|3(?:1|[25][1-8]|3[1-68]|4[1-3]|6[1-3568]|7[0-469]|8\d)|4(?:0[1-589]|1[01347-9]|2[0-36-8]|3[0-24-68]|43|5[1-378]|6[1-5]|7[134]|8[1245])|5(?:1[1-35-9]|2[25-8]|3[124-9]|4[1-3589]|5[1-46]|6[1-8])|6(?:[25]\d|3[1-69]|4[1-6])|7(?:02|[125][1-9]|[36]\d|4[1-8]|7[0-36-9])|9(?:0[12]|1[013-8]|2[0-479]|5[125-8]|6[23679]|7[159]|8[01346]))\d{5,8}|8[1-35-9]\d{7,10})$/],
+      '+63':[[6,8,9,10],/^(?:(?:(?:2[3-8]|3[2-68]|4[2-9]|5[2-6]|6[2-58]|7[24578])\d{3}|88(?:22\d\d|42))\d{4}|(?:2|8[2-8]\d\d)\d{5}|(?:8(?:1[37]|9[5-8])|9(?:0[5-9]|1[0-24-9]|[235-7]\d|4[2-9]|8[135-9]|9[1-9]))\d{7})$/],
+      '+64':[[8,9,10],/^(?:2(?:[0-27-9]\d|6)\d{6,7}|2(?:1\d|75)\d{5}|240\d{5}|(?:3[2-79]|[49][2-9]|6[235-9]|7[2-57-9])\d{6})$/],
+      '+65':[[8],/^(?:662[0-24-9]\d{4}|6(?:[0-578]\d|6[013-57-9]|9[0-35-9])\d{5}|80[1-9]\d{5}|(?:8[1-9]|9[0-8])\d{6})$/],
+      '+66':[[8,9],/^(?:(?:(?:14|[89]\d)\d\d|6(?:[1-6]\d\d|7(?:1[0-8]|2[4-7]|3[1-6])))\d{5}|(?:1[0689]|2\d|3[2-9]|4[2-5]|5[2-6]|7[3-7])\d{6})$/],
+      '+81':[[9,10],/^(?:(?:1(?:1[235-8]|2[3-6]|3[3-9]|4[2-6]|[58][2-8]|6[2-7]|7[2-9]|9[1-9])|(?:2[2-9]|[36][1-9])\d|4(?:[2-578]\d|6[02-8]|9[2-59])|5(?:[2-589]\d|6[1-9]|7[2-8])|7(?:[25-9]\d|3[4-9]|4[02-9])|8(?:[2679]\d|3[2-9]|4[5-9]|5[1-9]|8[03-9])|9(?:[2-58]\d|[679][1-9]))\d{6}|[6-9]0[1-9]\d{7})$/],
+      '+82':[[5,6,8,9,10],/^(?:(?:2|3[1-3]|[46][1-4]|5[1-5])[1-9]\d{6,7}|(?:3[1-3]|[46][1-4]|5[1-5])1\d{2,3}|1(?:05(?:[0-8]\d|9[0-6])|22[13]\d)\d{4,5}|1(?:0[0-46-9]|[16-9]\d|2[013-9])\d{6,7})$/],
+      '+84':[[9,10],/^(?:121[0-3]\d{5}|(?:1[46]0|(?:3\d|7[06-9])\d|5(?:[1689]\d|2[238]|59)|8(?:[1-8]\d|9[6-9])|9(?:[0-8]\d|9[013-9]))\d{6}|2(?:0[3-9]|1[0-689]|2[0-25-9]|[38][2-9]|4[2-8]|5[124-9]|6[0-39]|7[0-7]|9[0-4679])\d{7})$/],
+      '+86':[[7,8,9,10,11],/^(?:(?:10(?:[02-79]\d\d|[18](?:0[1-9]|[1-9]\d))|2(?:[02-57-9]\d{3}|1(?:[18](?:0[1-9]|[1-9]\d)|[2-79]\d\d))|9(?:78|94)\d\d)\d{5}|(?:43[35]|754|851)\d{7,8}|(?:10|2[0-57-9])(?:1(?:00|23)\d\d|95\d{3,4})|(?:43[35]|754|851)(?:1(?:00\d|23)\d|95\d{3,4})|9(?:78|94)(?:100\d\d|95\d{3,4})|(?:3(?:11|7[179])|4(?:[15]1|3[12])|5(?:1\d|2[37]|3[12]|51|7[13-79]|9[15])|7(?:[39]1|5[57]|6[09])|8(?:71|98))(?:[02-8]\d{7}|1(?:0(?:0\d\d(?:\d{3})?|[1-9]\d{5})|[13-9]\d{6}|2(?:[0-24-9]\d{5}|3\d(?:\d{4})?))|9(?:[0-46-9]\d{6}|5\d{3}(?:\d(?:\d{2})?)?))|(?:3(?:1[02-9]|35|49|5\d|7[02-6]|9[1-68])|4(?:1[25-9]|2[179]|3[46-9]|5[2-9]|6[47-9]|7\d|8[23])|5(?:3[03-9]|4[36]|5[02-9]|6[1-46]|7[028]|80|9[2-46-9])|6(?:3[1-35]|6[0238]|9[12])|7(?:01|[17]\d|2[248]|3[04-9]|4[3-6]|5[0-3689]|6[2368]|9[02-9])|8(?:1[236-8]|2[5-7]|3\d|5[4-9]|7[02-9]|8[36-8]|9[1-7])|9(?:0[1-3689]|1[1-79]|3\d|4[13]|5[1-5]|7[0-79]|9[0-35-9]))(?:[02-8]\d{6}|1(?:0(?:0\d\d(?:\d{2})?|[1-9]\d{4})|[13-9]\d{5}|2(?:[0-24-9]\d{4}|3\d(?:\d{3})?))|9(?:[0-46-9]\d{5}|5\d{3,5}))|1(?:610\d|740[0-5])\d{6}|1(?:[38]\d|4[57]|[59][0-35-9]|6[25-7]|7[0-35-8])\d{8})$/],
+      '+90':[[10],/^(?:(?:2(?:1[26]|[28][2468]|[3-5][268]|[67][246])|3(?:[13][28]|[24-6][2468]|[78][02468]|92)|4(?:[16][246]|[23578][2468]|4[26]))\d{7}|5(?:61(?:011|61\d)|82[2-5]\d\d)\d{4}|5(?:[03-5]\d|1[06]|24|6[24]|7[245]|9[46])\d{7})$/],
+      '+91':[[10],/^(?:[6-9]\d{9})$/],
+      '+92':[[9,10],/^(?:(?:(?:21|42)[2-9]|58[126])\d{7}|(?:2[25]|4[0146-9]|5[1-35-7]|6[1-8]|7[14]|8[16]|91)[2-9]\d{6,7}|(?:2(?:3[2358]|4[2-4]|9[2-8])|45[3479]|54[2-467]|60[468]|72[236]|8(?:2[2-689]|3[23578]|4[3478]|5[2356])|9(?:2[2-8]|3[27-9]|4[2-6]|6[3569]|9[25-8]))[2-9]\d{5,6}|3(?:[0-2479]\d|3[0-79]|55|64)\d{7})$/],
+      '+93':[[9],/^(?:(?:[25][0-8]|[34][0-4]|6[0-5])[2-9]\d{6}|7\d{8})$/],
+      '+94':[[9],/^(?:(?:12[2-9]|602|8[12]\d|9(?:1\d|22|9[245]))\d{6}|(?:11|2[13-7]|3[1-8]|4[157]|5[12457]|6[35-7])[2-57]\d{6}|7(?:[0-25-8]\d|4[0-4])\d{6})$/],
+      '+95':[[6,7,8,9,10],/^(?:(?:1(?:(?:12|[28]\d|3[56]|7[3-6]|9[0-6])\d|4(?:2[29]|7[0-2]|83)|6)|2(?:2(?:00|8[34])|4(?:0\d|22|7[0-2]|83)|51\d\d)|4(?:2(?:2\d\d|48[013])|3(?:20\d|4(?:70|83)|56)|420\d|5(?:2\d|470))|6(?:0(?:[23]|88\d)|(?:124|[56]2\d)\d|2472|3(?:20\d|470)|4(?:2[04]\d|472)|7(?:3\d\d|4[67]0|8(?:[01459]\d|8))))\d{4}|5(?:2(?:2\d{5,6}|47[02]\d{4})|(?:3472|4(?:2(?:1|86)|470)|522\d|6(?:20\d|483)|7(?:20\d|48[01])|8(?:20\d|47[02])|9(?:20\d|470))\d{4})|7(?:(?:0470|4(?:25\d|470)|5(?:202|470|96\d))\d{4}|1(?:20\d{4,5}|4(?:70|83)\d{4}))|8(?:1(?:2\d{5,6}|4(?:10|7[01]\d)\d{3})|2(?:2\d{5,6}|(?:320|490\d)\d{3})|(?:3(?:2\d\d|470)|4[24-7]|5(?:(?:2\d|51)\d|4(?:[1-35-9]\d|4[0-57-9]))|6[23])\d{4})|(?:1[2-6]\d|4(?:2[24-8]|3[2-7]|[46][2-6]|5[3-5])|5(?:[27][2-8]|3[2-68]|4[24-8]|5[23]|6[2-4]|8[24-7]|9[2-7])|6(?:[19]20|42[03-6]|(?:52|7[45])\d)|7(?:[04][24-8]|[15][2-7]|22|3[2-4])|8(?:1[2-689]|2[2-8]|(?:[35]2|64)\d))\d{4}|25\d{5,6}|(?:2[2-9]|6(?:1[2356]|[24][2-6]|3[24-6]|5[2-4]|6[2-8]|7[235-7]|8[245]|9[24])|8(?:3[24]|5[245]))\d{4}|(?:17[01]|9(?:2(?:[0-4]|[56]\d\d)|(?:3(?:[0-36]|4\d)|(?:6\d|8[89]|9[4-8])\d|7(?:3|40|[5-9]\d))\d|4(?:(?:[0245]\d|[1379])\d|88)|5[0-6])\d)\d{4}|9[69]1\d{6}|9(?:[68]\d|9[089])\d{5})$/],
+      '+98':[[6,7,10],/^(?:(?:1[137]|2[13-68]|3[1458]|4[145]|5[1468]|6[16]|7[1467]|8[13467])(?:[03-57]\d{7}|[16]\d{3}(?:\d{4})?|[289]\d{3}(?:\d(?:\d{3})?)?)|94(?:000[09]|(?:12\d|30[0-2])\d|2(?:[02689]0\d|121)|4(?:111|40\d))\d{4}|9(?:(?:0[0-5]|[13]\d|2[0-3])\d\d|9(?:[0-46]\d\d|5(?:10|5\d)|8(?:[12]\d|3[0-2]|88)|9(?:[0-359]\d|69|77|8[7-9])))\d{5})$/],
+      '+231':[[7,8,9],/^(?:(?:(?:(?:22|33)0|555|7(?:6[01]|7\d)|88\d)\d|4(?:240|[67]))\d{5}|[56]\d{6}|2\d{7})$/],
+      '+852':[[8],/^(?:(?:2(?:[13-9]\d|2[013-9])\d|3(?:(?:[1569][0-24-9]|4[0-246-9]|7[0-24-69])\d|8(?:4[0-8]|[579]\d|6[0-5]))|58(?:0[1-9]|1[2-9]))\d{4}|(?:4(?:0(?:6[0-3]|9[3-6])|24[3-6]|44[0-35-9]|6(?:4[0-57-9]|6[0-6])|7(?:4[0-48]|6[0-5]))|5(?:25[3-7]|35[4-8]|73[0-6]|95[0-8])|6(?:26[013-8]|(?:66|78)[0-5])|7(?:0(?:7[1-8]|8[0-8])|10[1-4])|84(?:4[0-2]|5[01]|8[0-35-9])|9(?:29[013-9]|39[014-9]|59[0-467]|899))\d{4}|(?:4(?:4[0-35-9]|6[0-357-9]|7[0-35])|5(?:[1-59][0-46-9]|6[0-4689]|7[0-246-9])|6(?:0[1-9]|[13-59]\d|[268][0-57-9]|7[0-79])|70[1-59]|84[0-39]|9(?:0[1-9]|1[02-9]|[2358][0-8]|[467]\d))\d{5})$/],
+      '+880':[[6,7,8,9,10],/^(?:(?:1[13-9]|64)\d{8}|(?:3[78]|44|66)[02-9]\d{7}|(?:4(?:31\d\d|423)|5222)\d{3}(?:\d{2})?|8332[6-9]\d\d|(?:3(?:03[56]|224)|4(?:22[25]|653))\d{3,4}|(?:3(?:42[47]|529|823)|4(?:027|525|65(?:28|8))|562|6257|7(?:1(?:5[3-5]|6[12]|7[156]|89)|22[589]56|32|42675|52(?:[25689](?:56|8)|[347]8)|71(?:6[1267]|75|89)|92374)|82(?:2[59]|32)56|9(?:03[23]56|23(?:256|373)|31|5(?:1|2[4589]56)))\d{3}|(?:3(?:02[348]|22[35]|324|422)|4(?:22[67]|32[236-9]|6(?:2[46]|5[57])|953)|5526|6(?:024|6655)|81)\d{4,5}|(?:2(?:7(?:1[0-267]|2[0-289]|3[0-29]|4[01]|5[1-3]|6[013]|7[0178]|91)|8(?:0[125]|1[1-6]|2[0157-9]|3[1-69]|41|6[1-35]|7[1-5]|8[1-8]|9[0-6])|9(?:0[0-2]|1[0-4]|2[568]|3[3-6]|5[5-7]|6[0136-9]|7[0-7]|8[014-9]))|3(?:0(?:2[025-79]|3[2-4])|181|22[12]|32[2356]|824)|4(?:02[09]|22[348]|32[045]|523|6(?:27|54))|666(?:22|53)|7(?:22[57-9]|42[56]|82[35])8|8(?:0[124-9]|2(?:181|2[02-4679]8)|4[12]|[5-7]2)|9(?:[04]2|2(?:2|328)|81))\d{4}|(?:2(?:[23]\d|[45])\d\d|3(?:1(?:2[5-7]|[5-7])|425|822)|4(?:033|1\d|[257]1|332|4(?:2[246]|5[25])|6(?:2[35]|56|62)|8(?:23|54)|92[2-5])|5(?:02[03489]|22[457]|32[35-79]|42[46]|6(?:[18]|53)|724|826)|6(?:023|2(?:2[2-5]|5[3-5]|8)|32[3478]|42[34]|52[47]|6(?:[18]|6(?:2[34]|5[24]))|[78]2[2-5]|92[2-6])|7(?:02|21\d|[3-589]1|6[12]|72[24])|8(?:217|3[12]|[5-7]1)|9[24]1)\d{5}|(?:(?:3[2-8]|5[2-57-9]|6[03-589])1|4[4689][18])\d{5}|[59]1\d{5})$/],
+      '+961':[[7,8],/^(?:(?:(?:3|81)\d|7(?:[01]\d|6[013-9]|8[7-9]|9[0-4]))\d{5}|7(?:62|8[0-6]|9[04-9])\d{4}|(?:[14-69]\d|2(?:[14-69]\d|[78][1-9])|7[2-57]|8[02-9])\d{5})$/],
+      '+962':[[8,9],/^(?:(?:427|7(?:11|[29]\d|[78][0-25-9]))\d{6}|87(?:000|90[01])\d{3}|(?:2(?:6(?:2[0-35-9]|3[0-578]|4[24-7]|5[0-24-8]|[6-8][023]|9[0-3])|7(?:0[1-79]|10|2[014-7]|3[0-689]|4[019]|5[0-3578]))|32(?:0[1-69]|1[1-35-7]|2[024-7]|3\d|4[0-3]|[5-7][023])|53(?:0[0-3]|[13][023]|2[0-59]|49|5[0-35-9]|6[15]|7[45]|8[1-6]|9[0-36-9])|6(?:2(?:[05]0|22)|3(?:00|33)|4(?:0[0-25]|1[2-7]|2[0569]|[38][07-9]|4[025689]|6[0-589]|7\d|9[0-2])|5(?:[01][056]|2[034]|3[0-57-9]|4[178]|5[0-69]|6[0-35-9]|7[1-379]|8[0-68]|9[0239]))|87(?:20|7[078]|99))\d{4})$/],
+      '+965':[[8],/^(?:(?:41\d\d|5(?:(?:[05]\d|1[0-7]|6[56])\d|2(?:22|5[25])|7(?:55|77)|88[58]|999)|6(?:(?:0[034679]|5[015-9]|6\d)\d|1(?:00|11|6[16])|2[26]2|3[36]3|4[46]4|7(?:0[013-9]|[67]\d)|8[68]8|9(?:[069]\d|3[039]))|9(?:(?:[04679]\d|8[057-9])\d|1(?:00|1[01]|99)|2(?:00|2\d)|3(?:00|3[03])|5(?:00|5\d)))\d{4}|2(?:[23]\d\d|4(?:[1-35-9]\d|44)|5(?:0[034]|[2-46]\d|5[1-3]|7[1-7]))\d{4})$/],
+      '+966':[[9],/^(?:1(?:1\d|2[24-8]|3[35-8]|4[3-68]|6[2-5]|7[235-7])\d{6}|579[0-8]\d{5}|5(?:[013-689]\d|7[0-8])\d{6})$/],
+      '+968':[[8],/^(?:(?:1505|90[1-9]\d)\d{4}|(?:7[124-9]|9[1-9])\d{6}|2[1-6]\d{6})$/],
+      '+971':[[8,9],/^(?:5[02-68]\d{7}|[2-4679][2-8]\d{6})$/],
+      '+973':[[8],/^(?:(?:1(?:3[1356]|6[0156]|7\d)\d|6(?:1[16]\d|500|6(?:0\d|3[12]|44|55|7[7-9]|88)|9[69][69])|7(?:[07]\d\d|1(?:11|78)))\d{4}|(?:3(?:[0-79]\d|8[0-57-9])\d|6(?:3(?:00|33|6[16])|441|6(?:3[03-9]|[69]\d|7[0-689])))\d{4})$/],
+      '+974':[[8],/^(?:4(?:(?:[014]\d\d|999)\d|2022)\d{3}|[35-7]\d{7})$/],
+      '+977':[[8,10],/^(?:(?:1[0-6]\d|99[02-6])\d{5}|(?:2[13-79]|3[135-8]|4[146-9]|5[135-7]|6[13-9]|7[15-9]|8[1-46-9]|9[1-7])[2-6]\d{5}|9(?:00|6[0-3]|7[0-24-6]|8[0-24-68])\d{7})$/],
+    };
+    const PHONE_ZERO_TRUNK = new Set('AE AF AL AM AR AT AU AX AZ BA BD BE BG BL BO BR CC CD CH CN CO CU CX DE DZ EC EG EH ER ET FI FR GB GE GF GG GH GP HR ID IE IL IM IN IQ IR JE JO JP KE KG KH KI KP KR LA LB LI LK LR LT LY MA MC MD ME MF MG MK MM MN MQ MW MY NA NG NL NP NZ PE PH PK PM PS PY RE RO RS RW SA SD SE SI SK SL SO SS SY TH TR TW TZ UA UG UY VE VN XK YE YT ZA ZM ZW'.split(' '));
     // Geographic and active global ITU-T E.164 codes. Reserved and withdrawn codes are excluded.
     // https://www.itu.int/oth/T0202.aspx?parent=T0202
     // https://www.itu.int/dms_pub/itu-t/opb/sp/T-SP-E.164D-2016-PDF-E.pdf
@@ -216,11 +397,48 @@
       '964 965 966 967 968 970 971 972 973 974 975 976 977 992 993 994 995 996 998',
       '800 808 883 979',
     ].join(' ').split(' '));
+    const PHONE_COUNTRIES_BY_CODE = new Map(PHONE_REGIONS_BY_CODE.map(([digits,...regions])=>[`+${digits}`,regions]));
+    const PHONE_REGION_NAMES = {
+      en:new Intl.DisplayNames(['en'],{type:'region'}),
+      hi:new Intl.DisplayNames(['hi'],{type:'region'}),
+    };
+    const PHONE_COUNTRIES = new Map();
+    for(const [code,regions] of PHONE_COUNTRIES_BY_CODE) {
+      for(const iso of regions) {
+        const name = {en:PHONE_REGION_NAMES.en.of(iso),hi:PHONE_REGION_NAMES.hi.of(iso)};
+        PHONE_COUNTRIES.set(iso,{id:iso,iso,code,name});
+      }
+    }
+    for(const digits of CALLING_CODES) {
+      const code = `+${digits}`;
+      if(!PHONE_COUNTRIES_BY_CODE.has(code)) {
+        const id = `intl-${digits}`;
+        PHONE_COUNTRIES.set(id,{id,iso:code,code});
+      }
+    }
+    const PHONE_COUNTRY_ALIASES = {US:'USA America',GB:'UK Britain England',AE:'UAE Emirates',KR:'South Korea',CZ:'Czech Republic',XK:'Kosovo'};
     const WEEKDAYS = {en:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],hi:['सोम','मंगल','बुध','गुरु','शुक्र','शनि','रवि']};
+    const SERVICE_PRESETS = {
+      milk:['🥛','presetMilk','unit',['L','packet']],
+      water:['💧','presetWater','unit',['can','bottle']],
+      newspaper:['📰','presetNewspaper','unit',['copy']],
+      tiffin:['🍱','presetTiffin','unit',['tiffin','meal']],
+      help:['🧹','presetHelp','monthly',['visit']],
+      laundry:['🧺','presetLaundry','unit',['piece','kg','load']],
+      gardener:['🌿','presetGardener','monthly',['visit']],
+      custom:['🏠','presetCustom','unit',['unit','L','kg','can','packet','piece','visit']],
+    };
     const SERVICE_ICONS = [
-      ['🥛','iconMilk'], ['🧹','iconHelp'], ['💧','iconWater'], ['🍱','iconTiffin'],
-      ['📰','iconNews'], ['🧺','iconLaundry'], ['🌿','iconPlants'], ['🏠','iconGeneral'],
-    ];
+      ['milk','iconMilk'], ['help','iconHelp'], ['water','iconWater'], ['tiffin','iconTiffin'],
+      ['newspaper','iconNews'], ['laundry','iconLaundry'], ['gardener','iconPlants'], ['custom','iconGeneral'],
+    ].map(([preset,label])=>[SERVICE_PRESETS[preset][0],label]);
+    const WHOLE_QUANTITY = {min:1,max:99,step:1,grid:1,error:'invalidWholeQty'};
+    const MEASURED_QUANTITY = {min:.25,max:99,step:.5,grid:.25,error:'invalidMeasuredQty'};
+    const UNIT_QUANTITY = {
+      unit:WHOLE_QUANTITY, can:WHOLE_QUANTITY, bottle:WHOLE_QUANTITY, copy:WHOLE_QUANTITY,
+      tiffin:WHOLE_QUANTITY, meal:WHOLE_QUANTITY, packet:WHOLE_QUANTITY, piece:WHOLE_QUANTITY,
+      load:WHOLE_QUANTITY, visit:WHOLE_QUANTITY, L:MEASURED_QUANTITY, kg:MEASURED_QUANTITY,
+    };
     const workspace = document.querySelector('#workspace');
     const modal = document.querySelector('#modal');
     let storageOK = true;
@@ -306,15 +524,18 @@
     }
 
     function splitPhone(service) {
-      if(!service?.phone) return {code:DEFAULT_PHONE_CODES[state.currency],local:''};
+      const fallback = defaultPhoneCountry();
+      if(!service?.phone) return {country:fallback,local:''};
       const number = servicePhone(service);
-      const savedCode = service.phoneCode;
-      if(number && savedCode && CALLING_CODES.has(savedCode.slice(1)) && `+${number}`.startsWith(savedCode)) {
-        return {code:savedCode,local:number.slice(savedCode.length-1)};
-      }
-      const prefix = [3,2,1].map(length=>number.slice(0,length)).find(code=>CALLING_CODES.has(code));
-      return prefix ? {code:`+${prefix}`,local:number.slice(prefix.length)} : {code:'',local:service.phone};
+      const parts = parseInternationalPhone(number ? `+${number}` : String(service.phone).trim());
+      if(parts.error) return {country:fallback,local:service.phone};
+      const saved = PHONE_COUNTRIES.get(service.phoneRegion);
+      return {
+        country:saved?.code===parts.code ? saved : phoneCountryForNumber(parts.code,parts.digits),
+        local:parts.digits,
+      };
     }
+
     function whatsappLink(service,slip) { return `https://wa.me/${servicePhone(service)}?text=${encodeURIComponent(slip)}`; }
     function isMonthPaid(service,month) { return service.paidMonths?.[monthKey(month)] === true; }
     function clearPaidMonth(service,month) {
@@ -327,11 +548,26 @@
       (service.paidMonths ??= {})[monthKey(month)] = true;
       return true;
     }
-    function serviceUnit(service) {
-      if(service.unit!==undefined) return service.unit || t('unit');
-      if(service.sample === 'milk') return t('litre');
-      if(service.sample === 'water') return t('can');
-      return t('unit');
+    function visitPreset(preset) { return preset==='help' || preset==='gardener'; }
+    function serviceQuantityProfile(service) {
+      const saved = typeof service.unit==='string' ? canonicalUnit(service.unit.trim()) : '';
+      const preset = serviceFormPreset(service,saved);
+      const fixedVisit = service.type==='unit' && visitPreset(preset);
+      const unit = fixedVisit ? 'visit' : saved || SERVICE_PRESETS[preset][3][0];
+      const rule = serviceQuantityRule(unit);
+      const regular = service.type==='monthly' || fixedVisit ? 100 :
+        Math.round(snapServiceQuantity(service.regular/100,rule)*100);
+      return {unit,rule,regular,monthly:service.type==='monthly'};
+    }
+
+    function serviceUnit(service) { return unitLabel(serviceQuantityProfile(service).unit); }
+
+    // Project legacy entries onto the active unit grid without rewriting their stored values.
+    function dayEntry(entry,profile) {
+      if(entry?.type!=='extra') return entry;
+      const grid = profile.rule.grid*100;
+      const extra = Math.min(profile.rule.max*100,Math.round(entry.extra/grid)*grid);
+      return !profile.monthly && extra>0 ? {type:'extra',extra} : {type:'normal'};
     }
     function rateFor(service) {
       if(!service.sample) return service.rate;
@@ -339,22 +575,23 @@
     }
     function normalLabel(service) { return t(service.type === 'monthly' ? 'present' : 'normal'); }
     function skipLabel(service) { return t(service.type === 'monthly' ? 'absent' : 'skipped'); }
-    function entryLabel(service,entry) {
+    function entryLabel(service,entry,profile=serviceQuantityProfile(service)) {
       if(!entry) return t('unmarked');
       if(entry.type === 'skip') return skipLabel(service);
-      if(entry.type === 'extra') return `${t('extra')} +${quantity(entry.extra)} ${serviceUnit(service)}`;
-      return service.type === 'monthly' ? normalLabel(service) : `${normalLabel(service)} · ${quantity(service.regular)} ${serviceUnit(service)}`;
+      if(entry.type === 'extra') return `${t('extra')} +${quantity(entry.extra)} ${unitLabel(profile.unit)}`;
+      return profile.monthly ? normalLabel(service) : `${normalLabel(service)} · ${quantity(profile.regular)} ${unitLabel(profile.unit)}`;
     }
 
     function monthlyTotals(service,month) {
       const rate = rateFor(service);
+      const profile = serviceQuantityProfile(service);
       const days = monthLength(month);
       const skipped = [];
       let active = 0;
       let extra = 0;
       for (let day=1;day<=days;day++) {
         const date = dateAt(month,day);
-        const entry = service.entries[dateKey(date)];
+        const entry = dayEntry(service.entries[dateKey(date)],profile);
         if(!entry) continue;
         if(entry.type === 'skip') skipped.push(date);
         else {
@@ -362,8 +599,8 @@
           if(entry.type === 'extra') extra += entry.extra;
         }
       }
-      const units = active*service.regular + extra;
-      const monthly = service.type==='monthly';
+      const units = active*profile.regular + extra;
+      const monthly = profile.monthly;
       const marked = active + skipped.length;
       const due = monthly ? (marked ? Math.round(rate*(days-skipped.length)/days) : 0) : Math.round(rate*units/100);
       return {rate,days,skipped,active,extra,units,due,marked,deduction:monthly && marked ? rate-due : 0};
@@ -372,16 +609,19 @@
     function demoServices(now) {
       const month = firstOfMonth(now);
       const previous = new Date(month.getFullYear(),month.getMonth()-1,1);
-      const milk = {id:'demo-milk',sample:'milk',emoji:'🥛',type:'unit',regular:100,entries:{}};
-      const help = {id:'demo-help',sample:'help',emoji:'🧹',type:'monthly',regular:100,entries:{}};
-      const water = {id:'demo-water',sample:'water',emoji:'💧',type:'unit',regular:100,entries:{}};
+      const [milk,help,water] = ['milk','help','water'].map(preset=>{
+        const [emoji,,type,units] = SERVICE_PRESETS[preset];
+        return {id:`demo-${preset}`,sample:preset,preset,emoji,type,unit:units[0],regular:100,entries:{}};
+      });
+      const milkExtra = serviceQuantityProfile(milk).rule.step*100;
+      const waterExtra = serviceQuantityProfile(water).rule.step*100;
       for(const [period,lastDay] of [[previous,monthLength(previous)],[month,now.getDate()-1]]) {
         for(let day=1;day<=lastDay;day++) {
           const date = dateAt(period,day);
           const key = dateKey(date);
-          milk.entries[key] = day%6===0 ? {type:'skip'} : day%4===0 ? {type:'extra',extra:day%8===0 ? 100 : 50} : {type:'normal'};
+          milk.entries[key] = day%6===0 ? {type:'skip'} : day%4===0 ? {type:'extra',extra:day%8===0 ? 2*milkExtra : milkExtra} : {type:'normal'};
           if(date.getDay()!==0) help.entries[key] = {type:day===5 || day%13===0 ? 'skip' : 'normal'};
-          if(day%3===1) water.entries[key] = day===7 || day===22 ? {type:'skip'} : day%2===0 ? {type:'extra',extra:100} : {type:'normal'};
+          if(day%3===1) water.entries[key] = day===7 || day===22 ? {type:'skip'} : day%2===0 ? {type:'extra',extra:waterExtra} : {type:'normal'};
         }
       }
       water.paidMonths = {[monthKey(previous)]:true};
@@ -438,7 +678,8 @@
 
     function renderWorkspace(service) {
       const now = new Date();
-      const tabs = activeData().map(item => {
+      const services = activeData();
+      const tabs = services.map(item => {
         const current = item.id === service.id;
         return `<button id="tab-${esc(item.id)}" type="button" class="tab" role="tab" aria-selected="${current}" aria-controls="active-service" tabindex="${current ? 0 : -1}" data-action="service" data-service="${esc(item.id)}">
           <span class="service-emoji" aria-hidden="true">${esc(item.emoji)}</span><span>${esc(serviceName(item))}</span></button>`;
@@ -446,7 +687,19 @@
       return `<div class="section-bar"><div class="section-title"><h2 id="services-title">${t('services')}</h2>${state.mode === 'demo' ? `<span class="demo-label">${t('demoMode')}</span>` : ''}</div>
         <button type="button" class="button secondary" data-action="add">${buttonLabel('plus',t('add'))}</button></div>
         <div class="tabs" role="tablist" aria-labelledby="services-title">${tabs}</div>
+        ${renderServicesTotal(services,view)}
         <div class="dashboard" id="active-service" role="tabpanel" aria-labelledby="tab-${esc(service.id)}"><div class="calendar-column">${renderReminder(reminderFor(service,view,now),service)}${renderCalendar(service,now)}</div>${renderBill(service)}</div>`;
+    }
+
+    function renderServicesTotal(services,month) {
+      let amount = 0;
+      let paid = 0;
+      for(const service of services) {
+        amount += monthlyTotals(service,month).due;
+        if(isMonthPaid(service,month)) paid++;
+      }
+      const summary = messages[state.language].allServicesTotal(monthText(month),currency(amount),paid,services.length);
+      return `<p class="services-total">${summary}</p>`;
     }
 
     function reminderFor(service,month,now=new Date()) {
@@ -475,6 +728,7 @@
     function legendItem(status,label) { return `<span class="legend-item"><span class="dot ${status}" aria-hidden="true"></span>${label}</span>`; }
     function renderCalendar(service,now) {
       const today = dateKey(now);
+      const profile = serviceQuantityProfile(service);
       const phone = servicePhone(service);
       const canFill = lastFillDay(view,now) > 0;
       const leadingDays = (view.getDay()+6)%7;
@@ -484,12 +738,12 @@
       for(let day=1;day<=monthLength(view);day++) {
         const date = dateAt(view,day);
         const key = dateKey(date);
-        const entry = service.entries[key];
+        const entry = dayEntry(service.entries[key],profile);
         let detail = '';
-        if (entry?.type === 'normal') detail = service.type === 'monthly' ? '✓' : quantity(service.regular);
+        if (entry?.type === 'normal') detail = profile.monthly ? '✓' : quantity(profile.regular);
         if (entry?.type === 'extra') detail = `+${quantity(entry.extra)}`;
         if (entry?.type === 'skip') detail = '×';
-        const label = `${fullDate(date)} · ${entryLabel(service,entry)}`;
+        const label = `${fullDate(date)} · ${entryLabel(service,entry,profile)}`;
         days.push(`<button type="button" class="day ${entry?.type ?? ''}"${key===today ? ' aria-current="date"' : ''} aria-label="${esc(label)}" data-day="${day}" data-action="day"><span>${day}</span><span class="day-detail" aria-hidden="true">${detail}</span></button>`);
       }
       return `<section class="panel calendar" aria-labelledby="month-title">
@@ -499,7 +753,7 @@
           <button type="button" class="button ghost" data-action="edit" aria-label="${t('editService')}">${buttonLabel('pencil',t('edit'))}</button>
           ${phone ? `<a class="button ghost" href="tel:+${phone}">${buttonLabel('phone',t('call'))}</a>` : ''}
         </div></div>
-        <div class="legend">${legendItem('normal',normalLabel(service))}${legendItem('extra',t('extra'))}${legendItem('skip',skipLabel(service))}${legendItem('unmarked',t('unmarked'))}</div>
+        <div class="legend">${legendItem('normal',normalLabel(service))}${profile.monthly ? '' : legendItem('extra',t('extra'))}${legendItem('skip',skipLabel(service))}${legendItem('unmarked',t('unmarked'))}</div>
         <div class="calendar-grid" aria-label="${t('calendar')}">${WEEKDAYS[state.language].map(day=>`<span class="weekday">${day}</span>`).join('')}${'<span aria-hidden="true"></span>'.repeat(leadingDays)}${days.join('')}</div>
         <div class="calendar-foot"><p class="micro">${t('dateHint')}</p><div class="calendar-foot-actions">
           ${monthKey(view) !== monthKey(now) ? `<button type="button" class="button ghost today-button" data-action="today">${t('today')}</button>` : ''}
@@ -519,8 +773,8 @@
       return `<section class="panel bill" aria-labelledby="bill-title">
         <div class="bill-head"><div class="calendar-icon receipt-icon">${icon('receipt-text')}</div><div class="bill-copy"><h2 id="bill-title">${t('monthlyBill')}</h2><p class="micro">${esc(serviceName(service))} · ${monthText(view)}</p></div></div>
         <div class="amount-box"><div class="amount-heading"><div class="amount-label">${t(paid?'billTotal':'due')}</div>${paid ? `<span class="paid-badge">${buttonLabel('check',t('paid'))}</span>` : ''}</div><div class="amount tabular-nums" id="bill-due">${currency(totals.due)}</div></div>
-        <dl class="stats">${stat(t('activeDays'),totals.active,'normal')}${stat(label,totals.skipped.length,'skip')}${stat(t('extraUnits'),quantity(totals.extra),'extra')}${monthly ? '' : stat(t('units'),`${quantity(totals.units)} ${serviceUnit(service)}`)}</dl>
-        <p class="rate-note">${esc(rateLine)}${monthly && totals.extra ? `<br>${t('noExtraCharge')}` : ''}</p>
+        <dl class="stats">${stat(t('activeDays'),totals.active,'normal')}${stat(label,totals.skipped.length,'skip')}${monthly ? '' : stat(t('extraUnits'),`${quantity(totals.extra)} ${serviceUnit(service)}`,'extra')+stat(t('units'),`${quantity(totals.units)} ${serviceUnit(service)}`)}</dl>
+        <p class="rate-note">${esc(rateLine)}</p>
         <button type="button" class="button primary full" data-action="share">${buttonLabel('share-2',t('share'))}</button>
         <button type="button" class="button secondary full payment-toggle" data-action="paid">${t(paid?'markUnpaid':'markPaid')}</button></section>`;
     }
@@ -562,6 +816,7 @@
       const paid = togglePaidMonth(service,view);
       persist();
       render();
+      if(paid) workspace.querySelector('.bill')?.classList.add('bill-paid-pulse');
       workspace.querySelector('[data-action="paid"]')?.focus({preventScroll:true});
       toast(t(paid?'markedPaid':'markedUnpaid'));
     }
@@ -591,19 +846,29 @@
     function openDay(service,day,trigger) {
       const date = dateAt(view,day);
       const key = dateKey(date);
-      const entry = service.entries[key];
-      openDialog(fullDate(date),`<p class="current-status">${t('current')} · ${esc(entryLabel(service,entry))}</p>
+      const profile = serviceQuantityProfile(service);
+      const entry = dayEntry(service.entries[key],profile);
+      const regular = profile.regular/100;
+      const rule = {...profile.rule,min:regular+profile.rule.grid,max:regular+profile.rule.max};
+      const initialExtra = entry?.type==='extra' ? entry.extra/100 : rule.step;
+      openDialog(fullDate(date),`<p class="current-status">${t('current')} · ${esc(entryLabel(service,entry,profile))}</p>
         <div class="day-actions">
-          <button type="button" class="day-action normal" data-status="normal" aria-pressed="${entry?.type==='normal'}"><span>${buttonLabel('check',normalLabel(service))}</span>${service.type==='unit' ? `<small>${esc(quantity(service.regular)+' '+serviceUnit(service))}</small>` : ''}</button>
-          <div class="extra-group"><div class="extra-title"><span>${buttonLabel('plus',t('extra'))}</span></div><div class="extra-options">${EXTRAS.map(extra=>`<button type="button" class="extra-option" data-status="extra" data-extra="${extra}" aria-label="${esc(`${t('extra')} +${quantity(extra)} ${serviceUnit(service)}`)}" aria-pressed="${entry?.type==='extra' && entry.extra===extra}">+${quantity(extra)}</button>`).join('')}</div></div>
+          <button type="button" class="day-action normal" data-status="normal" aria-pressed="${entry?.type==='normal'}"><span>${buttonLabel('check',normalLabel(service))}</span>${profile.monthly ? '' : `<small>${esc(quantity(profile.regular)+' '+unitLabel(profile.unit))}</small>`}</button>
+          ${profile.monthly ? '' : `<div class="extra-group"><div class="extra-title"><span>${buttonLabel('plus',t('extra'))}</span></div>
+            <form class="form-fields day-extra-form" data-extra-form novalidate>
+              <label for="day-quantity">${t('extraTotalQuantity')} (${esc(unitLabel(profile.unit))})</label>
+              ${quantityStepper('day-quantity','extraTotal',regular+initialExtra)}
+              <p class="micro" id="day-quantity-error" role="alert" hidden></p>
+              <button type="submit" class="button secondary full">${t('saveExtra')}</button>
+            </form></div>`}
           <button type="button" class="day-action skip" data-status="skip" aria-pressed="${entry?.type==='skip'}"><span>${buttonLabel('minus',skipLabel(service))}</span></button>
           <button type="button" class="day-action clear-action" data-status="clear"${entry ? '' : ' disabled'}><span>${buttonLabel('eraser',t('clearDay'))}</span></button>
         </div>`,trigger,true);
-      for(const button of modal.querySelectorAll('[data-status]')) button.addEventListener('click',() => {
-        const target = activeData().find(item => item.id === service.id);
-        if(!target) { modal.close(); return; }
-        const type = button.dataset.status;
-        const next = type==='extra' ? {type,extra:Number(button.dataset.extra)} : {type};
+
+      function saveDay(next) {
+        const target = activeData().find(item=>item.id===service.id);
+        const {type} = next;
+        if(!target || (type==='extra' && target.type==='monthly')) { modal.close(); return; }
         const current = target.entries[key];
         if(type===current?.type && next.extra===current.extra) { modal.close(); return; }
         if(type==='clear') delete target.entries[key];
@@ -612,125 +877,379 @@
         persist();
         modal.close();
         render();
-        toast(t(reopened ? 'billUpdated' : type==='clear'?'cleared':'saved'));
+        toast(t(reopened ? 'billUpdated' : type==='clear' ? 'cleared' : 'saved'));
+      }
+      for(const button of modal.querySelectorAll('[data-status]')) {
+        button.addEventListener('click',()=>saveDay({type:button.dataset.status}));
+      }
+
+      const extraForm = modal.querySelector('[data-extra-form]');
+      if(!extraForm) return;
+      const field = extraForm.elements.extraTotal;
+      const error = extraForm.querySelector('#day-quantity-error');
+      const clearError = () => { error.hidden = true; field.removeAttribute('aria-invalid'); };
+      field.setAttribute('aria-describedby',error.id);
+      syncQuantityInput(field,rule);
+      bindQuantityStepper(extraForm,field,()=>rule,clearError);
+      field.addEventListener('input',clearError);
+      extraForm.addEventListener('submit',event=>{
+        event.preventDefault();
+        if(!validServiceQuantity(field.valueAsNumber,rule)) {
+          const message = rule.step===1 ? 'invalidExtraWhole' : 'invalidExtraMeasured';
+          error.textContent = t(message)(quantity(rule.min*100),quantity(rule.max*100));
+          error.hidden = false;
+          field.setAttribute('aria-invalid','true');
+          field.focus();
+          return;
+        }
+        saveDay({type:'extra',extra:Math.round(field.valueAsNumber*100)-profile.regular});
       });
     }
 
-    function phonePlaceholder(code) { return PHONE_PRESETS[code]?.[2] ?? 'XXXXXXXXXX'; }
+    function phonePlaceholder(code) { return PHONE_PRESETS[code] ?? 'XXX XXX XXXX'; }
 
     function validCountryCode(code) { return /^\+[1-9]\d{0,2}$/.test(code) && CALLING_CODES.has(code.slice(1)); }
 
-    function countryMatches(query) {
-      const term = query.trim().replace(/^\+/,'').toLowerCase();
-      return Object.entries(PHONE_PRESETS).filter(([code,[english,hindi,,aliases]]) =>
-        /^\d*$/.test(term) ? code.slice(1).startsWith(term) : `${english} ${hindi} ${aliases ?? ''}`.toLowerCase().includes(term)
-      );
+    function defaultPhoneCountry() { return PHONE_COUNTRIES.get(DEFAULT_PHONE_REGIONS[state.currency]); }
+
+    function parseInternationalPhone(value) {
+      const full = value.replace(/[\s().-]/g,'');
+      if(!/^\+\d+$/.test(full)) return {error:'invalidPhoneChars'};
+      const code = [4,3,2].map(length=>full.slice(0,length)).find(code=>validCountryCode(code));
+      return code ? {code,digits:full.slice(code.length)} : {error:'invalidPhoneCode'};
+    }
+
+    function phoneCountryForNumber(code,digits,preferredRegion) {
+      const regions = PHONE_COUNTRIES_BY_CODE.get(code);
+      if(!regions?.length) return PHONE_COUNTRIES.get(`intl-${code.slice(1)}`);
+      if(regions.length===1) return PHONE_COUNTRIES.get(regions[0]);
+      const leadingRegion = regions.find(region=>PHONE_LEADING_DIGITS[region] && new RegExp(`^(?:${PHONE_LEADING_DIGITS[region]})`).test(digits));
+      if(leadingRegion) return PHONE_COUNTRIES.get(leadingRegion);
+      const matchingRegions = regions.filter(region=>PHONE_REGIONAL_PATTERNS[region] && new RegExp(`^(?:${PHONE_REGIONAL_PATTERNS[region]})$`).test(digits));
+      const region = matchingRegions.length===1 ? matchingRegions[0] : regions.includes(preferredRegion) ? preferredRegion : regions[0];
+      return PHONE_COUNTRIES.get(region);
+    }
+
+    function foldCountryName(value) {
+      return value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    }
+
+    function phonePlan(country) {
+      const [lengths,pattern] = PHONE_NATIONAL_RULES[country.code] ?? [];
+      const min = lengths?.[0] ?? 8-country.code.length;
+      const max = lengths?.at(-1) ?? 16-country.code.length;
+      return {lengths,pattern,min,max};
+    }
+
+    function stripPhoneFormatting(value) {
+      return value.replace(/[\p{Cf}\p{Default_Ignorable_Code_Point}]/gu,'');
+    }
+
+    function normalizePhoneEntry(value,country,complete) {
+      value = stripPhoneFormatting(value);
+      const text = value.trim();
+      if(!text) return {value,country,digits:'',empty:true};
+      const compact = text.replace(/[\s()\u2010-\u2015-]/g,'');
+      if(!/^\+?\d+$/.test(compact)) return {value,country,error:'invalid'};
+      const explicit = compact.startsWith('+') || compact.startsWith('00');
+      let parsed;
+      if(explicit) {
+        parsed = parseInternationalPhone(compact.startsWith('+') ? compact : `+${compact.slice(2)}`);
+        if(parsed.error) return {value,country,error:'invalid'};
+      } else if(compact.length>phonePlan(country).max) {
+        parsed = parseInternationalPhone(`+${compact}`);
+      }
+      const international = !!parsed?.code;
+      let digits = international ? parsed.digits : compact;
+      if(international) country = phoneCountryForNumber(parsed.code,digits,country.id);
+      // A leading zero is removable only in regions where it is a trunk prefix.
+      const hasTrunk = PHONE_ZERO_TRUNK.has(country.id) && /^0\d/.test(digits) &&
+        (international || complete || digits.length>phonePlan(country).min);
+      if(hasTrunk) {
+        digits = digits.slice(1);
+        if(international) country = phoneCountryForNumber(parsed.code,digits,country.id);
+      }
+      const strippedPrefix = (international && digits.length>0) || hasTrunk;
+      return {country,digits,value:strippedPrefix ? digits : value,strippedPrefix};
+    }
+
+    function looksLikePlaceholder(digits) {
+      if(/^(\d)\1*$/.test(digits) || /^(\d{2})\1+$/.test(digits)) return true;
+      const tail = [...digits.slice(1)];
+      // Match only whole sequences, with decimal wraparound (for example, 1234567890).
+      return tail.every((digit,index)=>(Number(digits[index])+1)%10===Number(digit)) ||
+        tail.every((digit,index)=>(Number(digits[index])+9)%10===Number(digit));
+    }
+
+    function phoneValidationMessage(entry) {
+      if(entry.empty) return '';
+      if(entry.error) return t('phoneInvalid');
+      const {country,digits} = entry;
+      const {lengths,pattern,min,max} = phonePlan(country);
+      if(lengths ? !lengths.includes(digits.length) : digits.length<min || digits.length>max) {
+        const contiguous = !lengths || lengths.length===max-min+1;
+        const count = min===max ? String(min) : contiguous ? `${min}–${max}` :
+          new Intl.ListFormat(locale(),{type:'disjunction'}).format(lengths.map(String));
+        const name = country.name?.[state.language] ?? t('internationalCode');
+        return messages[state.language].phoneLength(count,name,country.code);
+      }
+      return (pattern && !pattern.test(digits)) || looksLikePlaceholder(digits) ? t('phoneInvalid') : '';
     }
 
     function phoneField(service) {
-      const {code,local} = splitPhone(service);
-      return `<div class="phone-field"><div class="phone-grid">
-        <div class="phone-code"><label>${t('phoneCode')}
-          <input type="text" name="phoneCode" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="phone-country-options" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="42" value="${esc(code)}" placeholder="+…">
-        </label><ul class="phone-options" id="phone-country-options" role="listbox" aria-label="${t('phoneCode')}" hidden></ul></div>
-        <label>${t('vendorPhone')}<input type="tel" name="phone" autocomplete="tel-national" maxlength="28" value="${esc(local)}" placeholder="${phonePlaceholder(code)}" aria-describedby="phone-hint"></label>
-        </div><p class="phone-hint" id="phone-hint">${t('phoneHint')}</p></div>`;
-    }
-
-    function nationalNumber(value,code) {
-      if(value.startsWith('+')) {
-        const full = value.replace(/[ -]/g,'');
-        if(!/^\+\d+$/.test(full)) return {error:'invalidPhoneChars'};
-        if(!validCountryCode(code) || !full.startsWith(code)) return {error:'phoneCodeMismatch'};
-        return {digits:full.slice(code.length)};
-      }
-      if(!/^[\d -]+$/.test(value)) return {error:'invalidPhoneChars'};
-      return {digits:value.replace(/[ -]/g,'')};
+      const {country,local} = splitPhone(service);
+      return `<div class="phone-field">
+        <label id="phone-label" for="vendor-phone">${t('vendorPhone')}</label>
+        <div class="phone-control">
+          <button type="button" class="phone-trigger" aria-label="${t('phoneCode')}" aria-expanded="false" aria-controls="phone-country-menu">
+            <span data-phone-iso>${country.iso}</span>${icon('chevron-down')}
+          </button>
+          <span class="phone-dial" data-phone-dial aria-hidden="true">${country.code}</span>
+          <input id="vendor-phone" type="tel" name="phone" inputmode="tel" autocomplete="tel-national" value="${esc(local)}" placeholder="${phonePlaceholder(country.code)}" aria-describedby="phone-hint phone-error">
+          <input type="hidden" name="phoneRegion" value="${country.id}">
+        </div>
+        <div class="phone-menu" id="phone-country-menu" popover="manual" hidden>
+          <div class="phone-search"><input type="search" id="phone-search" role="combobox" aria-label="${t('countrySearch')}" aria-autocomplete="list" aria-expanded="true" aria-controls="phone-country-options" placeholder="${t('countrySearch')}" autocomplete="off" spellcheck="false"></div>
+          <ul class="phone-options" id="phone-country-options" role="listbox" aria-label="${t('phoneCode')}"></ul>
+          <p class="phone-empty" role="status" hidden>${t('noCountries')}</p>
+        </div>
+        <p class="micro" id="phone-error" role="alert" hidden></p>
+        <p class="phone-hint" id="phone-hint">${t('phoneHint')}</p>
+      </div>`;
     }
 
     function bindPhoneFields(form) {
-      const {phoneCode,phone} = form.elements;
+      const {phoneRegion,phone} = form.elements;
+      const modalBody = form.closest('.modal');
+      const control = form.querySelector('.phone-control');
+      const trigger = control.querySelector('.phone-trigger');
+      const iso = control.querySelector('[data-phone-iso]');
+      const dial = control.querySelector('[data-phone-dial]');
+      const menu = form.querySelector('#phone-country-menu');
+      const search = form.querySelector('#phone-search');
       const list = form.querySelector('#phone-country-options');
+      const empty = form.querySelector('.phone-empty');
       const feedback = form.querySelector('#form-error');
-      const localeIndex = state.language==='hi' ? 1 : 0;
+      const phoneError = form.querySelector('#phone-error');
+      const language = state.language;
+      const viewport = window.visualViewport;
+      const listeners = new AbortController();
+      const options = {signal:listeners.signal};
       let choices = [];
       let active = -1;
-      function closeList() {
-        list.hidden = true;
-        phoneCode.setAttribute('aria-expanded','false');
-        phoneCode.removeAttribute('aria-activedescendant');
+      let normalizedEntry = null;
+      let lastCheckedPhoneValue = phone.value;
+      let phoneNormalizeTimer;
+      let phoneFocusTimer;
+      let composingPhone = false;
+
+      const countries = [...PHONE_COUNTRIES.values()].map(country=>{
+        const english = country.name?.en ?? t('internationalCode');
+        const hindi = country.name?.hi ?? english;
+        const name = language==='hi' ? hindi : english;
+        const aliases = PHONE_COUNTRY_ALIASES[country.id] ?? '';
+        return {...country,name,terms:foldCountryName(`${english} ${hindi} ${country.iso} ${aliases}`)};
+      }).sort((a,b)=>Number(!a.name || a.id.startsWith('intl-'))-Number(!b.name || b.id.startsWith('intl-'))
+        || a.name.localeCompare(b.name,language) || a.code.localeCompare(b.code));
+
+      function selectCountry(country) {
+        phoneRegion.value = country.id;
+        iso.textContent = country.iso;
+        dial.textContent = country.code;
+        phone.placeholder = phonePlaceholder(country.code);
+        const name = country.name?.[language] ?? t('internationalCode');
+        trigger.setAttribute('aria-label',`${t('phoneCode')}: ${name} (${country.code})`);
+        phone.setAttribute('aria-description',`${t('phoneCode')}: ${country.code}`);
       }
-      function showList(query) {
-        choices = countryMatches(query);
+
+      function renderCountries() {
+        const query = foldCountryName(search.value.trim());
+        const digits = query.replace(/^\+/,'');
+        const codeSearch = /^\+?\d*$/.test(query);
+        const exact = country=>country.iso.toLowerCase()===query;
+        choices = countries.filter(country=>!query || (codeSearch ? country.code.slice(1).startsWith(digits) : country.terms.includes(query)));
+        if(/^[a-z]{2}$/.test(query)) choices.sort((a,b)=>Number(exact(b))-Number(exact(a)));
         active = -1;
-        phoneCode.removeAttribute('aria-activedescendant');
-        list.innerHTML = choices.map(([code,country]) =>
-          `<li id="phone-option-${code.slice(1)}" role="option" aria-selected="false" data-country="${code}">${code} ${esc(country[localeIndex])}</li>`
-        ).join('');
-        list.hidden = !choices.length;
-        phoneCode.setAttribute('aria-expanded',String(!list.hidden));
+        search.removeAttribute('aria-activedescendant');
+        list.innerHTML = choices.map(({id,name,code})=>{
+          const checked = id===phoneRegion.value;
+          return `<li id="phone-option-${id}" data-phone-country="${id}" role="option" aria-selected="${checked}">
+            <span class="phone-option-name">${esc(name)}</span>
+            <span class="phone-option-code"><span>${code}</span><span class="phone-check" aria-hidden="true">${checked?'✓':''}</span></span>
+          </li>`;
+        }).join('');
+        list.scrollTop = 0;
+        empty.hidden = choices.length>0;
       }
-      function selectCode(code) {
-        phoneCode.value = code;
-        phone.placeholder = phonePlaceholder(code);
-        feedback.hidden = true;
-        closeList();
-        phone.focus();
+
+      function placeMenu() {
+        if(menu.hidden) return;
+        const box = control.getBoundingClientRect();
+        const viewportTop = viewport?.offsetTop ?? 0;
+        const viewportBottom = viewportTop + (viewport?.height ?? window.innerHeight);
+        const below = viewportBottom-box.bottom-14;
+        const above = box.top-viewportTop-14;
+        const openBelow = below>=110 || below>=above;
+        menu.style.left = `${box.left}px`;
+        menu.style.width = `${box.width}px`;
+        menu.style.maxHeight = `${Math.max(58,Math.min(300,openBelow ? below : above))}px`;
+        menu.style.top = openBelow ? `${box.bottom+5}px` : 'auto';
+        menu.style.bottom = openBelow ? 'auto' : `${window.innerHeight-box.top+5}px`;
       }
-      phoneCode.addEventListener('focus',() => { phoneCode.select(); showList(''); });
-      function refreshCodeSearch() {
-        if(/^\d+$/.test(phoneCode.value)) phoneCode.value = `+${phoneCode.value}`;
-        feedback.hidden = true;
-        phone.placeholder = phonePlaceholder(phoneCode.value.trim());
-        showList(phoneCode.value);
+
+      function closeMenu({restoreFocus=false}={}) {
+        if(menu.hidden) return;
+        if(menu.hidePopover && menu.matches(':popover-open')) menu.hidePopover();
+        menu.hidden = true;
+        modalBody.classList.remove('phone-menu-open');
+        trigger.setAttribute('aria-expanded','false');
+        if(restoreFocus) trigger.focus({preventScroll:true});
       }
-      phoneCode.addEventListener('input',event => { if(!event.isComposing) refreshCodeSearch(); });
-      phoneCode.addEventListener('compositionend',refreshCodeSearch);
-      phoneCode.addEventListener('blur',closeList);
-      phoneCode.addEventListener('keydown',event => {
-        const key = event.key;
-        if(key==='Escape' && !list.hidden) {
-          event.preventDefault();
-          closeList();
-        } else if(key==='ArrowDown' || key==='ArrowUp') {
-          if(list.hidden) showList(phoneCode.value);
-          if(!choices.length) return;
-          event.preventDefault();
-          const offset = key==='ArrowDown' ? 1 : -1;
-          active = active<0 ? (offset===1 ? 0 : choices.length-1) : (active+offset+choices.length)%choices.length;
-          for(const [index,option] of [...list.children].entries()) option.setAttribute('aria-selected',String(index===active));
-          const option = list.children[active];
-          phoneCode.setAttribute('aria-activedescendant',option.id);
-          option.scrollIntoView({block:'nearest'});
-        } else if(key==='Enter') {
-          const typed = phoneCode.value.trim();
-          const highlighted = !list.hidden ? choices[active]?.[0] : '';
-          const uniqueName = !list.hidden && choices.length===1 && /[^\d+]/.test(typed) ? choices[0][0] : '';
-          const code = highlighted || (validCountryCode(typed) ? typed : uniqueName);
-          if(code) { event.preventDefault(); selectCode(code); }
+
+      function openMenu() {
+        search.value = '';
+        renderCountries();
+        const viewportBottom = (viewport?.offsetTop ?? 0)+(viewport?.height ?? window.innerHeight);
+        const scrollNeeded = viewportBottom-180-control.getBoundingClientRect().bottom;
+        if(scrollNeeded<0) {
+          modalBody.style.setProperty('--phone-menu-reserve',`${-2*scrollNeeded}px`);
+          modalBody.classList.add('phone-menu-open');
+          modal.scrollTop += Math.max(0,control.getBoundingClientRect().bottom-viewportBottom+180);
         }
+        menu.hidden = false;
+        menu.showPopover?.();
+        trigger.setAttribute('aria-expanded','true');
+        placeMenu();
+        search.focus({preventScroll:true});
+      }
+
+      function chooseCountry(id) {
+        selectCountry(PHONE_COUNTRIES.get(id));
+        feedback.hidden = true;
+        showPhoneError('');
+        closeMenu();
+        phone.focus({preventScroll:true});
+      }
+
+      selectCountry(PHONE_COUNTRIES.get(phoneRegion.value));
+      trigger.addEventListener('click',()=>menu.hidden ? openMenu() : closeMenu({restoreFocus:true}));
+      search.addEventListener('input',()=>{renderCountries(); placeMenu();});
+      search.addEventListener('keydown',event=>{
+        if(event.isComposing) return;
+        if(event.key==='Enter') {
+          event.preventDefault();
+          if(choices.length) chooseCountry(choices[Math.max(active,0)].id);
+        } else if((event.key==='ArrowDown' || event.key==='ArrowUp') && choices.length) {
+          event.preventDefault();
+          if(active>=0) list.children[active].removeAttribute('data-active');
+          const offset = event.key==='ArrowDown' ? 1 : -1;
+          active = active<0 ? (offset===1 ? 0 : choices.length-1) : (active+offset+choices.length)%choices.length;
+          const row = list.children[active];
+          row.dataset.active = 'true';
+          search.setAttribute('aria-activedescendant',row.id);
+          row.scrollIntoView({block:'nearest'});
+        }
+      });
+      list.addEventListener('click',event=>{
+        const row = event.target.closest('[data-phone-country]');
+        if(row) chooseCountry(row.dataset.phoneCountry);
       });
       list.addEventListener('mousedown',event=>event.preventDefault());
-      list.addEventListener('click',event => {
-        const option = event.target.closest('[data-country]');
-        if(option) selectCode(option.dataset.country);
-      });
-      phone.addEventListener('beforeinput',event => {
-        if(event.data && !event.isComposing && !/^[\d -]+$/.test(event.data)) {
+      modal.addEventListener('pointerdown',event=>{
+        if(event.target!==modal && !menu.contains(event.target) && !trigger.contains(event.target)) closeMenu();
+      },options);
+      modal.addEventListener('focusin',event=>{
+        if(event.target!==modal && !menu.contains(event.target) && !trigger.contains(event.target)) closeMenu();
+      },options);
+      modal.addEventListener('keydown',event=>{
+        if(event.key==='Escape' && !menu.hidden) {
           event.preventDefault();
-          invalidField(form,phone,'invalidPhoneChars');
+          closeMenu({restoreFocus:true});
         }
-      });
-      phone.addEventListener('input',()=>{feedback.hidden = true;});
-      phone.addEventListener('paste',event => {
-        const paste = event.clipboardData?.getData('text').trim();
-        if(!paste) return;
-        const parsed = nationalNumber(paste,phoneCode.value.trim());
-        if(!paste.startsWith('+') && !parsed.error) return;
-        event.preventDefault();
-        if(parsed.error) invalidField(form,phone,parsed.error);
-        else { phone.value = parsed.digits; feedback.hidden = true; }
-      });
+      },options);
+      modal.addEventListener('scroll',placeMenu,options);
+      window.addEventListener('resize',placeMenu,options);
+      viewport?.addEventListener('resize',placeMenu,options);
+      viewport?.addEventListener('scroll',placeMenu,options);
+      modal.addEventListener('close',()=>{
+        closeMenu();
+        clearTimeout(phoneNormalizeTimer);
+        clearInterval(phoneFocusTimer);
+        listeners.abort();
+      },{once:true});
+
+      function normalizePhoneInput(complete=false) {
+        const value = phone.value;
+        const region = phoneRegion.value;
+        // A normalized national number must not be reinterpreted as a bare international value.
+        const alreadyNormalized = normalizedEntry?.value===value && normalizedEntry.country.id===region;
+        const entry = alreadyNormalized ? normalizedEntry : normalizePhoneEntry(value,PHONE_COUNTRIES.get(region),complete);
+        if(entry.country.id!==region) selectCountry(entry.country);
+        if(entry.value!==value) phone.value = entry.value;
+        normalizedEntry = entry.strippedPrefix ? entry : null;
+        lastCheckedPhoneValue = phone.value;
+        if(!phoneError.hidden) showPhoneError(phoneValidationMessage(entry));
+        return entry;
+      }
+
+      function showPhoneError(message) {
+        if(phoneError.textContent!==message) phoneError.textContent = message;
+        phoneError.hidden = !message;
+        if(message) phone.setAttribute('aria-invalid','true');
+        else phone.removeAttribute('aria-invalid');
+      }
+
+      function recheckPhone() {
+        clearTimeout(phoneNormalizeTimer);
+        phoneNormalizeTimer = setTimeout(normalizePhoneInput,50);
+      }
+
+      function updatePhone() {
+        feedback.hidden = true;
+        normalizePhoneInput();
+        recheckPhone();
+      }
+
+      phone.addEventListener('input',event=>{ if(!event.isComposing) updatePhone(); },options);
+      phone.addEventListener('change',updatePhone,options);
+      phone.addEventListener('animationstart',event=>{
+        if(event.animationName==='vendor-phone-autofill') updatePhone();
+      },options);
+      phone.addEventListener('compositionstart',()=>{ composingPhone = true; },options);
+      phone.addEventListener('compositionend',()=>{ composingPhone = false; updatePhone(); },options);
+      phone.addEventListener('focus',()=>{
+        clearInterval(phoneFocusTimer);
+        // A second autofill on an already autofilled field may not restart its CSS animation.
+        phoneFocusTimer = setInterval(()=>{
+          if(!composingPhone && phone.value!==lastCheckedPhoneValue) normalizePhoneInput();
+        },100);
+      },options);
+      phone.addEventListener('blur',()=>{
+        clearInterval(phoneFocusTimer);
+        showPhoneError(phoneValidationMessage(normalizePhoneInput(true)));
+        recheckPhone();
+      },options);
+      phone.addEventListener('paste',event=>{
+        const paste = stripPhoneFormatting(event.clipboardData?.getData('text') ?? '').trim();
+        if(paste) {
+          event.preventDefault();
+          if(/^(?:\+|00)/.test(paste)) phone.value = paste;
+          else phone.setRangeText(paste,phone.selectionStart,phone.selectionEnd,'end');
+        }
+        updatePhone();
+      },options);
+
+      return () => {
+        const entry = normalizePhoneInput(true);
+        const message = phoneValidationMessage(entry);
+        showPhoneError(message);
+        if(message) {
+          phone.focus();
+          return;
+        }
+        if(entry.empty) return {phone:'',phoneCode:'',phoneRegion:''};
+        return {phone:entry.country.code+entry.digits,phoneCode:entry.country.code,phoneRegion:entry.country.id};
+      };
     }
 
     function invalidField(form,field,message) {
@@ -738,25 +1257,6 @@
       error.textContent = t(message);
       error.hidden = false;
       field.focus();
-    }
-
-    function readVendorPhone(form) {
-      const {phoneCode,phone} = form.elements;
-      const code = phoneCode.value.trim();
-      const local = phone.value.trim();
-      if((!code || code==='+') && !local) return {phone:'',phoneCode:''};
-      if(!validCountryCode(code)) return invalidField(form,phoneCode,'invalidPhoneCode');
-      if(!local) return {phone:'',phoneCode:''};
-      const parsed = nationalNumber(local,code);
-      if(parsed.error) return invalidField(form,phone,parsed.error);
-      const stripTrunk = code==='+91' || code==='+44';
-      const digits = stripTrunk ? parsed.digits.replace(/^0/,'') : parsed.digits;
-      const patterns = {'+91':/^[6-9]\d{9}$/,'+1':/^[2-9]\d{2}[2-9]\d{6}$/,'+44':/^[1237]\d{9}$/,'+971':/^[2345679]\d{8}$/,'+65':/^\d{8}$/};
-      const rule = patterns[code];
-      if(/^(\d)\1*$/.test(digits) || (rule && !rule.test(digits))) return invalidField(form,phone,'invalidNationalPhone');
-      const full = code+digits;
-      if(digits.length<6 || !/^\+[1-9]\d{6,14}$/.test(full)) return invalidField(form,phone,'invalidPhone');
-      return {phone:full,phoneCode:code};
     }
 
     function renderIconPicker(selectedEmoji) {
@@ -775,38 +1275,193 @@
       field.addEventListener('input',markSelected);
     }
 
-    function serviceFormFields(service,unit) {
-      const emoji = service?.emoji ?? '🥛';
+    function unitLabel(unit) {
+      const labels = messages[state.language].unitLabels;
+      return Object.hasOwn(labels,unit) ? labels[unit] : unit;
+    }
+
+    function serviceFormPreset(service,unit) {
+      if(!service) return 'custom';
+      if(typeof service.preset==='string' && Object.hasOwn(SERVICE_PRESETS,service.preset)) return service.preset;
+      if(service.sample) return service.sample;
+      return Object.keys(SERVICE_PRESETS).find(key=>{
+        const [emoji,,type,units] = SERVICE_PRESETS[key];
+        return key!=='custom' && service.emoji===emoji &&
+          (units.includes(unit) || (!unit && service.type===type && type==='monthly'));
+      }) ?? 'custom';
+    }
+
+    function canonicalUnit(unit) {
+      if(Object.hasOwn(UNIT_QUANTITY,unit)) return unit;
+      const lower = unit.toLowerCase();
+      if(['litre','liter','litres','liters','ली.'].includes(lower)) return 'L';
+      if(['kilogram','kilograms','किलोग्राम'].includes(lower)) return 'kg';
+      return Object.keys(UNIT_QUANTITY).find(key=>key.toLowerCase()===lower ||
+        Object.values(messages).some(language=>language.unitLabels[key].toLowerCase()===lower)) ?? unit;
+    }
+
+    function serviceQuantityRule(unit) {
+      const key = canonicalUnit(unit);
+      return Object.hasOwn(UNIT_QUANTITY,key) ? UNIT_QUANTITY[key] : WHOLE_QUANTITY;
+    }
+
+    function validServiceQuantity(value,rule) {
+      return value>=rule.min && value<=rule.max && Number.isInteger(value/rule.grid);
+    }
+
+    function snapServiceQuantity(value,rule) {
+      const rounded = Number.isFinite(value) ? Math.round(value/rule.grid)*rule.grid : 1;
+      return Math.max(rule.min,Math.min(rule.max,rounded));
+    }
+
+    function quantityStepper(id,name,value) {
+      return `<div class="service-quantity">
+        <button type="button" class="button secondary" data-quantity-step="-1" aria-label="${t('decreaseQuantity')}">−</button>
+        <input id="${id}" type="number" name="${name}" required value="${value}">
+        <button type="button" class="button secondary" data-quantity-step="1" aria-label="${t('increaseQuantity')}">+</button>
+      </div>`;
+    }
+
+    function syncQuantityInput(field,rule) {
+      field.min = rule.min;
+      field.max = rule.max;
+      field.step = rule.grid;
+      field.inputMode = rule.step===1 ? 'numeric' : 'decimal';
+    }
+
+    function bindQuantityStepper(container,field,getRule,onStep=()=>{}) {
+      for(const button of container.querySelectorAll('[data-quantity-step]')) button.addEventListener('click',()=>{
+        const rule = getRule();
+        const value = snapServiceQuantity(field.valueAsNumber,rule);
+        field.value = snapServiceQuantity(value+Number(button.dataset.quantityStep)*rule.step,rule);
+        onStep();
+      });
+    }
+
+    function serviceFormFields(service,preset,unit) {
+      const emoji = service?.emoji ?? SERVICE_PRESETS[preset][0];
       const rate = service ? rateFor(service)/100 : '';
+      const monthly = service?.type==='monthly';
+      const presets = Object.entries(SERVICE_PRESETS).map(([key,[symbol,label]])=>`
+        <button type="button" class="button secondary" data-service-preset="${key}" aria-pressed="${key===preset}"><span aria-hidden="true">${symbol}</span>${t(label)}</button>`).join('');
       return `<div class="form-fields">
-        <label>${t('name')}<input name="name" maxlength="50" required autofocus value="${esc(service ? serviceName(service) : '')}" placeholder="${t('nameHint')}"></label>
-        <div class="form-grid">
-          <label>${t('emoji')}<input name="emoji" maxlength="12" value="${esc(emoji)}"></label>
-          <label>${t('rate')} (${CURRENCIES[state.currency]})<input type="number" name="rate" min="0" max="1000000" step="0.01" inputmode="decimal" required value="${rate}" placeholder="0.00"></label>
+        <div class="service-options">
+          <span class="service-field-title" id="service-type-label">${t('routineService')}</span>
+          <div class="service-chips" role="group" aria-labelledby="service-type-label">${presets}</div>
+          <input type="hidden" name="preset" value="${preset}">
         </div>
-        ${renderIconPicker(emoji)}
-        ${service ? '' : `<label>${t('pricing')}<span class="field-select"><select name="pricing"><option value="unit">${t('perUnit')}</option><option value="monthly">${t('monthly')}</option></select>${icon('chevron-down')}</span></label>`}
-        <div class="form-grid" id="unit-fields">
-          <label>${t('unitName')} (${t('optional')})<input name="unit" maxlength="14" value="${esc(unit)}" placeholder="${t('unitHint')}"></label>
-          <label>${t('regularQty')}<input type="number" name="regular" min="0.01" max="99" step="0.01" inputmode="decimal" value="${(service?.regular ?? 100)/100}" required></label>
+        <label>${t('name')}<input name="name" maxlength="50" required ${service ? 'autofocus' : ''} value="${esc(service ? serviceName(service) : '')}" placeholder="${t('nameHint')}"></label>
+        <div class="service-options" id="custom-service-icon"${preset==='custom'?'':' hidden'}>
+          <label>${t('emoji')}<input name="emoji" maxlength="12" value="${esc(emoji)}"></label>
+          ${renderIconPicker(emoji)}
+        </div>
+        <label>${t('pricing')}<span class="field-select"><select name="pricing"><option value="unit"${monthly?'':' selected'}>${t('perUnit')}</option><option value="monthly"${monthly?' selected':''}>${t('monthly')}</option></select>${icon('chevron-down')}</span></label>
+        <label>${t('rate')} (${CURRENCIES[state.currency]})<input type="number" name="rate" min="0" max="1000000" step="0.01" inputmode="decimal" required value="${rate}" placeholder="0.00"></label>
+        <div class="service-units" id="unit-fields"${monthly?' hidden':''}>
+          <span class="service-field-title" id="service-unit-label">${t('unitChoice')}</span>
+          <input type="hidden" name="unit" value="${esc(unit)}">
+          <div class="service-chips" id="service-unit-options" role="group" aria-labelledby="service-unit-label"></div>
+          <label for="service-regular">${t('regularQty')}</label>
+          ${quantityStepper('service-regular','regular',service ? serviceQuantityProfile(service).regular/100 : 1)}
         </div>
         ${phoneField(service)}
         <p id="form-error" class="micro" role="alert" hidden></p>
       </div>`;
     }
 
-    function readServiceFields(form) {
+    function bindServiceOptions(form,service) {
+      const fields = form.elements;
+      const presetButtons = [...form.querySelectorAll('[data-service-preset]')];
+      const unitOptions = form.querySelector('#service-unit-options');
+      const unitGroup = form.querySelector('#unit-fields');
+      const customIcon = form.querySelector('#custom-service-icon');
+      function renderUnits() {
+        const units = SERVICE_PRESETS[fields.preset.value][3];
+        const choices = fields.unit.value && !units.includes(fields.unit.value) ? [...units,fields.unit.value] : units;
+        unitOptions.innerHTML = choices.map(unit=>`<button type="button" class="button secondary" data-service-unit="${esc(unit)}" aria-pressed="${unit===fields.unit.value}">${esc(unitLabel(unit))}</button>`).join('');
+      }
+
+      function syncQuantity(snap=false) {
+        const rule = serviceQuantityRule(fields.unit.value);
+        syncQuantityInput(fields.regular,rule);
+        if(snap) fields.regular.value = snapServiceQuantity(fields.regular.valueAsNumber,rule);
+      }
+
+      function syncBilling() {
+        const monthly = fields.pricing.value==='monthly';
+        const fixedVisit = !monthly && visitPreset(fields.preset.value);
+        unitGroup.hidden = monthly;
+        fields.regular.disabled = monthly;
+        fields.regular.readOnly = fixedVisit;
+        for(const button of unitGroup.querySelectorAll('[data-quantity-step]')) button.disabled = fixedVisit;
+        if(fixedVisit) {
+          fields.unit.value = 'visit';
+          fields.regular.value = 1;
+          renderUnits();
+        }
+      }
+
+      bindIconPicker(form);
+      syncBilling();
+      syncQuantity();
+      renderUnits();
+      for(const button of presetButtons) button.addEventListener('click',()=>{
+        const next = button.dataset.servicePreset;
+        if(next===fields.preset.value) return;
+        const [emoji,label,type,units] = SERVICE_PRESETS[next];
+        fields.preset.value = next;
+        fields.name.value = next==='custom' ? '' : t(label);
+        fields.emoji.value = emoji;
+        fields.emoji.dispatchEvent(new Event('input'));
+        fields.pricing.value = type;
+        fields.unit.value = units[0];
+        customIcon.hidden = next!=='custom';
+        presetButtons.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+        syncBilling();
+        syncQuantity(true);
+        renderUnits();
+      });
+      unitOptions.addEventListener('click',event=>{
+        const button = event.target.closest('[data-service-unit]');
+        if(!button || button.dataset.serviceUnit===fields.unit.value) return;
+        fields.unit.value = button.dataset.serviceUnit;
+        syncQuantity(true);
+        for(const item of unitOptions.children) item.setAttribute('aria-pressed',String(item===button));
+      });
+      fields.pricing.addEventListener('change',()=>{ syncBilling(); syncQuantity(true); });
+      fields.regular.addEventListener('change',()=>{
+        if(serviceQuantityRule(fields.unit.value).step===1 &&
+          Number.isFinite(fields.regular.valueAsNumber)) syncQuantity(true);
+      });
+      bindQuantityStepper(form,fields.regular,()=>serviceQuantityRule(fields.unit.value));
+
+      return () => {
+        const type = fields.pricing.value;
+        const preset = fields.preset.value;
+        if(type==='monthly') return {preset,type,unit:service?.unit ?? '',regular:service?.regular ?? 100};
+        if(visitPreset(preset)) return {preset,type,unit:'visit',regular:100};
+        const unit = fields.unit.value;
+        const rule = serviceQuantityRule(unit);
+        const quantity = fields.regular.valueAsNumber;
+        if(!validServiceQuantity(quantity,rule)) {
+          return invalidField(form,fields.regular,rule.error);
+        }
+        return {preset,type,unit,regular:Math.round(quantity*100)};
+      };
+    }
+
+    function readServiceFields(form,readPhone,readOptions) {
       const fields = form.elements;
       const name = fields.name.value.trim();
       const rate = fields.rate.valueAsNumber;
-      const regular = fields.regular.disabled ? 1 : fields.regular.valueAsNumber;
       if(!name) return invalidField(form,fields.name,'invalidName');
       if(!Number.isFinite(rate) || rate<0 || rate>1000000 || fields.rate.validity.stepMismatch) return invalidField(form,fields.rate,'invalidRate');
-      if(!Number.isFinite(regular) || regular<.01 || regular>99 || fields.regular.validity.stepMismatch) return invalidField(form,fields.regular,'invalidQty');
-      const contact = readVendorPhone(form);
+      const settings = readOptions();
+      if(!settings) return;
+      const contact = readPhone();
       if(!contact) return;
-      return {name,rate:Math.round(rate*100),regular:Math.round(regular*100),
-        emoji:fields.emoji.value.trim() || '🏠',unit:fields.unit.disabled ? '' : fields.unit.value.trim(),...contact};
+      return {name,rate:Math.round(rate*100),
+        emoji:fields.emoji.value.trim() || '🏠',...settings,...contact};
     }
 
     function bindDeleteService(form,service) {
@@ -840,7 +1495,9 @@
 
     function openServiceForm(trigger,service) {
       const editing = !!service;
-      const displayUnit = service?.unit ?? (service?.sample==='milk' || service?.sample==='water' ? serviceUnit(service) : '');
+      const savedUnit = service ? serviceQuantityProfile(service).unit : '';
+      const preset = serviceFormPreset(service,savedUnit);
+      const displayUnit = savedUnit || SERVICE_PRESETS[preset][3][0];
       const deleteControls = editing ? `<button type="button" class="button ghost delete-service" data-delete-service>${t('deleteService')}</button>
         <div class="delete-confirm" data-delete-confirmation hidden>
           <p class="micro">${t('deleteServiceBody')}</p>
@@ -848,44 +1505,40 @@
           <button type="button" class="button danger" data-confirm-delete>${t('deleteService')}</button></div>
         </div>` : '';
       openDialog(t(editing?'editService':'add'),`<form novalidate>
-        ${serviceFormFields(service,displayUnit)}
+        ${serviceFormFields(service,preset,displayUnit)}
         <div class="modal-actions"><button type="button" class="button secondary" data-dismiss>${t('cancel')}</button>
         <button type="submit" class="button primary">${t(editing?'saveChanges':'save')}</button></div>
         ${deleteControls}</form>`,trigger);
       const form = modal.querySelector('form');
-      const fields = form.elements;
-      bindIconPicker(form);
-      bindPhoneFields(form);
+      const readOptions = bindServiceOptions(form,service);
+      const readPhone = bindPhoneFields(form);
       if(editing) bindDeleteService(form,service);
-      else fields.pricing.addEventListener('change',() => {
-        const monthly = fields.pricing.value==='monthly';
-        form.querySelector('#unit-fields').hidden = monthly;
-        fields.regular.disabled = monthly;
-        fields.unit.disabled = monthly;
-      });
 
       form.addEventListener('submit',event => {
         event.preventDefault();
-        const values = readServiceFields(form);
+        const values = readServiceFields(form,readPhone,readOptions);
         if(!values) return;
-        const {name,rate,regular,emoji,unit,phone,phoneCode} = values;
+        const {name,rate,regular,emoji,unit,type,preset:chosenPreset,phone,phoneCode,phoneRegion} = values;
         const savedDigits = service ? servicePhone(service) : '';
         const previousPhone = savedDigits ? `+${savedDigits}` : service?.phone ?? '';
         if(editing) {
           if(!service.sample || name!==serviceName(service)) service.name = name;
           if(!service.sample) service.rate = rate;
           else if(rate!==rateFor(service)) (service.demoRates ??= {})[state.currency] = rate;
-          if(!service.sample || unit!==displayUnit) service.unit = unit;
+          if(!service.sample || (type==='unit' && unit!==displayUnit)) service.unit = unit;
           service.regular = regular;
           service.emoji = emoji;
-          if(phone) Object.assign(service,{phone,phoneCode});
+          service.type = type;
+          service.preset = chosenPreset;
+          if(phone) Object.assign(service,{phone,phoneCode,phoneRegion});
           else {
             delete service.phone;
             delete service.phoneCode;
+            delete service.phoneRegion;
           }
         } else {
           const id = globalThis.crypto?.randomUUID?.() ?? `service-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-          activeData().push({id,name,rate,regular,emoji,unit,type:fields.pricing.value,entries:{},...(phone ? {phone,phoneCode} : {})});
+          activeData().push({id,name,rate,regular,emoji,unit,type,preset:chosenPreset,entries:{},...(phone ? {phone,phoneCode,phoneRegion} : {})});
           selected = id;
           view = firstOfMonth(new Date());
           returnTarget = `#tab-${id}`;
@@ -903,14 +1556,18 @@
       const monthly = service.type==='monthly';
       const dates = totals.skipped.map(date=>date.getDate()).join(', ') || t('none');
       const lines = [`${service.emoji} ${serviceName(service)} · ${monthText(month)}`,'',`${t('activeDays')}: ${totals.active}`,
-        `${t(monthly?'absentDays':'skippedDays')}: ${totals.skipped.length}`,`${t(monthly?'absentDates':'skippedDates')}: ${dates}`,`${t('extraUnits')}: ${quantity(totals.extra)}`];
-      if (monthly) lines.push(`${t('days')}: ${totals.days}`,`${t('monthlyRate')}: ${currency(totals.rate)}`,`${t('deductions')}: ${currency(totals.deduction)}`);
-      else lines.push(`${t('units')}: ${quantity(totals.units)} ${serviceUnit(service)}`,`${t('unitRate')}: ${currency(totals.rate)}`);
+        `${t(monthly?'absentDays':'skippedDays')}: ${totals.skipped.length}`,`${t(monthly?'absentDates':'skippedDates')}: ${dates}`];
+      if(monthly) lines.push(`${t('days')}: ${totals.days}`,`${t('monthlyRate')}: ${currency(totals.rate)}`,`${t('deductions')}: ${currency(totals.deduction)}`);
+      else {
+        const unit = serviceUnit(service);
+        lines.push(`${t('extraUnits')}: ${quantity(totals.extra)} ${unit}`,`${t('units')}: ${quantity(totals.units)} ${unit}`,`${t('unitRate')}: ${currency(totals.rate)} ${unit}`);
+      }
       lines.push('');
       if(isMonthPaid(service,month)) lines.push(`${t('billTotal')}: ${currency(totals.due)}`,`${t('slipStatus')}: ${t('paid')}`);
       else lines.push(`${t('due')}: ${currency(totals.due)}`);
       return lines.join('\n');
     }
+
     function openSlip(service,trigger) {
       const slip = buildSlip(service,view);
       openDialog(t('shareTitle'),`<textarea class="slip-text" readonly aria-label="${t('slipLabel')}"></textarea>
@@ -970,6 +1627,103 @@
       });
     }
 
+    function backupRecord(value) {
+      return value!==null && typeof value==='object' && !Array.isArray(value);
+    }
+    function backupMonth(value) {
+      return typeof value==='string' && /^\d{1,6}-(?:0[1-9]|1[0-2])$/.test(value);
+    }
+    function backupDay(value) {
+      if(typeof value!=='string' || !backupMonth(value.slice(0,-3)) || !/-\d{2}$/.test(value)) return false;
+      const [year,month,day] = value.split('-').map(Number);
+      const calendarYear = year<100 ? year+400 : year;
+      return day>=1 && day<=new Date(Date.UTC(calendarYear,month,0)).getUTCDate();
+    }
+    function backupRate(value) {
+      return Number.isSafeInteger(value) && value>=0 && value<=100000000;
+    }
+    function backupMonths(value) {
+      return value===undefined || (backupRecord(value) && Object.entries(value).every(([key,marked])=>backupMonth(key) && typeof marked==='boolean'));
+    }
+    function backupServices(services,allowDemo=false) {
+      if(!Array.isArray(services)) return false;
+      const ids = new Set();
+      return services.every(service=>{
+        if(!backupRecord(service) || typeof service.id!=='string' || !/^[a-zA-Z0-9_-]{1,160}$/.test(service.id) || ids.has(service.id)) return false;
+        ids.add(service.id);
+        const sample = service.sample;
+        if(sample!==undefined && (!allowDemo || typeof sample!=='string' || !Object.hasOwn(DEMO_RATES,sample))) return false;
+        if(typeof service.name!=='string' && !(sample && service.name===undefined)) return false;
+        if(!['unit','monthly'].includes(service.type) || typeof service.emoji!=='string' || (!sample && !backupRate(service.rate))) return false;
+        if(!Number.isSafeInteger(service.regular) || service.regular<1 || service.regular>9900 || !backupRecord(service.entries)) return false;
+        if(![service.unit,service.phone,service.phoneCode,service.phoneRegion].every(value=>value===undefined || typeof value==='string')) return false;
+        if(!backupMonths(service.paidMonths) || !backupMonths(service.dismissedBillReminders)) return false;
+        if(service.dismissedTodayReminder!==undefined && !backupDay(service.dismissedTodayReminder)) return false;
+        if(service.demoRates!==undefined && (!sample || !backupRecord(service.demoRates) ||
+          !Object.entries(service.demoRates).every(([code,rate])=>Object.hasOwn(CURRENCIES,code) && backupRate(rate)))) return false;
+        return Object.entries(service.entries).every(([day,entry])=>backupDay(day) && backupRecord(entry) &&
+          (entry.type==='normal' || entry.type==='skip' || (entry.type==='extra' &&
+            Number.isSafeInteger(entry.extra) && validServiceQuantity(entry.extra/100,MEASURED_QUANTITY))));
+      });
+    }
+    function isHomeTallyBackup(data) {
+      if(!backupRecord(data) || !['en','hi'].includes(data.language) || typeof data.currency!=='string' || !Object.hasOwn(CURRENCIES,data.currency) ||
+        (data.theme!==undefined && !THEMES.includes(data.theme)) || !['home','demo'].includes(data.mode) ||
+        !backupServices(data.home)) return false;
+      if(data.demo==null) return data.mode==='home';
+      return backupRecord(data.demo) && backupMonth(data.demo.month) &&
+        (data.demo.version===undefined || Number.isSafeInteger(data.demo.version)) && backupServices(data.demo.services,true);
+    }
+    function exportBackup() {
+      let data = state;
+      try {
+        if(storageOK) data = JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? state;
+      } catch { /* Export the records available in this tab. */ }
+      try {
+        const file = new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'});
+        const url = URL.createObjectURL(file);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `hometally-backup-${dateKey(new Date())}.json`;
+        document.body.append(link);
+        try { link.click(); }
+        finally {
+          link.remove();
+          setTimeout(()=>URL.revokeObjectURL(url),1000);
+        }
+      } catch {
+        toast(t('backupExportFailed'));
+      }
+    }
+    async function importBackup(input,trigger) {
+      const file = input.files?.[0];
+      input.value = '';
+      if(!file) return;
+      let data;
+      try { data = JSON.parse(await file.text()); }
+      catch { return toast(t('invalidBackup')); }
+      if(!isHomeTallyBackup(data)) return toast(t('invalidBackup'));
+      if(modal.open) return;
+      openDialog(t('backupTitle'),`<p>${t('backupBody')}</p><div class="modal-actions">
+        <button type="button" class="button secondary" data-dismiss autofocus>${t('cancel')}</button>
+        <button type="button" class="button primary" data-restore-backup>${t('importBackup')}</button></div>`,trigger);
+      modal.querySelector('[data-restore-backup]').addEventListener('click',()=>{
+        try { localStorage.setItem(STORAGE_KEY,JSON.stringify(data)); }
+        catch {
+          modal.close();
+          toast(t('backupFailed'));
+          return;
+        }
+        storageOK = true;
+        state = load();
+        view = firstOfMonth(new Date());
+        selected = activeData()[0]?.id;
+        modal.close();
+        render();
+        toast(t('backupRestored'));
+      });
+    }
+
     function revealTab(focus=false) {
       const tab = workspace.querySelector('[aria-selected="true"]');
       if(!tab) return;
@@ -1011,6 +1765,11 @@
     });
     document.querySelector('#demo').addEventListener('click',toggleDemo);
     document.querySelector('#fresh').addEventListener('click',event=>resetData(event.currentTarget));
+    const backupFile = document.querySelector('#backup-file');
+    const importButton = document.querySelector('#import-backup');
+    document.querySelector('#export-backup').addEventListener('click',exportBackup);
+    importButton.addEventListener('click',()=>backupFile.click());
+    backupFile.addEventListener('change',()=>importBackup(backupFile,importButton));
     document.querySelector('#currency').addEventListener('change',event => {
       state.currency = event.target.value;
       persist();
@@ -1036,6 +1795,37 @@
       state = load();
       render();
     });
+    const installButton = document.querySelector('#install-app');
+    const standaloneMode = window.matchMedia('(display-mode: standalone)');
+    let installPrompt;
+    const runningInstalled = () => standaloneMode.matches || navigator.standalone === true;
+    function hideInstallButton() {
+      installPrompt = undefined;
+      installButton.hidden = true;
+    }
+    window.addEventListener('beforeinstallprompt',event => {
+      if(runningInstalled()) return;
+      event.preventDefault();
+      installPrompt = event;
+      installButton.hidden = false;
+    });
+    window.addEventListener('appinstalled',hideInstallButton);
+    standaloneMode.addEventListener?.('change',() => { if(runningInstalled()) hideInstallButton(); });
+    installButton.addEventListener('click',async () => {
+      const prompt = installPrompt;
+      hideInstallButton();
+      if(!prompt || runningInstalled()) return;
+      try { await prompt.prompt(); }
+      catch(error) { console.warn('HomeTally install prompt unavailable.',error); }
+    });
+    if('serviceWorker' in navigator) {
+      window.addEventListener('load',() => {
+        navigator.serviceWorker.register('./sw.js').catch(error => {
+          console.warn('HomeTally offline setup unavailable.',error);
+        });
+      },{once:true});
+    }
+
     document.addEventListener('DOMContentLoaded',paintIcons,{once:true});
     render();
   </script>
