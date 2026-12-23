@@ -24,7 +24,10 @@ The diary in `diary/` is a separate edition. Keep using the same address to see 
 
 - Milk and newspaper deliveries count automatically through today. In **Edit → Delivery days**, choose the weekdays once. Changes apply from today. Tap an individual date for an exception. Rate changes apply to the current month and later months. Earlier months keep their rates.
 - Going away? Use **Pause deliveries**, choose the dates and tick all affected services. Both dates are included. Counting resumes on the next scheduled day. Existing entries and paid months stay unchanged. Tell each vendor separately.
-- Tap the month total to see unpaid bills first. Marking a bill paid freezes automatic deliveries. Reopen it to correct an entry. Use Undo for a mistaken change.
+- Tap the month total for the amount still due and the amount already paid. Use the arrows to review a different month without leaving the list. Tap a service to check its bill, or use **Mark paid** beside it to record a payment. Check the service, amount and month before choosing how you paid. This only records a payment. It never transfers money.
+- ₹0 entries stay available without counting as unpaid. A new delivery can make a previously empty bill due. Marking a bill paid freezes automatic deliveries for that month. Use **Undo** to reverse the last payment in the list, or reopen the paid bill to correct it.
+- A new daily service starts counting today by default. Choose an earlier start date when adding it if needed. For existing deliveries, look under **Edit → Delivery days**. Recorded exceptions and paid bills keep their entries.
+- For monthly help, tap **Mark leave today** once. Tap again to clear it. The service’s leave allowance and deduction settings determine the amount.
 - Open once online to cache the app. Install it from Settings on supported devices. Offline, save the bill photo and send it when connected.
 
 ### Service names and vendor numbers
@@ -50,6 +53,7 @@ node tests/diary.cjs
 node tests/diary-locales.cjs
 node tests/diary-billing.cjs
 node tests/diary-routines.cjs
+node tests/diary-month.cjs
 node tests/diary-recovery.cjs
 node tests/diary-browser-recovery.cjs
 ```

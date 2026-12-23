@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-theme="dark" data-build="eea8b42115abe3be">
+<html lang="hi" data-theme="dark" data-build="571a05964e2da039">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -429,6 +429,42 @@ header{flex-wrap:wrap}
 .day.off,.day.paused{background:transparent;color:var(--muted);border:1px dashed var(--edge,var(--line))}
 #phone-message{color:var(--red);font-weight:700;font-size:.96rem;margin-top:-5px}
 #service input[aria-invalid=true]{border-color:var(--red)}
+/* Monthly bills */
+.ledger-title h2{flex:1;text-align:center;font-size:1.2rem}
+.ledger-title .icon{padding:0}
+.ledger-title .icon:last-child{margin-left:6px}
+.ledger-totals,.payment-note,.ledger-line{display:flex;align-items:center;gap:10px}
+.ledger-totals{padding:13px 15px;border-radius:14px;background:var(--green);color:var(--forest);font-weight:750;margin-bottom:8px}
+.ledger-totals div{flex:1;min-width:0}
+.ledger-totals div:last-child{text-align:right}
+.ledger-totals strong{display:block;font-size:1.35rem;color:var(--ink);line-height:1.35}
+.payment-note{justify-content:space-between;color:var(--forest);padding:0 4px;font-weight:750}
+.payment-note button{flex:none}
+.ledger-line+.ledger-line,.payment-note+.all-bills{border-top:1px solid var(--line)}
+.ledger-line .bill-row{grid-template-columns:auto minmax(0,1fr) auto;column-gap:9px;row-gap:1px;flex:1;min-width:0}
+.bill-row>svg:first-child{grid-row:1/3}
+.bill-row>svg:last-child{grid-column:3;grid-row:1/3;color:var(--muted)}
+.ledger-line .bill-row strong{grid-column:2;text-align:left;max-width:none}
+.ledger-line .bill-row small{font-size:.88rem;font-weight:650}
+.bill-row.empty-bill small{color:var(--muted)}
+.ledger-line .record{font-size:.93rem;max-width:34%;padding:8px 10px}
+.payment-detail{display:grid;gap:2px;margin:4px 0 16px}
+.payment-detail>strong:first-child{font-size:1.15rem}
+.payment-detail>span{color:var(--muted)}
+.payment-detail>strong:last-child{font-size:1.9rem;color:var(--forest)}
+dialog .cutoff{font-size:.96rem;padding-left:12px;border-left:3px solid var(--amber)}
+.nothing-due{text-align:center;color:var(--forest);margin-top:14px;font-weight:750}
+.quick.back-today button{grid-column:1/-1;margin:0;padding-inline:16px}
+.quick.back-today [data-act="leave-today"]{flex:1}
+@media(max-width:370px){
+ dialog .ledger-title{gap:1px}
+ .ledger-title h2{font-size:1.05rem}
+ .ledger-line{gap:4px}
+ .ledger-line .record{padding-inline:6px}
+}
+
+.first-date{margin-top:12px}
+.dot.neutral{background:var(--muted)}
 
 </style>
 </head>
@@ -511,7 +547,7 @@ function fmt(k,options={day:'numeric',month:'short'}){
  if(!formats.has(key))formats.set(key,new Intl.DateTimeFormat(locale,options));
  return formats.get(key).format(date(k))
 }
-const monthTitle=()=>fmt(month+'-01',{month:'long',year:'numeric'});
+const monthTitle=(period=month)=>fmt(period+'-01',{month:'long',year:'numeric'});
 const unit=s=>localizedLabel(s.unitHi,s.unitEn,commonUnits);
 const nameOf=s=>localizedLabel(s.hi,s.en,commonNames);
 const types=()=>({daily:t('हर दिन आता है','Daily delivery'),count:t('ज़रूरत पर आता है','On-demand count'),fixed:t('महीने की तनख्वाह','Fixed monthly salary'),remind:t('रिचार्ज की याद','Long-cycle reminder')});
@@ -642,14 +678,16 @@ function bill(s,m=month,now=today){
  const weekly=paid?(paid.weekly||{}):s.weekly;
  // A settled daily bill must not acquire another default delivery at midnight.
  const through=paid?.through??now;
+ const first=(paid||s).first||'';
  let total=0,normal=0,extra=[],skip=[],orders=[],cells=[],off=[];
  for(let n=1;n<=days;n++){
   const k=m+'-'+pad(n),raw=s.days[k];
   let q=null,status='';
   if(s.type==='daily'){
-   const rests=raw===undefined&&!scheduled(weekly,k);
-   const paused=raw===undefined&&s.pauses?.[k]===true;
-   q=raw??(k<=through&&!rests&&!paused?qty:null);
+   const beforeStart=raw===undefined&&k<first;
+   const rests=!beforeStart&&raw===undefined&&!scheduled(weekly,k);
+   const paused=!beforeStart&&raw===undefined&&s.pauses?.[k]===true;
+   q=raw??(!beforeStart&&k<=through&&!rests&&!paused?qty:null);
    status=rests?'off':paused?'paused':q===null?'':q===0?'skip':q===qty?'normal':q<qty?'less':'extra';
    if((rests||paused)&&k<=through)off.push(k);
    if(status==='normal')normal++;
@@ -662,7 +700,7 @@ function bill(s,m=month,now=today){
  total=round(total);
  const cuts=deduct?Math.max(0,skip.length-free):0;
  const amount=s.type==='fixed'?Math.round(Math.round(rate*100)*(days-cuts)/days)/100:charge(total,rate);
- return {days,rate,qty,paid,total,normal,extra,skip,orders,cells,amount,cuts,deduct,free,off,weekly}
+ return {days,rate,qty,paid,total,normal,extra,skip,orders,cells,amount,cuts,deduct,free,off,weekly,first,period:m}
 }
 const btn=(a,label,c='',attrs='')=>`<button type="button" data-act="${a}" class="${c}" ${attrs}>${label}</button>`;
 const iconBtn=(a,i,label,c='icon',attrs='')=>btn(a,ic(i),c,`aria-label="${label}" title="${label}" ${attrs}`);
@@ -674,6 +712,7 @@ const missed=s=>s.type==='fixed'?t('छुट्टी','Leave'):t('नहीं
 function details(s,b){
  const lines=[];
  if(s.type==='daily'){
+  if(b.first&&b.first.slice(0,7)===b.period)lines.push([t('गिनती शुरू','Counting from'),fmt(b.first)]);
   lines.push([t('सामान्य','Normal'),dayCount(b.normal)]);
   lines.push([missed(s),b.skip.map(k=>fmt(k)).join(', ')||'—']);
   const changes=sign=>b.extra.filter(({q})=>Math.sign(q)===sign).map(({k,q})=>fmt(k)+' ('+(q>0?'+':'−')+times(Math.abs(q),s)+')').join(', ');
@@ -715,7 +754,10 @@ function header(){
 }
 function quick(s,b){
  if(month!==today.slice(0,7))return '<div class="quick back-today">'+btn('today',ic('sun',21)+t('आज पर लौटें','Back to today'),'soft')+'</div>';
- if(s.type==='fixed')return '';
+ if(s.type==='fixed'){
+  const away=s.days[today]===0;
+  return '<div class="quick back-today">'+btn('leave-today',away?t('आज की छुट्टी हटाएँ','Clear today’s leave'):t('आज छुट्टी थी','Mark leave today'),away?'soft':'outline')+'</div>'
+ }
  if(s.type==='count')return `<div class="quick water">${btn('one',ic('plus')+'1 '+(s.icon==='water'?t('पानी का केन आज आया','Can Today'):esc(unit(s))+' '+t('आज आया','Today')),'primary')}${btn('less','−1','soft',s.days[today]?'':'disabled')}</div>`;
  const entry=b.cells[Number(today.slice(-2))-1];
  const status=entry.status==='off'?t('छुट्टी','Day off'):entry.status==='paused'?t('बंद','Paused'):entry.q===0?missed(s):entry.q===null?'':times(entry.q,s);
@@ -745,13 +787,14 @@ function calendar(s,b){
 function summary(s,b){
  const fixed=s.type==='fixed';
  const rows=details(s,b);
+ const dots=new Map([[t('सामान्य','Normal'),'green'],[t('एक्स्ट्रा','Extra'),'amber'],[missed(s),'rust'],[t('कम आया','Short delivery'),'rust']]);
  return `<section class="card summary">
  <div class="billhead"><div><h3 tabindex="-1">${t('कुल हिसाब','Monthly bill')}</h3><div class="amount">${money(b.amount)}</div><div class="muted">${monthTitle()}</div></div>${book}</div>
  <div class="rule"></div>
  <div class="breakdown">${!fixed?`<div><strong>${t('कुल आया','Delivered')}</strong><strong>${esc(times(b.total,s))} × ${money(b.rate)}</strong></div>`:''}
- ${rows.map(([l,v],i)=>`<div><span>${s.type==='daily'?'<b class="dot '+(['green','rust','amber'][i]||'rust')+'"></b>':''}${l}</span><span>${esc(v)}</span></div>`).join('')}</div>
- ${b.paid?`<div class="paid">${ic('done')}<strong>${paidLabel(b.paid)}</strong>${btn('unpay',t('वापस करें','Unpaid'),'link')}</div>`:btn('pay',ic('done')+t('हिसाब हो गया','Mark Paid'),'primary wide')}
- ${btn('share',ic('wa',23)+t('WhatsApp बिल फोटो','Preview bill'),'outline wide')}
+ ${rows.map(([l,v])=>`<div><span>${s.type==='daily'?'<b class="dot '+(dots.get(l)||'neutral')+'"></b>':''}${l}</span><span>${esc(v)}</span></div>`).join('')}</div>
+ ${b.paid?`<div class="paid">${ic('done')}<strong>${paidLabel(b.paid)}</strong>${btn('unpay',t('वापस करें','Unpaid'),'link')}</div>`:!b.amount?'<div class="nothing-due">'+noCharge()+'</div>':btn('pay',ic('done')+t('हिसाब हो गया','Mark Paid'),'primary wide')}
+ ${btn('share',ic('wa',23)+t('बिल देखें और भेजें','Preview bill'),'outline wide')}
  </section>`
 }
 function reminder(s){
@@ -765,28 +808,50 @@ function reminder(s){
  <div class="recharge">${due?`<strong class="${left<=0?'late':''}">${ic('clock',17)}${label}</strong>`:btn('edit',ic('clock',18)+label,'link','data-id="'+s.id+'"')}
  ${btn('recharge',ic('check',19)+t('रिचार्ज हो गया','Mark Recharged'),'soft','data-id="'+s.id+'"')}</div></section>`
 }
+// Keep paise as integers when adding bills. A service with no charge is
+// neither paid nor outstanding. Its row stays available to record a delivery.
+function balance(bills){
+ let total=0,remaining=0,due=0,paid=0;
+ for(const b of bills){
+  const paise=Math.round(b.amount*100);
+  total+=paise;
+  if(b.paid)paid++;
+  else if(paise>0){due++;remaining+=paise}
+ }
+ return {total:total/100,remaining:remaining/100,paidAmount:(total-remaining)/100,due,paid}
+}
+function noCharge(){return t('कुछ देना नहीं है','Nothing due')}
 function monthStrip(bills){
  if(!bills.size)return '';
- let paise=0,paid=0;
- for(const b of bills.values()){
-  paise+=Math.round(b.amount*100);
-  if(b.paid)paid++;
- }
- const due=bills.size-paid;
+ const {total,due,paid}=balance(bills.values());
  const status=due?t(due+' बाकी, '+paid+' हो गए',due+' due, '+paid+' paid')
-                  :t('इस महीने का सारा हिसाब हो गया ✓','All bills settled for this month ✓');
- return `<button type="button" class="month-strip${due?'':' settled'}" data-act="overview" aria-haspopup="dialog" title="${t('हर बिल देखें','View all bills')}">
- <strong>${t('इस महीने का कुल:','Month Total:')} ${money(paise/100)}</strong>
+                  :paid?t('इस महीने का सारा हिसाब हो गया ✓','All bills settled for this month ✓'):noCharge();
+ return `<button type="button" class="month-strip${!due&&paid?' settled':''}" data-act="overview" aria-haspopup="dialog" title="${t('हर बिल देखें','View all bills')}">
+ <strong>${t('इस महीने का कुल:','Month Total:')} ${money(total)}</strong>
  <span aria-hidden="true">•</span> <span>${status}</span>${ic('next',19)}</button>`
 }
-function overview(){
- const services=data.filter(s=>s.type!=='remind').sort((a,b)=>Boolean(a.paid[month])-Boolean(b.paid[month]));
- const rows=services.map(s=>{
-  const b=bill(s);
-  const state=b.paid?t('हो गया','Paid'):t('बाकी','Due');
-  return btn('open-bill',art(s.icon,32)+'<span>'+esc(nameOf(s))+'<small>'+state+'</small></span><strong>'+money(b.amount)+'</strong>'+ic('next',18),'bill-row'+(b.paid?' closed':''),'data-id="'+s.id+'"')
+function overview(period=month,lastPaid=''){
+ const entries=data.filter(s=>s.type!=='remind').map(s=>({s,b:bill(s,period)}));
+ const {paidAmount,remaining}=balance(entries.map(v=>v.b));
+ const rank=({b})=>b.paid?2:b.amount?0:1;
+ const rows=entries.sort((a,b)=>rank(a)-rank(b)).map(({s,b})=>{
+  const state=b.paid?paidLabel(b.paid):b.amount?t('बाकी','Due'):noCharge();
+  const attrs='data-id="'+s.id+'" data-period="'+period+'"';
+  const open=btn('open-bill',art(s.icon,30)+'<span>'+esc(nameOf(s))+'<small>'+state+'</small></span><strong>'+money(b.amount)+'</strong>'+ic('next',17),'bill-row'+(b.paid?' closed':b.amount?'':' empty-bill'),attrs);
+  const record=b.paid||!b.amount?'':btn('list-pay',t('पैसे दिए','Mark paid'),'soft record',attrs+' aria-label="'+esc(t(nameOf(s)+' का भुगतान दर्ज करें','Mark '+nameOf(s)+' paid'))+'"');
+  return '<div class="ledger-line">'+open+record+'</div>'
  }).join('');
- show(monthTitle(),'<div class="all-bills">'+rows+'</div>')
+ const last=data.find(s=>s.id===lastPaid&&s.paid[period]);
+ const undoRow=last?`<div class="payment-note" role="status"><span>${esc(nameOf(last))} · ${money(bill(last,period).amount)} ${t('दर्ज हुआ','recorded')}</span>${btn('list-undo',t('वापस करें','Undo'),'link','data-id="'+last.id+'" data-period="'+period+'"')}</div>`:'';
+ const step=(d,label)=>iconBtn('overview',d<0?'prev':'next',label,'icon',(d<0?period==='1000-01':period>=today.slice(0,7))?'disabled':'data-period="'+shift(period+'-01',d).slice(0,7)+'"');
+ show(monthTitle(period),`<div class="ledger-totals">
+ <div>${t('देना बाकी','Still due')}<strong>${money(remaining)}</strong></div>
+ <div>${t('कुल दिए','Paid')}<strong>${money(paidAmount)}</strong></div></div>
+ ${undoRow}<div class="all-bills">${rows}</div>`);
+ const heading=$('#heading');
+ heading.insertAdjacentHTML('beforebegin',step(-1,t('पिछला महीना','Previous month')));
+ heading.insertAdjacentHTML('afterend',step(1,t('अगला महीना','Next month')));
+ heading.parentElement.classList.add('ledger-title')
 }
 function render(){
  if(recovering){$('main').innerHTML='<p class="empty">'+t('हिसाब खुल रहा है…','Opening diary…')+'</p>';return}
@@ -859,7 +924,7 @@ function saveDay(q){
  const s=active(),k=targetDay;
  const period=k.slice(0,7);
  const clear=q==null||s.type==='count'&&q===0;
- if(clear?s.days[k]===undefined:s.days[k]===q||(s.paid[period]&&s.type==='daily'&&s.days[k]===undefined&&k<=s.paid[period].through&&scheduled(s.paid[period].weekly,k)&&!s.pauses?.[k]&&q===s.paid[period].qty)){modal.close();return}
+ if(clear?s.days[k]===undefined:s.days[k]===q||(s.paid[period]&&s.type==='daily'&&s.days[k]===undefined&&k>=(s.paid[period].first||'')&&k<=s.paid[period].through&&scheduled(s.paid[period].weekly,k)&&!s.pauses?.[k]&&q===s.paid[period].qty)){modal.close();return}
  const apply=()=>{
   modal.close();
   const note=clear?t('बदलाव हटाया','Entry cleared'):q===0?missed(s):times(q,s);
@@ -875,9 +940,30 @@ function saveDay(q){
    t('बदलाव करें','Reopen and edit'),apply)
  }else apply()
 }
-function paySheet(){
- show(t('हिसाब हो गया','Mark Paid'),`<p>${esc(nameOf(active()))} • ${monthTitle()} • ${money(bill(active()).amount)}</p>
- <div class="stack">${btn('method',t('नकद','Cash'),'soft','data-method="Cash"')}${btn('method','UPI','soft','data-method="UPI"')}${btn('method',t('सिर्फ़ भुगतान दर्ज करें','Save without method'),'primary')}</div>`)
+function paySheet(service=active(),period=month,fromList=false){
+ if(!service||service.type==='remind')return;
+ const b=bill(service,period);
+ if(b.paid||!b.amount)return;
+ const who=nameOf(service)+(service.vendorName?' · '+service.vendorName:'');
+ const early=service.type==='daily'&&period===today.slice(0,7)&&Number(today.slice(-2))<b.days;
+ const note=early?`<p class="cutoff">${t('आज तक का बिल है। भुगतान दर्ज करने पर इस महीने की आगे की डिलीवरी अपने आप नहीं जुड़ेंगी।','This bill runs through today. Marking it paid stops automatic counting for the rest of this month.')}</p>`:'';
+ const attrs='data-id="'+service.id+'" data-period="'+period+'" data-source="'+(fromList?'list':'bill')+'"';
+ const option=(method,label,style)=>btn('method',label,style,attrs+' data-method="'+method+'"');
+ show(t('भुगतान दर्ज करें','Record payment'),`<div class="payment-detail"><strong>${esc(who)}</strong><span>${monthTitle(period)}</span><strong>${money(b.amount)}</strong></div>
+ ${note}<div class="stack">${option('Cash',t('नकद दिए','Paid in cash'),'soft')}${option('UPI',t('UPI से दिए','Paid by UPI'),'soft')}${option('',t('तरीका बताए बिना दर्ज करें','Save without method'),'primary')}
+ ${fromList?btn('overview',t('सभी बिल देखें','Back to bills'),'link','data-period="'+period+'"'):''}</div>`)
+}
+function recordPayment(service,period,method,fromList){
+ if(!service||service.type==='remind'||!modal.open||!['Cash','UPI',''].includes(method))return;
+ const b=bill(service,period);
+ if(b.paid||!b.amount)return;
+ const message=nameOf(service)+' · '+money(b.amount)+' · '+t('हिसाब हो गया','Paid');
+ if(!fromList)modal.close();
+ const ok=change(message,()=>{
+  const {rate,qty,deduct,free}=terms(service,period);
+  service.paid[period]={rate,qty,deduct,free,method,date:today,through:today,weekly:{...service.weekly},first:service.first}
+ });
+ if(ok&&fromList){hideToast();overview(period,service.id)}
 }
 function field(label,id,val,props=''){
  return `<label>${label}<input name="${id}" value="${esc(val)}" ${props}></label>`
@@ -993,10 +1079,15 @@ function editor(id,fromBill=false){
   const labels=serviceLabels(s,title,val(unitKey));
   const service={...s,...labels,id:id||uid(),vendorName,vendorPhone,type,rate:+val('rate'),qty:type==='daily'?+val('qty'):1,free:+val('free')||0,deduct:e.deduct.checked,cycle:+val('cycle')||6,last:val('last')};
   applyTerms(s,service);
+  if(type!=='daily')delete service.first;
   if(type==='daily'){
+   if(val('first'))service.first=val('first');
+   else if(s.type!=='daily')service.first=today;
+   else delete service.first;
    const mask=chosenMask(f);
    if(!mask){f.querySelector('.weekly').open=true;f.querySelector('.weekdays input').focus();return}
-   if(mask!==dayMask(s.weekly,today))service.weekly={...s.weekly,[today]:mask}
+   const since=(!id||s.type!=='daily')?(service.first||today):today;
+   if(mask!==dayMask(service.weekly,since))service.weekly={...service.weekly,[since]:mask}
   }
   if(vendorPhone)delete service.legacyContact;
   if(service.last!==s.last||service.cycle!==s.cycle)delete service.due;
@@ -1047,7 +1138,7 @@ function replaceAll(list){
  if(blocked&&ok)hideToast()
 }
 function receiptLines(s,b){
- return [[nameOf(s),monthTitle()],[t('रेट','Rate'),price(s,b)],...(s.type==='fixed'?[]:[[t('कुल आया','Delivered'),times(b.total,s)]]),...details(s,b),[t('पेमेंट','Payment'),b.paid?paidLabel(b.paid):t('बाकी','Due')],[t('कुल हिसाब','Total'),money(b.amount)]]
+ return [[nameOf(s),monthTitle(b.period)],[t('रेट','Rate'),price(s,b)],...(s.type==='fixed'?[]:[[t('कुल आया','Delivered'),times(b.total,s)]]),...details(s,b),[t('पेमेंट','Payment'),b.paid?paidLabel(b.paid):b.amount?t('बाकी','Due'):noCharge()],[t('कुल हिसाब','Total'),money(b.amount)]]
 }
 function whatsappLink(s,text){
  const digits=activeDigits(s);
@@ -1220,10 +1311,18 @@ document.addEventListener('click',e=>{
  case 'edit':editor(id);break;
  case 'add-vendor':if(item&&item===s&&!activeDigits(s))editor(id,true);break;
  case 'select':selected=id;render();reveal();break;
- case 'overview':overview();break;
+ case 'overview':overview(el.dataset.period||month);break;
+ case 'list-pay':paySheet(item,el.dataset.period,true);break;
+ case 'list-undo':{
+  const period=el.dataset.period;
+  if(item?.paid[period]&&modal.open&&el.isConnected&&change(t('भुगतान हटाया','Payment removed'),()=>delete item.paid[period])){
+   hideToast();overview(period)
+  }
+  break
+ }
  case 'open-bill':
   if(!item||item.type==='remind')return;
-  modal.close();selected=id;render();reveal();
+  modal.close();month=el.dataset.period||month;selected=id;render();reveal();
   $('.summary').scrollIntoView({block:'center'});
   $('.billhead h3').focus({preventScroll:true});break;
  case 'today':month=today.slice(0,7);render();break;
@@ -1231,6 +1330,7 @@ document.addEventListener('click',e=>{
  case 'day':daySheet(day);break;
  case 'extraToday':daySheet(today,'extra');break;
  case 'received':targetDay=today;saveDay(bill(s).qty);break;
+ case 'leave-today':if(s.type==='fixed'){targetDay=today;saveDay(s.days[today]===0?null:0)}break;
  case 'skipToday':targetDay=today;saveDay(0);break;
  case 'extra':case 'short':daySheet(targetDay,act);break;
  case 'skip':saveDay(0);break;
@@ -1244,9 +1344,7 @@ document.addEventListener('click',e=>{
  }
  case 'pause':pauseSheet();break;
  case 'pay':paySheet();break;
- case 'method':modal.close();change(nameOf(s)+' · '+money(bill(s).amount)+' · '+t('हिसाब हो गया','Paid'),()=>{
-  const {rate,qty,deduct,free}=terms(s,month);s.paid[month]={rate,qty,deduct,free,method:method||'',date:today,through:today,weekly:{...s.weekly}}
- });break;
+ case 'method':if(el.isConnected)recordPayment(item,el.dataset.period,method,el.dataset.source==='list');break;
  case 'unpay':change(t('हिसाब बाकी है','Marked unpaid'),()=>delete s.paid[month]);break;
  case 'recharge':change(nameOf(item)+' · '+t('अगला रिचार्ज','Next recharge')+' '+fmt(shift(today,item.cycle),{day:'numeric',month:'short',year:'numeric'}),()=>{item.last=today;item.due=shift(today,item.cycle)});break;
  case 'delete':{
@@ -1675,6 +1773,7 @@ function checkRoutine(s){
   if(rules===undefined)return true;
   return record(rules)&&Object.entries(rules).every(([k,v])=>validDate(k)&&Number.isInteger(v)&&v>=1&&v<=127)
  }
+ if([s,...Object.values(s.paid)].some(x=>x.first!==undefined&&!validDate(x.first)))throw Error();
  if(!rulesOK(s.weekly)||Object.values(s.paid).some(p=>!rulesOK(p.weekly)))throw Error();
  if(s.pauses!==undefined&&(!record(s.pauses)||Object.entries(s.pauses).some(([d,v])=>!validDate(d)||v!==true)))throw Error();
  if(s.prior!==undefined&&(!record(s.prior)||Object.entries(s.prior).some(([m,p])=>!validDate(m+'-01')||!record(p)||!num(p.rate)||!num(p.qty)||!p.qty||typeof p.deduct!=='boolean'||!Number.isInteger(p.free)||p.free<0||p.free>31)))throw Error()
@@ -1696,9 +1795,12 @@ function applyTerms(s,service){
 function weekdayEditor(s){
  const mask=dayMask(s.weekly,today);
  const choices=weekdayNames().map((name,i)=>`<label><input type="checkbox" value="${1<<i}" ${(mask&(1<<i))?'checked':''}><span>${name}</span></label>`).join('');
- return `<details class="weekly"><summary>${t('किस दिन आता है?','Delivery days')} · <span>${patternLabel(mask)}</span></summary>
+ const first=field(t('कब से गिनें?','Count deliveries from'),'first',s.first||(s.id?'':today),'type="date" min="1900-01-01" max="'+today+'"'+(!s.id?' required':''));
+ const hint=!s.id?t('जिन दिनों में आता है, उन्हें चुनें।','Choose delivery days.'):t('दिनों में बदलाव आज से लागू होगा।','Weekday changes apply from today.');
+ return `${!s.id?'<div class="first-date">'+first+'</div>':''}<details class="weekly"><summary>${t('किस दिन आता है?','Delivery days')} · <span>${patternLabel(mask)}</span></summary>
  <div class="weekdays">${choices}</div>
- <small class="muted">${t('आज से जिन दिनों में आता है, उन्हें चुनें।','Select delivery days from today onward.')}</small></details>`
+ <small class="muted">${hint}</small>
+ ${s.id?'<div class="first-date">'+first+'<small class="muted">'+t('इससे पहले सिर्फ़ हाथ से दर्ज डिलीवरी गिनी जाएँगी। चुकाए बिल नहीं बदलेंगे।','Only manual entries count before this date. Paid bills stay unchanged.')+'</small></div>':''}</details>`
 }
 function chosenMask(form){
  return Array.from(form.querySelectorAll('.weekdays input:checked')).reduce((v,x)=>v|Number(x.value),0)
@@ -1737,7 +1839,7 @@ function pauseSheet(){
    const before=changes.length;
    for(let k=start;k<=end;){
     if(s.paid[k.slice(0,7)]||Object.hasOwn(s.days,k))protectedDays++;
-    else if(remove?s.pauses?.[k]:!s.pauses?.[k]&&scheduled(s.weekly,k))changes.push({s,k});
+    else if(remove?s.pauses?.[k]:k>=(s.first||'')&&!s.pauses?.[k]&&scheduled(s.weekly,k))changes.push({s,k});
     if(k===end)break;
     k=nextDate(k)
    }
