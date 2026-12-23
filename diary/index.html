@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-theme="dark" data-build="7ffb941823263c50">
+<html lang="hi" data-theme="dark" data-build="ec3eba00d710be05">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -369,12 +369,30 @@ dialog:has(.offline-note:not([hidden])) .slip{max-height:clamp(150px,calc(92dvh 
 .pill{max-width:min(78vw,340px);white-space:normal}
 .legend{flex-wrap:wrap}
 .back-today{display:flex;justify-content:center}
-@media(max-width:350px){
+@media(max-width:359px){
  .top button,.lang button{min-width:44px}
  .settings,.theme{width:44px}
  .settings{margin-right:0}
  .step{gap:6px}
  .step button{padding-inline:9px}
+}
+
+/* Allow larger reading sizes without losing header actions or calendar dates. */
+header{flex-wrap:wrap}
+.top{margin-inline-start:auto}
+.day{min-height:2.9rem}
+.day-total{display:block;text-align:center;font-weight:800;color:var(--forest);overflow-wrap:anywhere}
+.stack>.red svg,.stack>.gold svg{border-radius:50%;padding:2px;color:#fff}
+.breakdown span:first-child{max-width:50%}
+#feedback>div{overflow-wrap:anywhere}
+@media(max-width:450px){
+ .step{gap:6px}
+ .step button{padding-inline:9px}
+ .step input{padding-inline:4px}
+ .quick:not(.water) strong{overflow-wrap:anywhere}
+ .billhead{flex-wrap:wrap}
+ .billhead>div{flex:1 0 min(100%,6.75rem)}
+ .book{max-width:30%}
 }
 
 </style>
@@ -574,6 +592,8 @@ function change(message,fn){
   render()
  })
 }
+// Multiply thousandths of a unit by paise before rounding once for the month.
+const charge=(q,rate)=>Math.round(Math.round(q*1000)*Math.round(rate*100)/1000)/100;
 function bill(s,m=month,now=today){
  const days=countDays(m),paid=s.paid[m],{rate,qty,deduct,free}=paid||s;
  // A settled daily bill must not acquire another default delivery at midnight.
@@ -594,7 +614,7 @@ function bill(s,m=month,now=today){
  }
  total=round(total);
  const cuts=deduct?Math.max(0,skip.length-free):0;
- const amount=Math.round(100*(s.type==='fixed'?rate*(days-cuts)/days:total*rate))/100;
+ const amount=s.type==='fixed'?Math.round(Math.round(rate*100)*(days-cuts)/days)/100:charge(total,rate);
  return {days,rate,qty,paid,total,normal,extra,skip,orders,cells,amount,cuts,deduct,free}
 }
 const btn=(a,label,c='',attrs='')=>`<button type="button" data-act="${a}" class="${c}" ${attrs}>${label}</button>`;
@@ -639,27 +659,29 @@ function header(){
  $('#banner').innerHTML=demo?`<div class="demo">${t('डेमो मोड','Demo Mode')} • ${btn('demo',t('डेमो बंद करें','Exit Demo'))}</div>`:storageError?`<div class="demo">${t('स्टोरेज नहीं खुली। बदलाव सेव नहीं होंगे।','Storage unavailable. Changes cannot be saved.')}</div>`:'';
  $('header').innerHTML=`<div class="brand">${art('home',36)}<h1>HomeTally</h1>${t('<span><b>• </b>घर का हिसाब</span>','')}</div>
  <div class="top"><div class="lang">${btn('hi','हिंदी',hi?'chosen':'','aria-pressed="'+hi+'"')}${btn('en','EN',!hi?'chosen':'','aria-pressed="'+!hi+'"')}</div>
- ${btn('demo',ic('play',17)+(demo?t('बंद करें','Exit'):t('डेमो','Demo')),'demoBtn','aria-label="'+(demo?t('डेमो बंद करें','Exit Demo'):t('डेमो','Demo'))+'"')}
+ ${demo?'':btn('demo',ic('play',17)+t('डेमो','Demo'),'demoBtn')}
  ${themeButton()}${iconBtn('settings','settings',t('सेटिंग्स','Settings'),'settings')}</div>`;
  const nav=$('nav'),x=nav.scrollLeft;
  nav.innerHTML=data.map(s=>btn('select',art(s.icon,34)+esc(nameOf(s)),'pill '+(s.id===selected?'current':''),`data-id="${s.id}" aria-pressed="${s.id===selected}"`)).join('')+btn('new',ic('plus',20)+t('नया जोड़ें','Add New'),'pill add');
  nav.scrollLeft=x
 }
-function quick(s){
+function quick(s,b){
  if(month!==today.slice(0,7))return '<div class="quick back-today">'+btn('today',ic('sun',21)+t('आज पर लौटें','Back to today'),'soft')+'</div>';
  if(s.type==='fixed')return '';
  if(s.type==='count')return `<div class="quick water">${btn('one',ic('plus')+'1 '+(s.icon==='water'?t('पानी का केन आज आया','Can Today'):esc(unit(s))+' '+t('आज आया','Today')),'primary')}${btn('less','−1','soft',s.days[today]?'':'disabled')}</div>`;
- return `<div class="quick"><strong>${ic('sun',24)}${t('आज का हाल','Today')}</strong>${btn('skipToday',ic('x',19)+t('आज नहीं आया','Skipped Today'),'red')}${btn('extraToday',ic('plus',20)+t('आज एक्स्ट्रा लिया','Extra Today'),'gold')}</div>`
+ const entry=b.cells[Number(today.slice(-2))-1];
+ const status=entry.q===0?missed(s):entry.q===null?'':times(entry.q,s);
+ return `<div class="quick"><strong>${ic('sun',24)}${t('आज','Today')}${status?' · '+esc(status):''}</strong>${btn('skipToday',ic('x',19)+t('आज नहीं आया','Skipped Today'),'red')}${btn('extraToday',ic('plus',20)+t('आज एक्स्ट्रा लिया','Extra Today'),'gold')}</div>`
 }
 function calendar(s,b){
  const dayNames=t(['रवि','सोम','मंगल','बुध','गुरु','शुक्र','शनि'],['Sun','Mon','Tue','Wed','Thu','Fri','Sat']);
  const labels={normal:t('आया','Delivered'),skip:missed(s),extra:t('एक्स्ट्रा','Extra')};
  if(b.extra.some(e=>e.q<0))labels.less=t('कम आया','Less');
- const marks={less:'x',normal:'check',skip:'x',extra:'plus'};
+ const marks={less:'minus',normal:'check',skip:'x',extra:'plus'};
  const start=date(month+'-01').getDay();
  const icon=(status)=>ic(marks[status],15);
  return `<section class="card tracker"><div class="row service"><div class="art">${art(s.icon,61)}</div><div class="grow"><h2>${esc(nameOf(s))}</h2><div class="sub">${esc(price(s,b))}${s.type==='daily'?' <span>•</span> '+esc(times(b.qty,s))+t(' रोज़',' daily'):''}</div></div>${serviceControls(s)}</div>
- ${quick(s)}
+ ${quick(s,b)}
  <div class="month">${iconBtn('prev','prev',t('पिछला महीना','Previous month'),'icon',month==='1000-01'?'disabled':'')}
  ${btn('today',esc(monthTitle()),'monthname','title="'+t('इस महीने पर जाएँ','Go to current month')+'"')}
  ${iconBtn('next','next',t('अगला महीना','Next month'),'icon',month==='9999-12'?'disabled':'')}</div>
@@ -740,34 +762,57 @@ function confirmDialog(title,msg,label,fn){
  confirmFn=fn;
  show(title,'<p>'+esc(msg)+'</p><div class="actions">'+cancel()+btn('confirm',label,'red')+'</div>')
 }
-function daySheet(k,extra=false){
+function daySheet(k,mode=''){
  const s=active(),b=bill(s,k.slice(0,7)),c=b.cells[+k.slice(8)-1],count=s.type==='count',fixed=s.type==='fixed';
  targetDay=k;
- const allowHalf=s.icon==='milk'||s.icon==='other',q=count?c.q||0:c.status==='extra'&&c.q>b.qty?round(c.q-b.qty):allowHalf ? 0.5 : 1;
- const quantity=`<form id="quantity" class="stack" ${!count&&!extra?'hidden':''}>
- <label for="amount">${count?esc(unit(s)):t('कितना एक्स्ट्रा लिया?','Extra quantity')+' ('+esc(unit(s))+')'}</label>
- <div class="step">${btn('step','−','',`data-by="-${count||!allowHalf?1:.5}" aria-label="${t('कम करें','Decrease')}"`)}
- <input id="amount" type="number" inputmode="${count?'numeric':'decimal'}" required min="${count?0:.001}" max="999999" step="${count?1:.001}" value="${q}">
- ${allowHalf&&!count?btn('step','+0.5','','data-by="0.5"'):''}${btn('step','+1','','data-by="1"')}</div>
+ const half=s.icon==='milk'||s.icon==='other',less=mode==='short';
+ const delta=less?Math.max(.001,round(b.qty/4)):(half&&!count?0.5:1);
+ const q=count?c.q||0:less?(c.status==='less'?c.q:Math.max(.001,round(b.qty/2))):c.status==='extra'?round(c.q-b.qty):delta;
+ const choices=fixed?btn('skip',ic('x')+t('छुट्टी','Leave'),'red'):
+  btn('normal',ic('check')+t('सामान्य','Normal')+' · '+esc(times(b.qty,s)),'soft')+
+  btn('skip',ic('x')+missed(s),'red')+
+  btn('extra',ic('plus')+t('एक्स्ट्रा लिया','Extra'),'gold')+
+  (half&&b.qty>.001?btn('short',ic('minus')+t('कम आया','Less than usual'),'outline'):'');
+ const label=count?t('कुल कितने आए?','How many arrived?'):less?t('कुल कितना आया?','Total delivered'):t('कितना एक्स्ट्रा लिया?','Extra quantity');
+ const quantity=`<form id="quantity" class="stack">
+ <label for="amount">${label} (${esc(unit(s))})</label>
+ <div class="step">${btn('step','−','',`data-by="-${delta}" aria-label="${t('कम करें','Decrease')}"`)}
+ <input id="amount" type="number" inputmode="${count?'numeric':'decimal'}" required min="${count?0:.001}" max="${less?round(b.qty-.001):999999}" step="${count?1:.001}" value="${q}">
+ ${less?btn('step','+'+number(delta),'','data-by="'+delta+'"'):(half&&!count?btn('step','+0.5','','data-by="0.5"'):'')+btn('step','+1','','data-by="1"')}</div>
+ <output for="amount" class="day-total"></output>
  <button class="primary">${t('सेव करें','Save')}</button></form>`;
+ const clear=Object.hasOwn(s.days,k)?btn('clear',fixed?t('छुट्टी हटाएं','Clear leave'):t('इस दिन का बदलाव हटाएं','Clear day'),'link'):'';
  show(nameOf(s)+' • '+fmt(k,{day:'numeric',month:'long',year:'numeric'}),`<div class="stack">
- ${fixed?btn('skip',ic('x')+t('छुट्टी','Leave'),'red'):count?'':btn('normal',ic('check')+t('सामान्य','Normal')+' · '+esc(times(b.qty,s)),'soft')+btn('skip',ic('x')+missed(s),'red')+btn('extra',ic('plus')+t('एक्स्ट्रा लिया','Extra'),'gold')}
- ${fixed?'':quantity}
- ${Object.hasOwn(s.days,k)||fixed||count?btn('clear',fixed?t('छुट्टी हटाएं','Clear leave'):t('इस दिन का बदलाव हटाएं','Clear day'),'link'):''}</div>`);
+ ${count||mode?quantity:choices}
+ ${mode?btn('day',t('वापस','Back'),'link','data-day="'+k+'"'):clear}</div>`);
  const f=$('#quantity');
- if(f)f.onsubmit=e=>{
-  e.preventDefault();const value=+$('#amount').value;
-  saveDay(count?value:round(b.qty+value))
+ if(!f)return;
+ const input=$('#amount'),total=()=>count||less?+input.value:round(b.qty+Number(input.value));
+ function update(){
+  const valid=input.validity.valid;
+  const cost=charge(total(),b.paid?s.rate:b.rate);
+  $('.day-total').textContent=valid?(k===today?t('आज का कुल','Today’s total'):fmt(k))+' · '+times(total(),s)+' · '+money(cost):
+   less?t('रोज़ से कम मात्रा लिखें','Enter less than the usual quantity')+' ('+times(b.qty,s)+')':'';
+  for(const step of f.querySelectorAll('[data-by]')){
+   const next=round(+input.value+Number(step.dataset.by));
+   step.disabled=next<+input.min||next>+input.max
+  }
+ }
+ input.oninput=update;update();
+ f.onsubmit=e=>{
+  e.preventDefault();
+  if(f.isConnected&&modal.open&&input.validity.valid)saveDay(total())
  }
 }
 function saveDay(q){
  const s=active(),k=targetDay;
  const period=k.slice(0,7);
  const clear=q==null||s.type==='count'&&q===0;
- if(clear?s.days[k]===undefined:s.days[k]===q){modal.close();return}
+ if(clear?s.days[k]===undefined:s.days[k]===q||(s.paid[period]&&s.type==='daily'&&s.days[k]===undefined&&k<=s.paid[period].through&&q===s.paid[period].qty)){modal.close();return}
  const apply=()=>{
   modal.close();
-  change(t('हिसाब अपडेट हुआ','Entry updated'),()=>{
+  const note=clear?t('बदलाव हटाया','Entry cleared'):q===0?missed(s):times(q,s);
+  change(nameOf(s)+' · '+fmt(k)+' · '+note,()=>{
    delete s.paid[period];
    if(clear)delete s.days[k];else s.days[k]=q
   })
@@ -781,7 +826,7 @@ function saveDay(q){
 }
 function paySheet(){
  show(t('हिसाब हो गया','Mark Paid'),`<p>${esc(nameOf(active()))} • ${monthTitle()} • ${money(bill(active()).amount)}</p>
- <div class="stack">${btn('method',t('नकद','Cash'),'soft','data-method="Cash"')}${btn('method','UPI','soft','data-method="UPI"')}${btn('method',t('बिना तरीका चुने सेव करें','Save without method'),'primary')}</div>`)
+ <div class="stack">${btn('method',t('नकद','Cash'),'soft','data-method="Cash"')}${btn('method','UPI','soft','data-method="UPI"')}${btn('method',t('सिर्फ़ भुगतान दर्ज करें','Save without method'),'primary')}</div>`)
 }
 function field(label,id,val,props=''){
  return `<label>${label}<input name="${id}" value="${esc(val)}" ${props}></label>`
@@ -794,15 +839,15 @@ function editor(id,fromBill=false){
  <div class="pair">${field(t('नाम (हिंदी)','Name (Hindi)'),'hi',s.hi,'maxlength="40"')}${field(t('नाम (English)','Name (English)'),'en',s.en,'maxlength="40"')}</div>
  <label>${t('किस तरह का हिसाब?','Service type')}<select name="type">${Object.entries(types()).map(([k,v])=>`<option value="${k}" ${s.type===k?'selected':''}>${v}</option>`).join('')}</select></label>
  ${field(t('रेट (₹)','Rate (₹)'),'rate',s.rate,decimal)}
- <div class="pair">${field(t('यूनिट (हिंदी)','Unit (Hindi)'),'unitHi',s.unitHi,'maxlength="18" placeholder="लीटर"')}${field(t('यूनिट (English)','Unit (English)'),'unitEn',s.unitEn,'maxlength="18" placeholder="L"')}</div>
+ <div class="pair" id="unit-fields">${field(t('यूनिट (हिंदी)','Unit (Hindi)'),'unitHi',s.unitHi,'maxlength="18" placeholder="लीटर"')}${field(t('यूनिट (English)','Unit (English)'),'unitEn',s.unitEn,'maxlength="18" placeholder="L"')}</div>
  <div data-kind="daily">${field(t('रोज़ कितना आता है?','Default daily quantity'),'qty',s.qty,'type="number" inputmode="decimal" min=".001" step=".001" max="999999" required')}</div>
  <div data-kind="fixed">
  <label class="check"><input type="checkbox" name="deduct" ${s.deduct?'checked':''}>${t('छुट्टी के पैसे काटें?','Deduct pay for leaves?')}</label>
  ${field(t('महीने में कितनी छुट्टी बिना कटौती?','Free leave days per month'),'free',s.free,'type="number" inputmode="numeric" min="0" max="31" required')}
  </div>
  <div data-kind="remind" class="stack">${field(t('कितने महीने में?','Cycle in months'),'cycle',s.cycle,'type="number" inputmode="numeric" min="1" max="120" required')}${field(t('पिछली बार कब भरा?','Last paid date'),'last',s.last,'type="date" max="'+today+'" min="1900-01-01"')}</div>
- ${field(t('वेंडर का नाम (ज़रूरी नहीं)','Vendor name (optional)'),'vendorName','','autocomplete="off" maxlength="60"')}
- ${field(t('वेंडर का फ़ोन नंबर (ज़रूरी नहीं)','Vendor phone number (optional)'),'vendorPhone','','type="tel" autocomplete="off" inputmode="tel" maxlength="25" placeholder="'+t('10 अंक','10 digits')+'"')}
+ ${field(t('किसे पैसे देते हैं? (ज़रूरी नहीं)','Vendor name (optional)'),'vendorName','','autocomplete="off" maxlength="60"')}
+ ${field(t('उनका फ़ोन नंबर (ज़रूरी नहीं)','Vendor phone number (optional)'),'vendorPhone','','type="tel" autocomplete="off" inputmode="tel" maxlength="25" placeholder="'+t('10 अंक','10 digits')+'"')}
  ${s.legacyContact?`<small class="muted">${t('पुराना नंबर','Previous number')} · ${esc(s.legacyContact)}. ${t('सीधे चैट के लिए भारतीय मोबाइल नंबर जोड़ें।','Add an Indian mobile number for direct chat.')}</small>`:''}
  <button class="primary wide">${t('सेव करें','Save')}</button>
  ${id?btn('delete',ic('trash',18)+t('हटाएं','Delete service'),'danger','data-id="'+id+'"'):''}</form>`);
@@ -815,6 +860,8 @@ function editor(id,fromBill=false){
    div.hidden=div.dataset.kind!==e.type.value;
    for(const inp of div.querySelectorAll('input'))inp.disabled=div.hidden
   }
+  $('#unit-fields').hidden=['fixed','remind'].includes(e.type.value);
+  e.rate.parentElement.firstChild.nodeValue=({fixed:t('महीने की तनख्वाह (₹)','Monthly salary (₹)'),remind:t('रिचार्ज का खर्च (₹)','Recharge amount (₹)')})[e.type.value]||t('रेट (₹)','Rate (₹)');
   e.free.parentElement.hidden=!e.deduct.checked;
   e.free.disabled=!e.deduct.checked||e.type.value!=='fixed'
  }
@@ -841,7 +888,7 @@ function editor(id,fromBill=false){
    const index=data.findIndex(x=>x.id===id);
    if(id&&data[index]!==s)return;
    modal.close();
-   change(t('सेव हो गया','Service saved'),()=>{
+   change(nameOf(service)+' · '+t('सेव हो गया','Saved'),()=>{
     if(id)data[index]=service;else data.push(service);
     if(!id||s.id===selected)selected=service.id
    });
@@ -856,7 +903,7 @@ function editor(id,fromBill=false){
 }
 function settings(){
  const option=standalone()?'':btn('install',ic('install')+installLabel(),'primary');
- show(t('सेटिंग्स','Settings'),'<div class="stack">'+option+btn('export',ic('down')+t('JSON बैकअप सेव करें','Export JSON backup'),'soft')+btn('import',ic('up')+t('JSON बैकअप लाएं','Import JSON backup'),'outline')+btn('reset',ic('trash')+t('सारा डेटा रीसेट करें','Reset all data'),'danger')+'</div>')
+ show(t('सेटिंग्स','Settings'),'<div class="stack">'+option+btn('export',ic('down')+t('हिसाब की कॉपी सेव करें','Save a backup'),'soft')+btn('import',ic('up')+t('कॉपी से हिसाब वापस लाएं','Restore a backup'),'outline')+btn('reset',ic('trash')+t('सारा हिसाब मिटाएं','Reset all data'),'danger')+'</div>')
 }
 function download(blob,name){
  const a=document.createElement('a');
@@ -1057,20 +1104,24 @@ document.addEventListener('click',e=>{
  case 'today':month=today.slice(0,7);render();break;
  case 'prev':case 'next':month=shift(month+'-01',act==='prev'?-1:1).slice(0,7);render();break;
  case 'day':daySheet(day);break;
- case 'extraToday':daySheet(today,true);break;
+ case 'extraToday':daySheet(today,'extra');break;
  case 'skipToday':targetDay=today;saveDay(0);break;
- case 'extra':$('#quantity').hidden=false;$('#quantity').scrollIntoView({block:'nearest'});break;
+ case 'extra':case 'short':daySheet(targetDay,act);break;
  case 'skip':saveDay(0);break;
  case 'normal':saveDay(bill(s,targetDay.slice(0,7)).qty);break;
  case 'clear':saveDay(null);break;
  case 'one':case 'less':targetDay=today;saveDay(Math.max(0,(s.days[today]||0)+(act==='one'?1:-1)));break;
- case 'step':$('#amount').value=Math.max(0,round(+$('#amount').value+Number(by)));break;
+ case 'step':{
+  const field=$('#amount');
+  field.value=Math.max(0,round(+field.value+Number(by)));
+  field.dispatchEvent(new Event('input',{bubbles:true}));break
+ }
  case 'pay':paySheet();break;
- case 'method':modal.close();change(t('हिसाब हो गया','Marked paid'),()=>{
+ case 'method':modal.close();change(nameOf(s)+' · '+money(bill(s).amount)+' · '+t('हिसाब हो गया','Paid'),()=>{
   const {rate,qty,deduct,free}=s;s.paid[month]={rate,qty,deduct,free,method:method||'',date:today,through:today}
  });break;
  case 'unpay':change(t('हिसाब बाकी है','Marked unpaid'),()=>delete s.paid[month]);break;
- case 'recharge':change(t('रिचार्ज हो गया','Recharged'),()=>{item.last=today;item.due=shift(today,item.cycle)});break;
+ case 'recharge':change(nameOf(item)+' · '+t('अगला रिचार्ज','Next recharge')+' '+fmt(shift(today,item.cycle),{day:'numeric',month:'short',year:'numeric'}),()=>{item.last=today;item.due=shift(today,item.cycle)});break;
  case 'delete':{
   const target=id;
   confirmDialog(t('हटाएं?','Delete service?'),nameOf(data.find(v=>v.id===target))+t(' और उसका सारा हिसाब हट जाएगा।',' and all its entries will be deleted.'),t('हटाएं','Delete'),()=>{

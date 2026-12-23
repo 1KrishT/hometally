@@ -22,9 +22,9 @@ The GitHub Pages edition is based on HomeTally **v19**. The [original ChatGPT Si
 
 The diary in `diary/` is a separate edition. Keep using the same address to see your records. To move between the two **diary** addresses, export a JSON backup in Settings and restore it at the new address. A restore replaces that diary's records. The original v19 app above uses its own backup format.
 
-- Milk and newspapers count automatically through today. Mark only skipped days and extra quantities. Tap the month total to see unpaid bills first.
+- Milk and newspapers count automatically through today. Tap a date to record a skipped, smaller or extra delivery. Tap the month total to see unpaid bills first.
 - Marking a bill paid freezes automatic deliveries. Reopen it to correct an entry. Use Undo for a mistaken change.
 - Open once online to cache the app. Install it from Settings on supported devices. Offline, save the bill photo and send it when connected.
 - The phone and desktop keep separate local records. Back up before clearing browser data. Keep backups private because they can include phone numbers.
 
-For the diary layout and interaction checks, run `node tests/diary.cjs` with Playwright and Chromium installed. Set `CHROMIUM_PATH` to use a system Chromium binary. The test uses disposable records and does not contact vendors.
+For the diary layout and interaction checks, run `node tests/diary.cjs` with Playwright and Chromium installed. Set `CHROMIUM_PATH` to use a system Chromium binary. Run `node tests/diary-billing.cjs` with jsdom installed to check the arithmetic. Both tests use disposable records and never contact vendors.
