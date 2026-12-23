@@ -31,6 +31,11 @@ async function test(browser,width,height){
   assert.deepEqual(over,[],name+' at '+width+'px '+JSON.stringify(over))
  };
  await fit('Hindi');
+ await click('.service .edit');await fit('Hindi editor');
+ assert.equal(await find('[name=hi]').inputValue(),'दूध');
+ assert.equal(await find('[name=unitHi]').inputValue(),'लीटर');
+ assert.equal(await find('[name=en],[name=unitEn]').count(),0);
+ await act('close');
  assert.equal(await find('.day').count(),29);
  await act('skipToday');
  assert.equal(await find('.now.skip').count(),1);
@@ -65,7 +70,15 @@ async function test(browser,width,height){
  assert.equal(await page.evaluate(()=>document.activeElement.name),'vendorPhone');
  const phone=find('[name=vendorPhone]');
  await phone.fill('111');await click('#service .primary');assert.equal(await phone.evaluate(x=>x.validity.valid),false);
- await phone.fill('+91 ९८७६५-००००१');await click('#service .primary');await find('.slip').waitFor();
+ assert.equal(await find('[name=en]').inputValue(),'Milk');
+ assert.equal(await find('[name=unitEn]').inputValue(),'L');
+ assert.equal(await find('[name=hi],[name=unitHi]').count(),0);
+ for(const value of ['+91 ९८७६५-००००१','9999999999','98765000012']){
+  await phone.fill(value);await click('#service .primary');
+  assert.equal(await phone.inputValue(),value);
+  assert.ok(await find('#phone-message').isVisible());await fit('Phone validation')
+ }
+ await phone.fill('९८७६५-००००१');await click('#service .primary');await find('.slip').waitFor();
  assert.match(await find('.direct').getAttribute('href'),/^https:\/\/wa.me\/919876500001\?/);
  await act('close');await select('news');assert.equal(await find('.call').count(),0);
  await act('new');assert.equal(await phone.inputValue(),'');

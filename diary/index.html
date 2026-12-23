@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-theme="dark" data-build="8609b966393f867f">
+<html lang="hi" data-theme="dark" data-build="eea8b42115abe3be">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -427,6 +427,8 @@ header{flex-wrap:wrap}
 .pick-services input,.pick-services svg{flex:none}
 #pause-count{color:var(--forest);font-weight:800}
 .day.off,.day.paused{background:transparent;color:var(--muted);border:1px dashed var(--edge,var(--line))}
+#phone-message{color:var(--red);font-weight:700;font-size:.96rem;margin-top:-5px}
+#service input[aria-invalid=true]{border-color:var(--red)}
 
 </style>
 </head>
@@ -510,8 +512,8 @@ function fmt(k,options={day:'numeric',month:'short'}){
  return formats.get(key).format(date(k))
 }
 const monthTitle=()=>fmt(month+'-01',{month:'long',year:'numeric'});
-const unit=s=>t(s.unitHi,s.unitEn);
-const nameOf=s=>t(s.hi,s.en);
+const unit=s=>localizedLabel(s.unitHi,s.unitEn,commonUnits);
+const nameOf=s=>localizedLabel(s.hi,s.en,commonNames);
 const types=()=>({daily:t('हर दिन आता है','Daily delivery'),count:t('ज़रूरत पर आता है','On-demand count'),fixed:t('महीने की तनख्वाह','Fixed monthly salary'),remind:t('रिचार्ज की याद','Long-cycle reminder')});
 function defaults(){
  return [
@@ -526,10 +528,7 @@ function sample(){
  const a=defaults(),m=today.slice(0,8),d=+today.slice(8);
  // These numbers cannot be Indian mobile subscribers.
  for(const s of a){
-  if(s.id==='milk')s.vendorPhone='0000000001';
-  if(s.id==='water')s.vendorPhone='0000000002';
-  if(s.id==='news')s.vendorPhone='0000000003';
-  if(s.id==='wifi')s.vendorPhone='0000000004'
+  s.vendorPhone=sampleMobile(s)
  }
  const days=(i,entries)=>entries.forEach(([day,q])=>{if(day<=d)a[i].days[m+pad(day)]=q});
  days(0,[[1,2],[Math.min(8,Math.max(2,d-1)),1.5],[Math.min(15,Math.max(3,d)),0]]);
@@ -543,10 +542,28 @@ function sample(){
 const validDate=k=>typeof k==='string'&&/^\d{4}-\d\d-\d\d$/.test(k)&&key(date(k))===k;
 const num=n=>Number.isFinite(n)&&n>=0&&n<=1e8;
 const record=x=>x&&typeof x==='object'&&!Array.isArray(x);
-function indianMobile(raw,allowSample=false){
- const clean=raw.replace(/[\s()\-‐‑‒–—]/g,'').replace(/[०-९]/g,c=>c.charCodeAt(0)-0x966);
- if(allowSample&&/^000000000[1-4]$/.test(clean))return clean;
- return clean.match(/^(?:0|(?:\+|00)?91)?([6-9]\d{9})$/)?.[1]||''
+// Validate before building a destination. Never truncate a pasted number or
+// discard a leading 0/91. Formatting separators don't count as digits.
+function mobileCheck(raw,sample=''){
+ const digits=raw.replace(/[०-९]/g,c=>c.charCodeAt(0)-0x966);
+ const clean=digits.replace(/[\s\-‐‑‒–—]/g,'');
+ if(!raw.trim())return {number:''};
+ if(!/^\d+(?:[\s\-‐‑‒–—]+\d+)*$/.test(digits.trim())||clean.length!==10)
+  return {error:t('सिर्फ़ 10 अंक लिखें। शुरू में 0 या +91 न लगाएँ।','Enter exactly 10 digits without a leading 0 or +91.')};
+ // The non-dialable demo fixtures work only for their original service.
+ if(sample===clean&&/^000000000[1-4]$/.test(clean))return {number:clean};
+ if(!/^[6-9]/.test(clean))
+  return {error:t('मोबाइल नंबर 6, 7, 8 या 9 से शुरू होना चाहिए।','A mobile number must start with 6, 7, 8 or 9.')};
+ // Conservative typo/placeholder policy. Patterns cannot establish fraud.
+ const repeat=/^(\d{2})\1{4}$/.test(clean)||clean.slice(0,5)===clean.slice(5);
+ const same=[...new Set(clean)].some(d=>clean.split(d).length-1>=9);
+ const sequence='01234567890123456789'.includes(clean)||'98765432109876543210'.includes(clean);
+ if(same||repeat||sequence)
+  return {error:t('अंक दोहराए गए हैं या गिनती के क्रम में हैं। दूसरा नंबर लिखें या खाली छोड़ें।','This repeated or sequential number is blocked. Use another number or leave it blank.')};
+ return {number:clean}
+}
+function sampleMobile(s){
+ return demo?({milk:'0000000001',water:'0000000002',news:'0000000003',wifi:'0000000004'})[s.id]||'':''
 }
 // Migrate only this record. An explicitly cleared field must stay empty.
 function readVendor(s){
@@ -555,7 +572,7 @@ function readVendor(s){
  s.vendorName=s.vendorName??'';
  if(typeof s.vendorName!=='string'||s.vendorName.length>60)throw Error();
  s.vendorName=s.vendorName.trim();
- s.vendorPhone=indianMobile(raw);
+ s.vendorPhone=mobileCheck(raw).number||'';
  // Keep older non-mobile entries available in the editor, never as destinations.
  if(raw&&!s.vendorPhone&&!/^000000000[1-5]$/.test(raw))s.legacyContact=raw;
  if(s.legacyContact!==undefined&&(typeof s.legacyContact!=='string'||s.legacyContact.length>32))throw Error();
@@ -564,7 +581,7 @@ function readVendor(s){
 }
 function activeDigits(s){
  if(!s||s!==active())return '';
- const mobile=indianMobile(s.vendorPhone,demo);
+ const mobile=mobileCheck(s.vendorPhone,sampleMobile(s)).number;
  return mobile?'91'+mobile:''
 }
 function recipient(s){
@@ -865,15 +882,57 @@ function paySheet(){
 function field(label,id,val,props=''){
  return `<label>${label}<input name="${id}" value="${esc(val)}" ${props}></label>`
 }
+// Provide common household labels offline. Keep a user's own words when no
+// translation is known. Editing one language preserves the other saved label.
+const commonNames=[
+ ['दूध','Milk'],['अखबार','Newspaper'],['पानी का केन','RO Water'],['कामवाली','Maid'],['वाई-फाई','WiFi'],
+ ['ब्रेड','Bread'],['दही','Curd','yogurt'],['अंडे','Eggs'],['सब्ज़ी','Vegetables','सब्जी'],
+ ['फल','Fruit','fruits'],['पानी','Water'],['टिफ़िन','Tiffin','टिफिन'],['धुलाई','Laundry'],
+ ['माली','Gardener'],['ड्राइवर','Driver'],['सफ़ाई','Cleaning','सफाई'],['बिजली','Electricity'],['गैस','Gas']
+];
+const commonUnits=[
+ ['यूनिट','unit'],['लीटर','L','litre','liter','litres','liters','ltr'],['मिलीलीटर','mL','मि.ली.'],
+ ['किलो','kg','किलोग्राम','kilogram'],['ग्राम','g','gram'],['केन','can','कैन'],['पैकेट','packet','pack'],
+ ['बोतल','bottle'],['डिब्बा','box'],['दर्जन','dozen'],['अखबार','paper'],['पीस','piece','pc'],['दिन','day'],
+ ['महीना','month'],['रिचार्ज','recharge'],['घंटा','hour'],['बार','time'],['टिफ़िन','tiffin','टिफिन']
+];
+function labelsFor(value,table){
+ const row=table.find(words=>words.some(w=>w.toLowerCase()===value.toLowerCase()));
+ return row?[row[0],row[1]]:[value,value]
+}
+function localizedLabel(h,e,table){
+ if(!h||h!==e)return t(h,e);
+ // Old one-language entries stored the same text twice. Translate known
+ // words for display without rewriting the stored original.
+ return t(...labelsFor(h,table))
+}
+function serviceLabels(s,title,measure){
+ const labels={};
+ for(const [a,b,value,table] of [['hi','en',title,commonNames],['unitHi','unitEn',measure,commonUnits]]){
+  const current=t(a,b),other=t(b,a);
+  if(!value){
+   if(a==='unitHi'){labels[current]=t('यूनिट','unit');labels[other]=s[other]||t('unit','यूनिट')}
+   continue
+  }
+  const [h,e]=labelsFor(value,table);
+  labels[current]=value;
+  const otherScript=hi?/[a-z]/i:/[\u0900-\u097f]/;
+  const keepOther=s[other]&&(s[a]!==s[b]||otherScript.test(s[other]));
+  labels[other]=keepOther?s[other]:t(e,h)
+ }
+ return labels
+}
 function editor(id,fromBill=false){
  const s=id?data.find(x=>x.id===id):{...defaults()[0],id:'',hi:'',en:'',unitHi:'',unitEn:'',rate:'',icon:'other',vendorName:'',vendorPhone:''};
  if(!s||(fromBill&&s!==active()))return;
+ const titleKey=t('hi','en'),unitKey=t('unitHi','unitEn');
  const decimal='type="number" inputmode="decimal" min="0" step=".01" max="99999999" required';
  show(id?t('बदलें','Edit service')+' · '+nameOf(s):t('नया जोड़ें','Add New'),`<form id="service" data-id="${id}" class="stack" autocomplete="off">
- <div class="pair">${field(t('नाम (हिंदी)','Name (Hindi)'),'hi',s.hi,'maxlength="40"')}${field(t('नाम (English)','Name (English)'),'en',s.en,'maxlength="40"')}</div>
+ ${field(t('सेवा का नाम','Service name'),titleKey,nameOf(s),'maxlength="40"')}
  <label>${t('किस तरह का हिसाब?','Service type')}<select name="type">${Object.entries(types()).map(([k,v])=>`<option value="${k}" ${s.type===k?'selected':''}>${v}</option>`).join('')}</select></label>
- ${field(t('रेट (₹)','Rate (₹)'),'rate',s.rate,decimal)}
- <div class="pair" id="unit-fields">${field(t('यूनिट (हिंदी)','Unit (Hindi)'),'unitHi',s.unitHi,'maxlength="18" placeholder="लीटर"')}${field(t('यूनिट (English)','Unit (English)'),'unitEn',s.unitEn,'maxlength="18" placeholder="L"')}</div>
+ <div id="price-fields">${field(t('रेट (₹)','Rate (₹)'),'rate',s.rate,decimal)}
+ <div id="unit-fields">${field(t('इकाई','Unit'),unitKey,unit(s),'maxlength="18" placeholder="'+t('जैसे लीटर','e.g. L')+'"')}</div>
+ </div>
  <div data-kind="daily">${field(t('रोज़ कितना आता है?','Default daily quantity'),'qty',s.qty,'type="number" inputmode="decimal" min=".001" step=".001" max="999999" required')}${weekdayEditor(s)}</div>
  <div data-kind="fixed">
  <label class="check"><input type="checkbox" name="deduct" ${s.deduct?'checked':''}>${t('छुट्टी के पैसे काटें?','Deduct pay for leaves?')}</label>
@@ -881,8 +940,9 @@ function editor(id,fromBill=false){
  </div>
  <div data-kind="remind" class="stack">${field(t('कितने महीने में?','Cycle in months'),'cycle',s.cycle,'type="number" inputmode="numeric" min="1" max="120" required')}${field(t('पिछली बार कब भरा?','Last paid date'),'last',s.last,'type="date" max="'+today+'" min="1900-01-01"')}</div>
  ${field(t('किसे पैसे देते हैं? (ज़रूरी नहीं)','Vendor name (optional)'),'vendorName','','autocomplete="off" maxlength="60"')}
- ${field(t('उनका फ़ोन नंबर (ज़रूरी नहीं)','Vendor phone number (optional)'),'vendorPhone','','type="tel" autocomplete="off" inputmode="tel" maxlength="25" placeholder="'+t('10 अंक','10 digits')+'"')}
- ${s.legacyContact?`<small class="muted">${t('पुराना नंबर','Previous number')} · ${esc(s.legacyContact)}. ${t('सीधे चैट के लिए भारतीय मोबाइल नंबर जोड़ें।','Add an Indian mobile number for direct chat.')}</small>`:''}
+ ${field(t('उनका फ़ोन नंबर (ज़रूरी नहीं)','Vendor phone number (optional)'),'vendorPhone','','type="tel" autocomplete="off" inputmode="numeric" aria-describedby="phone-message" placeholder="'+t('10 अंक, बिना +91','10 digits, no +91')+'"')}
+ <small id="phone-message" role="status" hidden></small>
+ ${s.legacyContact?`<small class="muted">${t('पुराना नंबर','Previous number')} · ${esc(s.legacyContact)}. ${t('कॉल और चैट के लिए यह नंबर बंद है।','Calls and direct chats are disabled for this number.')}</small>`:''}
  <button class="primary wide">${t('सेव करें','Save')}</button>
  ${id?btn('delete',ic('trash',18)+t('हटाएं','Delete service'),'danger','data-id="'+id+'"'):''}</form>`);
  const f=$('#service'),e=f.elements;
@@ -895,6 +955,7 @@ function editor(id,fromBill=false){
    for(const inp of div.querySelectorAll('input'))inp.disabled=div.hidden
   }
   $('#unit-fields').hidden=['fixed','remind'].includes(e.type.value);
+  $('#price-fields').classList.toggle('pair',!$('#unit-fields').hidden);
   e.rate.parentElement.firstChild.nodeValue=({fixed:t('महीने की तनख्वाह (₹)','Monthly salary (₹)'),remind:t('रिचार्ज का खर्च (₹)','Recharge amount (₹)')})[e.type.value]||t('रेट (₹)','Rate (₹)');
   e.free.parentElement.hidden=!e.deduct.checked;
   e.free.disabled=!e.deduct.checked||e.type.value!=='fixed'
@@ -904,18 +965,33 @@ function editor(id,fromBill=false){
   e.vendorPhone.focus({preventScroll:true});
   e.vendorPhone.scrollIntoView({block:'center'})
  }
- f.oninput=()=>{e.hi.setCustomValidity('');e.vendorPhone.setCustomValidity('')};
+ const phone=e.vendorPhone,message=$('#phone-message');
+ const fixture=s.vendorPhone===sampleMobile(s)?s.vendorPhone:'';
+ function checkPhone(){
+  const result=mobileCheck(phone.value,fixture);
+  const error=result.error||'';
+  phone.setCustomValidity(error);
+  phone.setAttribute('aria-invalid',String(Boolean(error)));
+  message.hidden=!error;message.textContent=error;
+  return result
+ }
+ e[titleKey].oninput=()=>e[titleKey].setCustomValidity('');
+ phone.oninput=()=>{
+  if(message.hidden&&phone.value.replace(/[\s\-‐‑‒–—]/g,'').length<10)return;
+  checkPhone()
+ };
+ phone.onblur=checkPhone;
+ phone.oninvalid=event=>{event.preventDefault();phone.focus()};
  f.onsubmit=event=>{
   event.preventDefault();
   if(!f.isConnected||!modal.open||(id&&data.find(x=>x.id===id)!==s))return;
-  const val=k=>e[k].value.trim(),h=val('hi'),en=val('en'),type=val('type');
-  const vendorName=val('vendorName'),vendorPhone=indianMobile(val('vendorPhone'),demo);
-  if(!h&&!en){e.hi.setCustomValidity(t('नाम लिखें','Enter a name'));f.reportValidity();return}
-  if(val('vendorPhone')&&!vendorPhone){
-   e.vendorPhone.setCustomValidity(t('भारत का 10 अंकों का मोबाइल नंबर लिखें।','Enter a 10-digit Indian mobile number.'));
-   f.reportValidity();return
-  }
-  const service={...s,id:id||uid(),hi:h||en,en:en||h,vendorName,vendorPhone,type,rate:+val('rate'),unitHi:val('unitHi')||val('unitEn')||'यूनिट',unitEn:val('unitEn')||val('unitHi')||'unit',qty:type==='daily'?+val('qty'):1,free:+val('free')||0,deduct:e.deduct.checked,cycle:+val('cycle')||6,last:val('last')};
+  const val=k=>e[k].value.trim(),title=val(titleKey),type=val('type');
+  if(!title){e[titleKey].setCustomValidity(t('नाम लिखें','Enter a name'));f.reportValidity();return}
+  const result=checkPhone();
+  if(result.error){phone.focus();return}
+  const vendorName=val('vendorName'),vendorPhone=result.number;
+  const labels=serviceLabels(s,title,val(unitKey));
+  const service={...s,...labels,id:id||uid(),vendorName,vendorPhone,type,rate:+val('rate'),qty:type==='daily'?+val('qty'):1,free:+val('free')||0,deduct:e.deduct.checked,cycle:+val('cycle')||6,last:val('last')};
   applyTerms(s,service);
   if(type==='daily'){
    const mask=chosenMask(f);

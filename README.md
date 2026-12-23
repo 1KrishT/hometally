@@ -27,6 +27,14 @@ The diary in `diary/` is a separate edition. Keep using the same address to see 
 - Tap the month total to see unpaid bills first. Marking a bill paid freezes automatic deliveries. Reopen it to correct an entry. Use Undo for a mistaken change.
 - Open once online to cache the app. Install it from Settings on supported devices. Offline, save the bill photo and send it when connected.
 
+### Service names and vendor numbers
+
+Add or edit a service in the language you are using. Switch languages to edit the other name or unit. Common household labels have offline translations. A custom label without a translation stays as entered until you give it another name.
+
+Leave the vendor number blank or enter ten Indian mobile digits starting with 6, 7, 8 or 9. Hindi numerals, spaces and dashes are supported. HomeTally adds the country code for calls and WhatsApp. It rejects extra digits, including a typed country code, instead of trimming the number.
+
+The diary also blocks a single digit occurring nine or ten times, repeated two- or five-digit blocks and complete counting sequences. These are local safeguards against placeholders and can reject real numbers. [Vi sells patterned numbers](https://www.myvi.in/new-connection/choose-your-fancy-mobile-numbers-online). No contact is uploaded for screening. A passing number does not establish the vendor's identity. Check the recipient before sharing. [DoT Chakshu](https://sancharsaathi.gov.in/sfc/) explains suspicious communications.
+
 ### Keeping records safe
 
 The phone and desktop have separate diaries. Each edit is saved locally with a second browser copy when space allows. Where IndexedDB is available, **Settings → Earlier copies** can recover previous versions. HomeTally keeps up to 30 daily snapshots, 15 recent changes and 10 copies before major changes. Resetting the current diary or deleting a service can leave older entries in these copies and in exported files.
@@ -39,6 +47,7 @@ From the repository root, run the following with Node, Playwright, Chromium, jsd
 
 ```sh
 node tests/diary.cjs
+node tests/diary-locales.cjs
 node tests/diary-billing.cjs
 node tests/diary-routines.cjs
 node tests/diary-recovery.cjs
