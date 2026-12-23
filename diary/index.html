@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-theme="dark" data-build="ec3eba00d710be05">
+<html lang="hi" data-theme="dark" data-build="f7ea2f7013da0ba0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -28,7 +28,7 @@ try{if(localStorage.getItem('ht-theme')==='light')setTheme('light')}catch{}
 :root{color-scheme:light;--paper:#FAF8F3;--ink:#1F2421;--line:#E6E0D4;--forest:#31684c;--muted:#686c63;--green:#e4f1e5;--red:#a54332;--amber:#895613;font:16px/1.45 Diary,"Noto Sans Devanagari",Hindi,system-ui,-apple-system,Roboto,sans-serif;color:var(--ink);background:var(--paper)}
 body{margin:0;font-weight:600}
 button,a,input,select{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
-button,a{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:48px;min-width:48px;border:none;border-radius:12px;padding:7px 15px;background:transparent;font-weight:750;text-decoration:none;line-height:1.35;transition:background .14s,box-shadow .14s,transform .14s}
+button,a{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:48px;min-width:48px;border:none;border-radius:12px;padding:7px 15px;background:transparent;font-weight:750;text-decoration:none;line-height:1.35;transition:transform .14s}
 button:disabled{opacity:.45;cursor:default}
 button:active:not(:disabled){transform:scale(.97)}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #d68924;outline-offset:2px}
@@ -395,6 +395,14 @@ header{flex-wrap:wrap}
  .book{max-width:30%}
 }
 
+@media(min-width:851px){
+ :is(#feedback,#updateNotice){left:16px;transform:none;max-width:calc(50vw - 205px)}
+ :is(#feedback,#updateNotice)>div{gap:10px;padding-inline:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ button,a{transition:none}
+}
+
 </style>
 </head>
 <body>
@@ -461,7 +469,10 @@ function shift(k,n){
 }
 const countDays=m=>new Date(+m.slice(0,4),+m.slice(5),0).getDate();
 const number=n=>n.toLocaleString('en-IN',{maximumFractionDigits:3});
-const money=n=>'₹'+n.toLocaleString('en-IN',{maximumFractionDigits:2});
+function money(n){
+ const paise=Math.round(n*100);
+ return '₹'+(paise/100).toLocaleString('en-IN',{minimumFractionDigits:paise%100?2:0,maximumFractionDigits:2})
+}
 const round=n=>Math.round(n*1000)/1000;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9);
 let today=key(new Date()),month=today.slice(0,7),demo=false,hi=true,undo=null,timeout,selected,storageError=false;

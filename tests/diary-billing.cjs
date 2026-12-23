@@ -36,6 +36,9 @@ try{
   }
  }
  assert.equal(run('charge(1.005,1)'),1.01);
+ assert.equal(run('money(2793.1)'),'₹2,793.10');
+ assert.equal(run('money(3000-2793.1)'),'₹206.90');
+ assert.equal(run('money(3000)'),'₹3,000');
  run('today="2028-02-29";month="2028-02";render()');
  el('.day.now').click();act('short');
  assert.match(el('.day-total').textContent,/0.5 लीटर · ₹30/);
