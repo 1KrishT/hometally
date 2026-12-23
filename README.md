@@ -22,9 +22,25 @@ The GitHub Pages edition is based on HomeTally **v19**. The [original ChatGPT Si
 
 The diary in `diary/` is a separate edition. Keep using the same address to see your records. To move between the two **diary** addresses, export a JSON backup in Settings and restore it at the new address. A restore replaces that diary's records. The original v19 app above uses its own backup format.
 
-- Milk and newspapers count automatically through today. Tap a date to record a skipped, smaller or extra delivery. Tap the month total to see unpaid bills first.
-- Marking a bill paid freezes automatic deliveries. Reopen it to correct an entry. Use Undo for a mistaken change.
+- Milk and newspaper deliveries count automatically through today. In **Edit → Delivery days**, choose the weekdays once. Changes apply from today. Tap an individual date for an exception. Rate changes apply to the current month and later months. Earlier months keep their rates.
+- Going away? Use **Pause deliveries**, choose the dates and tick all affected services. Both dates are included. Counting resumes on the next scheduled day. Existing entries and paid months stay unchanged. Tell each vendor separately.
+- Tap the month total to see unpaid bills first. Marking a bill paid freezes automatic deliveries. Reopen it to correct an entry. Use Undo for a mistaken change.
 - Open once online to cache the app. Install it from Settings on supported devices. Offline, save the bill photo and send it when connected.
-- The phone and desktop keep separate local records. Back up before clearing browser data. Keep backups private because they can include phone numbers.
 
-For the diary layout and interaction checks, run `node tests/diary.cjs` with Playwright and Chromium installed. Set `CHROMIUM_PATH` to use a system Chromium binary. Run `node tests/diary-billing.cjs` with jsdom installed to check the arithmetic. Both tests use disposable records and never contact vendors.
+### Keeping records safe
+
+The phone and desktop have separate diaries. Each edit is saved locally with a second browser copy when space allows. Where IndexedDB is available, **Settings → Earlier copies** can recover previous versions. HomeTally keeps up to 30 daily snapshots, 15 recent changes and 10 copies before major changes. Resetting the current diary or deleting a service can leave older entries in these copies and in exported files.
+
+Clearing site data or losing the device can remove all browser copies. Keep a private backup elsewhere. **Settings → Save a backup** downloads the entire diary as JSON, including saved vendor contacts. In browsers that support folder access, **Back up automatically to a folder** writes a dated file in a new HomeTally subfolder and updates that day's file after edits. Choose a private location. If folder permission expires, choose a folder again. Stopping backups leaves earlier files in place.
+
+### Diary checks
+
+From the repository root, run the following with Node, Playwright, Chromium, jsdom and fake-indexeddb installed. Set `CHROMIUM_PATH` to use a system Chromium binary. All checks use disposable records.
+
+```sh
+node tests/diary.cjs
+node tests/diary-billing.cjs
+node tests/diary-routines.cjs
+node tests/diary-recovery.cjs
+node tests/diary-browser-recovery.cjs
+```
