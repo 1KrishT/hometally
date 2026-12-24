@@ -1,0 +1,51 @@
+const assert=require('node:assert/strict'),{JSDOM}=require('jsdom');
+const html=require('node:fs').readFileSync(require.resolve('../diary/index.html'),'utf8');
+const {window:w}=new JSDOM(html,{url:'https://example.test/',runScripts:'dangerously',beforeParse(w){
+ w.HTMLDialogElement.prototype.showModal=function(){this.open=true};
+ w.HTMLDialogElement.prototype.close=function(){this.open=false};
+ w.HTMLElement.prototype.scrollIntoView=()=>{};
+}});
+const run=s=>w.eval(s),el=q=>w.document.querySelector(q),click=q=>{assert.ok(el(q),q);el(q).click()},act=a=>click('[data-act="'+a+'"]'),submit=q=>el(q).requestSubmit();
+const set=(name,value)=>{const input=el('[name="'+name+'"]');input.value=value;input.dispatchEvent(new w.Event('input',{bubbles:true}))};
+const move=d=>run('today="'+d+'";month=currentPeriod();render()');
+const reset=(id='milk')=>run('data=defaults();selected="'+id+'";render()');
+const check=(amt,got,due,credit=0)=>assert.deepEqual(JSON.parse(run('JSON.stringify((b=>[b.amount,b.received,b.due,b.credit])(bill(active())))')),[amt,got,due,credit]);
+const pay=amount=>{act('pay');set('sum',amount);click('[data-method="UPI"]')};
+try{
+ move('2028-03-15');reset();act('en');
+ pay(900);check(900,900,0);
+ move('2028-03-16');check(960,900,60);
+ act('extraToday');submit('#quantity');act('confirm');check(990,900,90);
+ assert.match(run('billText(receiptLines(active(),bill(active())))'),/Paid.*900[\s\S]*Still due.*90/);
+ pay(30);check(990,930,60);
+ pay(30);assert.match(el('#heading').textContent,/duplicate/);act('close');check(990,930,60);
+ act('payments');act('change-payment');set('sum',895);click('[data-method=Cash]');check(990,925,65);act('close');
+ act('payments');act('remove-payment');act('confirm');check(990,30,960);
+ act('undo');check(990,925,65);
+ reset();act('edit');set('rate','65');submit('#service');check(965,0,965);
+ assert.match(run('billText(receiptLines(active(),bill(active())))'),/15 L × ₹60[\s\S]*1 L × ₹65/);
+ move('2028-03-17');act('edit');set('qty',2);submit('#service');check(1095,0,1095);
+ act('half');check(1030,0,1030);act('received');check(1095,0,1095);
+ move('2028-03-19');act('edit');set('qty0',3);set('rate0',70);submit('#service');check(1435,0,1435);
+ move('2028-03-20');check(1565,0,1565);
+ act('pause');submit('#pause');act('received');click('.now');act('clear');assert.ok(el('.now.paused'));
+ click('[data-day="2028-03-28"]');act('normal');assert.ok(el('.planned'));check(1435,0,1435);
+ move('2028-03-31');reset();pay(2000);check(1860,2000,0,140);
+ move('2028-04-01');check(60,0,0,80);
+ assert.equal(run('bill(data[1]).brought'),0);
+ move('2028-04-03');check(180,0,40);
+ move('2028-05-01');check(60,0,60);
+ assert.equal(run('olderBills(month).find(v=>v.s.id==="milk"&&v.b.period==="2028-04").b.due'),1660);
+ move('2028-03-01');reset();click('.yesterday');act('skip');assert.equal(run('active().days["2028-02-29"]'),0);
+ move('2028-03-01');reset('maid');act('edit');click('[name=deduct]');set('free',1);click('.rest-week input[value="1"]');submit('#service');
+ move('2028-03-08');act('leave-range');set('start','2028-03-02');set('end','2028-03-05');submit('#leave');
+ assert.equal(run('bill(active()).cuts'),2);assert.equal(run('bill(active()).skip.length'),3);
+ act('next');assert.equal(run('bill(active()).amount'),0);assert.match(el('.month-strip').textContent,/Upcoming/);
+ move('2028-03-08');reset('water');act('one');move('2028-03-09');assert.match(el('.count-info').textContent,/8 Mar/);
+ reset();act('edit');set('vendorPhone','9876500001');submit('#service');act('edit');set('vendorPhone','9876500002');submit('#service');
+ assert.match(el('.call').href,/0002$/);assert.ok(run('whatsappLink(active(),"ok").includes("wa.me/?text=")'));
+ act('edit');act('archive');act('confirm');assert.equal(run('bill(data[0],"2028-03","2028-03-20").total'),9);assert.equal(run('bill(data[0],"2028-04","2028-04-20").total'),0);
+ act('settings');act('stopped');act('view-old');assert.equal(run('active().contacts[0].phone'),'9876500001');
+ reset();run('data[4].last="2027-09-16";render()');assert.ok(el('#renewals button'));move('2028-03-16');assert.match(el('#renewals').textContent,/today/);move('2028-03-17');assert.match(el('#renewals').textContent,/overdue/);
+ console.log('PASS installments, advances, carry, duplicate guard, weekday prices, corrections, scheduled dates, leave range, holiday, yesterday, stop service, vendor replacement and recharge reminders')
+}finally{w.close()}

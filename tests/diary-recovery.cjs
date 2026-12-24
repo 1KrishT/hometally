@@ -3,7 +3,7 @@ const {JSDOM}=require('jsdom');
 const {IDBFactory}=require('fake-indexeddb');
 const fs=require('node:fs');
 const html=fs.readFileSync(process.env.DIARY_HTML||require.resolve('../diary/index.html'),'utf8');
-const key='hometally-v1',mirror=key+'-copy',records=new Map();
+const key='hometally-v2',mirror=key+'-copy',records=new Map();
 let failWrite=false;
 const store={getItem:k=>records.get(k)??null,setItem(k,v){if(failWrite)throw Error('No space');records.set(k,v)}};
 const db=new IDBFactory();

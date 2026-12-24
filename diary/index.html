@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-theme="dark" data-build="571a05964e2da039">
+<html lang="hi" data-theme="dark" data-build="4bc8a2548f8abbaf">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -465,13 +465,35 @@ dialog .cutoff{font-size:.96rem;padding-left:12px;border-left:3px solid var(--am
 
 .first-date{margin-top:12px}
 .dot.neutral{background:var(--muted)}
+.small-actions,.today-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px;justify-content:space-between}
+.today-actions{margin-top:14px}
+.today-actions>*{flex:1}
+.small-actions .link,.yesterday{font-size:.94rem;padding:5px;min-height:46px}
+.small-actions .yesterday{margin-left:auto}
+.count-info{margin-top:16px;color:var(--ink)}
+.count-info small{display:block;color:var(--muted)}
+.count-info+.quick.water{margin-top:9px}
+.day.planned{border:1px dashed var(--forest);background:transparent;color:var(--forest)}
+.net,.ledger-sub,.backup-times{white-space:pre-line;overflow-wrap:anywhere;font-weight:750;color:var(--forest)}
+.ledger-sub{font-size:.96rem;padding:6px 0 10px;text-align:center}
+.special-grid{display:grid;grid-template-columns:auto repeat(2,minmax(0,1fr));align-items:center;gap:6px;margin:12px 0}
+.special-grid input{margin:0;padding:8px}
+.net{display:block;font-size:1.02rem}
+.pay-entry{display:grid;gap:8px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.pay-entry strong{font-size:1.25rem}
+#payment .pair button{padding-inline:6px}
+#renewals .link{color:var(--amber);text-align:left;padding-inline:3px}
+#renewals:empty{display:none}
+#effective-box{padding:12px;border-left:3px solid var(--forest);background:var(--green)}
+.first-date input,#effective-box input{max-width:100%}
+@media(max-width:380px){.small-actions .link{padding:5px 2px}.special-grid input{padding:6px}.today-actions button{padding:6px}}
 
 </style>
 </head>
 <body>
 <div id="installStrip"></div>
 <div id="banner"></div><div role="status" id="protection"></div>
-<div class="page"><header></header><nav></nav><main></main></div>
+<div class="page"><header></header><nav></nav><div id="renewals"></div><main></main></div>
 <dialog id="modal" aria-labelledby="heading"></dialog>
 <div id="feedback" role="status"></div>
 <div id="updateNotice" role="status"></div>
@@ -519,7 +541,7 @@ const book=`<svg aria-hidden="true" class="book" viewBox="0 0 160 125" fill="non
 <g transform="rotate(31 104 64)"><rect x="97" y="14" width="14" height="80" rx="4" fill="#ffc04e"/><path d="M97 90h14l-7 17-7-17" fill="#ffe4ab"/><path d="M97 23h14v6H97z" fill="#a8b9b2"/><path d="M97 23v-4q0-6 7-6t7 6v4Z" fill="#f69a79"/><path d="M104 32v54" stroke="#e29125"/><path d="m102 102 2 5 2-5z" fill="#534a34"/></g>
 <path d="M14 45 4 40m15-4L9 23m20 3-3-12m107 5 4-11m3 19 11-6" stroke="#eda937" stroke-width="3.5"/></svg>`;
 
-const $=q=>document.querySelector(q), modal=$('#modal'), KEY=location.pathname.startsWith('/hometally/diary/')?'hometally-diary-v1':'hometally-v1';
+const $=q=>document.querySelector(q), modal=$('#modal'), OLD=location.pathname.startsWith('/hometally/diary/')?'hometally-diary-v1':'hometally-v1',KEY=OLD.replace(/v1$/,'v2');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -558,7 +580,7 @@ function defaults(){
  ['water','पानी का केन','RO Water','count',50,'केन','can'],
  ['maid','कामवाली','Maid','fixed',3000,'महीना','month'],
  ['wifi','वाई-फाई','WiFi','remind',3500,'रिचार्ज','recharge']
- ].map(([icon,hi,en,type,rate,unitHi,unitEn])=>({icon,id:icon,hi,en,type,rate,unitHi,unitEn,qty:1,vendorName:'',vendorPhone:'',deduct:false,free:0,cycle:6,last:'',days:{},paid:{}}))
+ ].map(([icon,hi,en,type,rate,unitHi,unitEn])=>({icon,id:icon,hi,en,type,rate,unitHi,unitEn,qty:1,vendorName:'',vendorPhone:'',deduct:false,free:0,cycle:6,last:'',days:{},paid:{},payments:[],tracking:today.slice(0,7)}))
 }
 function sample(){
  const a=defaults(),m=today.slice(0,8),d=+today.slice(8);
@@ -615,8 +637,8 @@ function readVendor(s){
  if(s.vendorPhone)delete s.legacyContact;
  delete s.phone
 }
-function activeDigits(s){
- if(!s||s!==active())return '';
+function activeDigits(s,forBill=false){
+ if(!s||s!==active()||(forBill&&s.vendorSince&&month+'-01'<s.vendorSince))return '';
  const mobile=mobileCheck(s.vendorPhone,sampleMobile(s)).number;
  return mobile?'91'+mobile:''
 }
@@ -626,7 +648,7 @@ function recipient(s){
 }
 function validate(obj){
  const short=x=>typeof x==='string'&&x.trim()&&x.length<=80;
- if(obj?.version!==1||!Array.isArray(obj.services))throw Error();
+ if(![1,2].includes(obj?.version)||!Array.isArray(obj.services))throw Error();
  const ids=new Set();
  for(const s of obj.services){
   if(!record(s)||!short(s.id)||!/^[a-z0-9]+$/.test(s.id)||ids.has(s.id)||![s.en,s.hi,s.unitHi,s.unitEn].every(short)||
@@ -641,6 +663,12 @@ function validate(obj){
  // Preserve the displayed amount of bills saved before the cutoff was recorded.
  for(const s of obj.services)if(s.type==='daily'){
   for(const p of Object.values(s.paid))p.through??=today
+ }
+ for(const s of obj.services){
+  if(obj.version===1)migrateBook(s);
+  if(!Array.isArray(s.payments))throw Error();
+  s.tracking??=currentPeriod();
+  checkBook(s)
  }
  return obj.services
 }
@@ -673,41 +701,12 @@ function change(message,fn,important=false){
 }
 // Multiply thousandths of a unit by paise before rounding once for the month.
 const charge=(q,rate)=>Math.round(Math.round(q*1000)*Math.round(rate*100)/1000)/100;
-function bill(s,m=month,now=today){
- const days=countDays(m),paid=s.paid[m],{rate,qty,deduct,free}=paid||terms(s,m);
- const weekly=paid?(paid.weekly||{}):s.weekly;
- // A settled daily bill must not acquire another default delivery at midnight.
- const through=paid?.through??now;
- const first=(paid||s).first||'';
- let total=0,normal=0,extra=[],skip=[],orders=[],cells=[],off=[];
- for(let n=1;n<=days;n++){
-  const k=m+'-'+pad(n),raw=s.days[k];
-  let q=null,status='';
-  if(s.type==='daily'){
-   const beforeStart=raw===undefined&&k<first;
-   const rests=!beforeStart&&raw===undefined&&!scheduled(weekly,k);
-   const paused=!beforeStart&&raw===undefined&&s.pauses?.[k]===true;
-   q=raw??(!beforeStart&&k<=through&&!rests&&!paused?qty:null);
-   status=rests?'off':paused?'paused':q===null?'':q===0?'skip':q===qty?'normal':q<qty?'less':'extra';
-   if((rests||paused)&&k<=through)off.push(k);
-   if(status==='normal')normal++;
-   if(status==='skip')skip.push(k);
-   if(status==='extra'||status==='less')extra.push({k,q:round(q-qty)})
-  }else if(s.type==='count'&&raw>0){q=raw;status='normal';orders.push({k,q})}
-  else if(s.type==='fixed'&&raw===0){status='skip';skip.push(k)}
-  total+=q||0;cells.push({n,k,q,status})
- }
- total=round(total);
- const cuts=deduct?Math.max(0,skip.length-free):0;
- const amount=s.type==='fixed'?Math.round(Math.round(rate*100)*(days-cuts)/days)/100:charge(total,rate);
- return {days,rate,qty,paid,total,normal,extra,skip,orders,cells,amount,cuts,deduct,free,off,weekly,first,period:m}
-}
 const btn=(a,label,c='',attrs='')=>`<button type="button" data-act="${a}" class="${c}" ${attrs}>${label}</button>`;
 const iconBtn=(a,i,label,c='icon',attrs='')=>btn(a,ic(i),c,`aria-label="${label}" title="${label}" ${attrs}`);
 const times=(q,s)=>number(q)+' '+unit(s);
 const dayCount=n=>number(n)+t(' दिन',n===1?' day':' days');
 const months=n=>number(n)+t(' महीने',n===1?' month':' months');
-const paidLabel=p=>t('हिसाब हो गया','Paid')+(p.method?' ('+(p.method==='Cash'?t('नकद','Cash'):'UPI')+')':'')+' • '+fmt(p.date,{day:'numeric',month:'short',year:'numeric'});
+const paidLabel=p=>p.credit?t('अग्रिम से चुका','Covered by credit'):t('हिसाब हो गया','Paid')+(p.method?' ('+(p.method==='Cash'?t('नकद','Cash'):'UPI')+')':'')+' • '+fmt(p.date,{day:'numeric',month:'short',year:'numeric'});
 const missed=s=>s.type==='fixed'?t('छुट्टी','Leave'):t('नहीं आया','Skipped');
 function details(s,b){
  const lines=[];
@@ -723,7 +722,7 @@ function details(s,b){
   lines.push([t('आया','Deliveries'),b.orders.map(({k,q})=>fmt(k)+' × '+number(q)).join(', ')||'—'])
  }else{
   lines.push([t('कुल छुट्टियाँ','Total leave'),dayCount(b.skip.length)],[missed(s),b.skip.map(k=>fmt(k)).join(', ')||'—']);
-  if(b.deduct)lines.push([t('बिना कटौती की छुट्टी','Free leave'),dayCount(b.free)],[t('कटौती','Deduction'),dayCount(b.cuts)+' • '+money(b.rate-b.amount)])
+  if(b.deduct&&!b.future)lines.push([t('बिना कटौती की छुट्टी','Free leave'),dayCount(b.free)],[t('कटौती','Deduction'),dayCount(b.cuts)+' • '+money(b.rate-b.amount)])
  }
  return lines
 }
@@ -749,20 +748,32 @@ function header(){
  ${demo?'':btn('demo',ic('play',17)+t('डेमो','Demo'),'demoBtn')}
  ${themeButton()}${iconBtn('settings','settings',t('सेटिंग्स','Settings'),'settings')}</div>`;
  const nav=$('nav'),x=nav.scrollLeft;
- nav.innerHTML=data.map(s=>btn('select',art(s.icon,34)+esc(nameOf(s)),'pill '+(s.id===selected?'current':''),`data-id="${s.id}" aria-pressed="${s.id===selected}"`)).join('')+btn('new',ic('plus',20)+t('नया जोड़ें','Add New'),'pill add');
+ nav.innerHTML=data.filter(s=>!s.stopped||s.id===selected).map(s=>btn('select',art(s.icon,34)+esc(nameOf(s)),'pill '+(s.id===selected?'current':''),`data-id="${s.id}" aria-pressed="${s.id===selected}"`)).join('')+btn('new',ic('plus',20)+t('नया जोड़ें','Add New'),'pill add');
  nav.scrollLeft=x
 }
 function quick(s,b){
  if(month!==today.slice(0,7))return '<div class="quick back-today">'+btn('today',ic('sun',21)+t('आज पर लौटें','Back to today'),'soft')+'</div>';
+ if(s.stopped)return '<div class="nothing-due">'+t('सेवा बंद','Stopped')+' · '+shortDate(s.stopped)+'</div>';
  if(s.type==='fixed'){
   const away=s.days[today]===0;
-  return '<div class="quick back-today">'+btn('leave-today',away?t('आज की छुट्टी हटाएँ','Clear today’s leave'):t('आज छुट्टी थी','Mark leave today'),away?'soft':'outline')+'</div>'
+  return '<div class="today-actions">'+(holiday(s,today)?'<strong>'+t('आज साप्ताहिक छुट्टी','Weekly holiday today')+'</strong>':btn('leave-today',away?t('आज की छुट्टी हटाएँ','Clear today’s leave'):t('आज छुट्टी थी','Leave today'),away?'soft':'outline'))+btn('leave-range',t('कई दिन','Several days'),'soft')+'</div>'+yesterday()
  }
- if(s.type==='count')return `<div class="quick water">${btn('one',ic('plus')+'1 '+(s.icon==='water'?t('पानी का केन आज आया','Can Today'):esc(unit(s))+' '+t('आज आया','Today')),'primary')}${btn('less','−1','soft',s.days[today]?'':'disabled')}</div>`;
+ if(s.type==='count'){
+  const last=Object.keys(s.days).filter(k=>k<today&&s.days[k]>0).sort().at(-1);
+  return `<div class="count-info">${t('आज','Today')} · ${number(s.days[today]||0)}　${t('इस महीने','This month')} · ${number(b.total)}${last?'<small>'+t('पिछली बार','Previous delivery')+' · '+shortDate(last)+'</small>':''}</div>
+  <div class="quick water">${btn('one',ic('plus')+'1 '+esc(unit(s))+' '+t('आज आया','Today'),'primary')}${btn('less','−1','soft',s.days[today]?'':'disabled')}</div>${yesterday()}`
+ }
  const entry=b.cells[Number(today.slice(-2))-1];
  const status=entry.status==='off'?t('छुट्टी','Day off'):entry.status==='paused'?t('बंद','Paused'):entry.q===0?missed(s):entry.q===null?'':times(entry.q,s);
- const correct=['paused','off','skip'].includes(entry.status);
- return `<div class="quick"><div class="quick-head"><strong>${ic('sun',24)}${t('आज','Today')}${status?' · '+esc(status):''}</strong>${btn('pause',t('कई दिन रोकें','Pause deliveries'),'link')}</div>${correct?btn('received',ic('check',19)+t('आज आया','Delivered Today'),'soft'):btn('skipToday',ic('x',19)+t('आज नहीं आया','Skipped Today'),'red')}${btn('extraToday',ic('plus',20)+t('आज एक्स्ट्रा लिया','Extra Today'),'gold')}</div>`
+ const correct=entry.status!=='normal';
+ const half=s.icon==='milk'&&entry.qty>=.002;
+ return `<div class="quick"><div class="quick-head"><strong>${ic('sun',24)}${t('आज','Today')}${status?' · '+esc(status):''}</strong>${btn('pause',t('कई दिन रोकें','Pause deliveries'),'link')}</div>
+ ${entry.q===0||entry.q===null?btn('received',ic('check',19)+t('आज आया','Delivered Today'),'soft'):btn('skipToday',ic('x',19)+t('आज नहीं आया','Skipped Today'),'red')}${btn('extraToday',ic('plus',20)+t('आज एक्स्ट्रा लिया','Extra Today'),'gold')}</div>
+ <div class="small-actions">${correct&&entry.q?btn('received',t('सामान्य','Usual')+' · '+number(entry.qty),'link'):''}${half?btn('half',t('आधा','Half')+' · '+esc(times(round(entry.qty/2),s)),'link'):''}${yesterday()}</div>`
+}
+function yesterday(){
+ const d=date(today);d.setDate(d.getDate()-1);
+ return btn('day',t('कल','Yesterday')+' · '+fmt(key(d)),'link yesterday','data-day="'+key(d)+'"')
 }
 function calendar(s,b){
  const dayNames=weekdayNames();
@@ -778,23 +789,24 @@ function calendar(s,b){
  ${iconBtn('next','next',t('अगला महीना','Next month'),'icon',month==='9999-12'?'disabled':'')}</div>
  <div class="grid">${dayNames.map(d=>'<strong>'+d+'</strong>').join('')}${b.cells.map(({n,k,q,status})=>{
  const now=today===k;
- const caption=status==='off'||status==='paused'?t('बंद','Off'):status==='extra'||status==='less'?(q>b.qty?'+':'−')+number(Math.abs(round(q-b.qty))):s.type==='count'&&q?'×'+q:now?t('आज','Today'):'';
- const label=fmt(k,{day:'numeric',month:'long',year:'numeric'})+' '+(labels[status]||((status==='off'||status==='paused')?t('बंद','Off'):''))+' '+(q!==null?times(q,s):'');
+ const caption=status==='planned'?t('तय','Plan'):status==='off'||status==='paused'?t('बंद','Off'):status==='extra'||status==='less'?(q>b.cells[n-1].qty?'+':'−')+number(Math.abs(round(q-b.cells[n-1].qty))):s.type==='count'&&q?'×'+q:now?t('आज','Today'):'';
+ const label=fmt(k,{day:'numeric',month:'long',year:'numeric'})+' '+(labels[status]||(status==='planned'?t('तय','Scheduled'):'' )||((status==='off'||status==='paused')?t('बंद','Off'):''))+' '+(q!==null?times(q,s):'');
  return btn('day',`<span>${n}</span>${caption?'<small>'+caption+'</small>':''}${status==='skip'||status==='extra'?icon(status):''}`,'day '+status+(now?' now':''),`data-day="${k}" aria-label="${esc(label)}" ${now?'aria-current="date"':''} ${n===1?'style="grid-column:'+(start+1)+'"':''}`)
  }).join('')}</div>
  <div class="legend">${Object.keys(labels).filter(k=>s.type==='daily'||k===(s.type==='fixed'?'skip':'normal')).map(k=>`<span><i class="${k}">${icon(k)}</i>${labels[k]}</span>`).join('')}${s.type==='fixed'?'<span>'+t('छुट्टी के दिन पर टैप करें','Tap a date to mark leave')+'</span>':''}</div></section>`
 }
 function summary(s,b){
  const fixed=s.type==='fixed';
- const rows=details(s,b);
+ const rows=[...details(s,b),...amounts(b)];
  const dots=new Map([[t('सामान्य','Normal'),'green'],[t('एक्स्ट्रा','Extra'),'amber'],[missed(s),'rust'],[t('कम आया','Short delivery'),'rust']]);
  return `<section class="card summary">
- <div class="billhead"><div><h3 tabindex="-1">${t('कुल हिसाब','Monthly bill')}</h3><div class="amount">${money(b.amount)}</div><div class="muted">${monthTitle()}</div></div>${book}</div>
+ <div class="billhead"><div><h3 tabindex="-1">${b.future?t('आने वाला महीना','Upcoming'):b.credit?creditWord():b.due?dueWord():chargeWord()}</h3><div class="amount">${money(b.future?(b.upcoming?b.rate:0):b.credit||b.due||b.amount)}</div><div class="muted">${monthTitle()}</div></div>${book}</div>
  <div class="rule"></div>
- <div class="breakdown">${!fixed?`<div><strong>${t('कुल आया','Delivered')}</strong><strong>${esc(times(b.total,s))} × ${money(b.rate)}</strong></div>`:''}
+ <div class="breakdown">${!fixed?rateRows(s,b).map(([l,v])=>'<div><strong>'+esc(l)+'</strong><strong>'+esc(v)+'</strong></div>').join(''):''}
+ ${b.received||b.brought?'<div><strong>'+chargeWord()+'</strong><strong>'+money(b.amount)+'</strong></div>':''}
  ${rows.map(([l,v])=>`<div><span>${s.type==='daily'?'<b class="dot '+(dots.get(l)||'neutral')+'"></b>':''}${l}</span><span>${esc(v)}</span></div>`).join('')}</div>
- ${b.paid?`<div class="paid">${ic('done')}<strong>${paidLabel(b.paid)}</strong>${btn('unpay',t('वापस करें','Unpaid'),'link')}</div>`:!b.amount?'<div class="nothing-due">'+noCharge()+'</div>':btn('pay',ic('done')+t('हिसाब हो गया','Mark Paid'),'primary wide')}
- ${btn('share',ic('wa',23)+t('बिल देखें और भेजें','Preview bill'),'outline wide')}
+ ${paymentControls(s,b)}
+ ${b.future?'':btn('share',ic('wa',23)+t('बिल देखें और भेजें','Preview bill'),'outline wide')}
  </section>`
 }
 function reminder(s){
@@ -806,65 +818,42 @@ function reminder(s){
  <div class="sub">${money(s.rate)} / ${months(s.cycle)}</div></div>${serviceControls(s)}</div>
  <div class="dates"><div>${t('पिछली बार भरा','Last paid')}<strong>${full(s.last)}</strong></div><div>${t('अगली तारीख','Next due')}<strong>${full(due)}</strong></div></div>
  <div class="recharge">${due?`<strong class="${left<=0?'late':''}">${ic('clock',17)}${label}</strong>`:btn('edit',ic('clock',18)+label,'link','data-id="'+s.id+'"')}
- ${btn('recharge',ic('check',19)+t('रिचार्ज हो गया','Mark Recharged'),'soft','data-id="'+s.id+'"')}</div></section>`
+ ${s.stopped?'<span>'+t('सेवा बंद','Stopped')+'</span>':btn('recharge',ic('check',19)+t('रिचार्ज हो गया','Mark Recharged'),'soft','data-id="'+s.id+'"')}</div></section>`
 }
 // Keep paise as integers when adding bills. A service with no charge is
 // neither paid nor outstanding. Its row stays available to record a delivery.
 function balance(bills){
- let total=0,remaining=0,due=0,paid=0;
+ let total=0,remaining=0,received=0,credit=0,due=0,paid=0;
  for(const b of bills){
-  const paise=Math.round(b.amount*100);
-  total+=paise;
-  if(b.paid)paid++;
-  else if(paise>0){due++;remaining+=paise}
+  total+=paise(b.amount);remaining+=paise(b.due);credit+=paise(b.credit);received+=paise(b.received);
+  if(b.paid)paid++;else if(b.due)due++
  }
- return {total:total/100,remaining:remaining/100,paidAmount:(total-remaining)/100,due,paid}
+ return {total:total/100,remaining:remaining/100,paidAmount:received/100,credit:credit/100,due,paid}
 }
 function noCharge(){return t('कुछ देना नहीं है','Nothing due')}
 function monthStrip(bills){
  if(!bills.size)return '';
  const {total,due,paid}=balance(bills.values());
+ if(month>currentPeriod())return '<div class="month-strip">'+t('आने वाला महीना · अभी देय नहीं','Upcoming month · Nothing due yet')+'</div>';
  const status=due?t(due+' बाकी, '+paid+' हो गए',due+' due, '+paid+' paid')
                   :paid?t('इस महीने का सारा हिसाब हो गया ✓','All bills settled for this month ✓'):noCharge();
  return `<button type="button" class="month-strip${!due&&paid?' settled':''}" data-act="overview" aria-haspopup="dialog" title="${t('हर बिल देखें','View all bills')}">
  <strong>${t('इस महीने का कुल:','Month Total:')} ${money(total)}</strong>
  <span aria-hidden="true">•</span> <span>${status}</span>${ic('next',19)}</button>`
 }
-function overview(period=month,lastPaid=''){
- const entries=data.filter(s=>s.type!=='remind').map(s=>({s,b:bill(s,period)}));
- const {paidAmount,remaining}=balance(entries.map(v=>v.b));
- const rank=({b})=>b.paid?2:b.amount?0:1;
- const rows=entries.sort((a,b)=>rank(a)-rank(b)).map(({s,b})=>{
-  const state=b.paid?paidLabel(b.paid):b.amount?t('बाकी','Due'):noCharge();
-  const attrs='data-id="'+s.id+'" data-period="'+period+'"';
-  const open=btn('open-bill',art(s.icon,30)+'<span>'+esc(nameOf(s))+'<small>'+state+'</small></span><strong>'+money(b.amount)+'</strong>'+ic('next',17),'bill-row'+(b.paid?' closed':b.amount?'':' empty-bill'),attrs);
-  const record=b.paid||!b.amount?'':btn('list-pay',t('पैसे दिए','Mark paid'),'soft record',attrs+' aria-label="'+esc(t(nameOf(s)+' का भुगतान दर्ज करें','Mark '+nameOf(s)+' paid'))+'"');
-  return '<div class="ledger-line">'+open+record+'</div>'
- }).join('');
- const last=data.find(s=>s.id===lastPaid&&s.paid[period]);
- const undoRow=last?`<div class="payment-note" role="status"><span>${esc(nameOf(last))} · ${money(bill(last,period).amount)} ${t('दर्ज हुआ','recorded')}</span>${btn('list-undo',t('वापस करें','Undo'),'link','data-id="'+last.id+'" data-period="'+period+'"')}</div>`:'';
- const step=(d,label)=>iconBtn('overview',d<0?'prev':'next',label,'icon',(d<0?period==='1000-01':period>=today.slice(0,7))?'disabled':'data-period="'+shift(period+'-01',d).slice(0,7)+'"');
- show(monthTitle(period),`<div class="ledger-totals">
- <div>${t('देना बाकी','Still due')}<strong>${money(remaining)}</strong></div>
- <div>${t('कुल दिए','Paid')}<strong>${money(paidAmount)}</strong></div></div>
- ${undoRow}<div class="all-bills">${rows}</div>`);
- const heading=$('#heading');
- heading.insertAdjacentHTML('beforebegin',step(-1,t('पिछला महीना','Previous month')));
- heading.insertAdjacentHTML('afterend',step(1,t('अगला महीना','Next month')));
- heading.parentElement.classList.add('ledger-title')
-}
 function render(){
+ $('#renewals').replaceChildren();
  if(recovering){$('main').innerHTML='<p class="empty">'+t('हिसाब खुल रहा है…','Opening diary…')+'</p>';return}
  header();storageWarning();
  if(storageError&&!demo&&!data.length){$('main').innerHTML='<div class="empty">'+btn('settings',t('पुराना हिसाब खोलें','Recover your diary'),'soft')+'</div>';return}
- const s=active(),reminders=data.filter(x=>x.type==='remind');
+ const s=active(),reminders=data.filter(x=>x.type==='remind'&&!x.stopped);
  if(!s){$('main').innerHTML='<section class="card empty">'+btn('new',ic('plus')+t('नया जोड़ें','Add New'),'primary')+'</section>';return}
  const bills=new Map();
- for(const service of data)if(service.type!=='remind')bills.set(service.id,bill(service));
- const b=bills.get(s.id);
+ for(const service of data)if(relevant(service,month))bills.set(service.id,bill(service));
+ const b=bills.get(s.id)||(s.type!=='remind'?bill(s):null);
  const tracker=b?calendar(s,b)+'<aside>'+summary(s,b)+reminders.map(reminder).join('')+'</aside>'
                  :'<aside class="solo">'+reminder(s)+'</aside>';
- $('main').innerHTML=tracker+monthStrip(bills)
+ $('main').innerHTML=tracker+monthStrip(bills);showReminder(reminders,s)
 }
 
 const cancel=()=>btn('close',t('रहने दें','Cancel'),'soft');
@@ -881,9 +870,14 @@ function confirmDialog(title,msg,label,fn){
 function daySheet(k,mode=''){
  const s=active(),b=bill(s,k.slice(0,7)),c=b.cells[+k.slice(8)-1],count=s.type==='count',fixed=s.type==='fixed';
  targetDay=k;
+ if(fixed&&holiday(s,k)){show(nameOf(s),'<p>'+shortDate(k)+' · '+t('साप्ताहिक छुट्टी, कटौती नहीं','Weekly holiday, no deduction')+'</p>');return}
+ b.qty=c.qty;b.rate=c.rate;
+ if(k>today&&s.days[k]!==undefined){
+  c.q=s.days[k];c.status=c.q>b.qty?'extra':c.q>0&&c.q<b.qty?'less':c.status
+ }
  const half=s.icon==='milk'||s.icon==='other',less=mode==='short';
  const delta=less?Math.max(.001,round(b.qty/4)):(half&&!count?0.5:1);
- const q=count?c.q||0:less?(c.status==='less'?c.q:Math.max(.001,round(b.qty/2))):c.status==='extra'?round(c.q-b.qty):delta;
+ const q=count?s.days[k]||0:less?(c.status==='less'?c.q:Math.max(.001,round(b.qty/2))):c.status==='extra'?round(c.q-b.qty):delta;
  const choices=fixed?btn('skip',ic('x')+t('छुट्टी','Leave'),'red'):
   btn('normal',ic('check')+t('सामान्य','Normal')+' · '+esc(times(b.qty,s)),'soft')+
   btn('skip',ic('x')+missed(s),'red')+
@@ -899,14 +893,14 @@ function daySheet(k,mode=''){
  <button class="primary">${t('सेव करें','Save')}</button></form>`;
  const clear=Object.hasOwn(s.days,k)?btn('clear',fixed?t('छुट्टी हटाएं','Clear leave'):t('इस दिन का बदलाव हटाएं','Clear day'),'link'):'';
  show(nameOf(s)+' • '+fmt(k,{day:'numeric',month:'long',year:'numeric'}),`<div class="stack">
- ${count||mode?quantity:choices}
+ ${k>today?'<small class="muted">'+t('इस दिन से पहले बिल में नहीं जुड़ेगा।','Scheduled entries count only when the date arrives.')+'</small>':''}${count||mode?quantity:choices}
  ${mode?btn('day',t('वापस','Back'),'link','data-day="'+k+'"'):clear}</div>`);
  const f=$('#quantity');
  if(!f)return;
  const input=$('#amount'),total=()=>count||less?+input.value:round(b.qty+Number(input.value));
  function update(){
   const valid=input.validity.valid;
-  const cost=charge(total(),b.paid?terms(s,k.slice(0,7)).rate:b.rate);
+  const cost=charge(total(),b.rate);
   $('.day-total').textContent=valid?(k===today?t('आज का कुल','Today’s total'):fmt(k))+' · '+times(total(),s)+' · '+money(cost):
    less?t('रोज़ से कम मात्रा लिखें','Enter less than the usual quantity')+' ('+times(b.qty,s)+')':'';
   for(const step of f.querySelectorAll('[data-by]')){
@@ -924,46 +918,22 @@ function saveDay(q){
  const s=active(),k=targetDay;
  const period=k.slice(0,7);
  const clear=q==null||s.type==='count'&&q===0;
- if(clear?s.days[k]===undefined:s.days[k]===q||(s.paid[period]&&s.type==='daily'&&s.days[k]===undefined&&k>=(s.paid[period].first||'')&&k<=s.paid[period].through&&scheduled(s.paid[period].weekly,k)&&!s.pauses?.[k]&&q===s.paid[period].qty)){modal.close();return}
+ const b=bill(s,period),cell=b.cells[+k.slice(-2)-1];
+ if(clear?s.days[k]===undefined:s.days[k]===q||s.type==='daily'&&cell.q===q&&s.days[k]===undefined){modal.close();return}
  const apply=()=>{
   modal.close();
   const note=clear?t('बदलाव हटाया','Entry cleared'):q===0?missed(s):times(q,s);
   change(nameOf(s)+' · '+fmt(k)+' · '+note,()=>{
-   delete s.paid[period];
-   if(clear)delete s.days[k];else{s.days[k]=q;if(s.pauses)delete s.pauses[k]}
+   if(clear)delete s.days[k];else s.days[k]=q;
+   if(period<month&&k<today&&month===currentPeriod())month=period
   })
  };
- if(s.paid[period]){
-  confirmDialog(t('हिसाब फिर से खोलें?','Reopen paid bill?'),
-   nameOf(s)+' • '+monthTitle()+' • '+money(bill(s,period).amount)+' — '+
-   t('इस बिल का भुगतान हो चुका है। बदलाव करने पर यह फिर बाकी दिखेगा और नए रेट से बनेगा।','This bill is paid. Editing it will mark it due and recalculate it at the current rate.'),
-   t('बदलाव करें','Reopen and edit'),apply)
+ if(b.entries.length||b.brought){
+  const copy=clone(s);
+  if(clear)delete copy.days[k];else copy.days[k]=q;
+  const after=bill(copy,period);
+  confirmDialog(t('बदलाव दर्ज करें?','Confirm correction'),nameOf(s)+' · '+shortDate(k)+' — '+t('दिए हुए पैसे सुरक्षित रहेंगे। ','Recorded payments will stay. ')+(after.credit?creditWord():dueWord())+' '+money(cardNumber(after)),t('दर्ज करें','Save change'),apply)
  }else apply()
-}
-function paySheet(service=active(),period=month,fromList=false){
- if(!service||service.type==='remind')return;
- const b=bill(service,period);
- if(b.paid||!b.amount)return;
- const who=nameOf(service)+(service.vendorName?' · '+service.vendorName:'');
- const early=service.type==='daily'&&period===today.slice(0,7)&&Number(today.slice(-2))<b.days;
- const note=early?`<p class="cutoff">${t('आज तक का बिल है। भुगतान दर्ज करने पर इस महीने की आगे की डिलीवरी अपने आप नहीं जुड़ेंगी।','This bill runs through today. Marking it paid stops automatic counting for the rest of this month.')}</p>`:'';
- const attrs='data-id="'+service.id+'" data-period="'+period+'" data-source="'+(fromList?'list':'bill')+'"';
- const option=(method,label,style)=>btn('method',label,style,attrs+' data-method="'+method+'"');
- show(t('भुगतान दर्ज करें','Record payment'),`<div class="payment-detail"><strong>${esc(who)}</strong><span>${monthTitle(period)}</span><strong>${money(b.amount)}</strong></div>
- ${note}<div class="stack">${option('Cash',t('नकद दिए','Paid in cash'),'soft')}${option('UPI',t('UPI से दिए','Paid by UPI'),'soft')}${option('',t('तरीका बताए बिना दर्ज करें','Save without method'),'primary')}
- ${fromList?btn('overview',t('सभी बिल देखें','Back to bills'),'link','data-period="'+period+'"'):''}</div>`)
-}
-function recordPayment(service,period,method,fromList){
- if(!service||service.type==='remind'||!modal.open||!['Cash','UPI',''].includes(method))return;
- const b=bill(service,period);
- if(b.paid||!b.amount)return;
- const message=nameOf(service)+' · '+money(b.amount)+' · '+t('हिसाब हो गया','Paid');
- if(!fromList)modal.close();
- const ok=change(message,()=>{
-  const {rate,qty,deduct,free}=terms(service,period);
-  service.paid[period]={rate,qty,deduct,free,method,date:today,through:today,weekly:{...service.weekly},first:service.first}
- });
- if(ok&&fromList){hideToast();overview(period,service.id)}
 }
 function field(label,id,val,props=''){
  return `<label>${label}<input name="${id}" value="${esc(val)}" ${props}></label>`
@@ -1019,8 +989,9 @@ function editor(id,fromBill=false){
  <div id="price-fields">${field(t('रेट (₹)','Rate (₹)'),'rate',s.rate,decimal)}
  <div id="unit-fields">${field(t('इकाई','Unit'),unitKey,unit(s),'maxlength="18" placeholder="'+t('जैसे लीटर','e.g. L')+'"')}</div>
  </div>
- <div data-kind="daily">${field(t('रोज़ कितना आता है?','Default daily quantity'),'qty',s.qty,'type="number" inputmode="decimal" min=".001" step=".001" max="999999" required')}${weekdayEditor(s)}</div>
- <div data-kind="fixed">
+ <div data-kind="daily">${field(t('रोज़ कितना आता है?','Default daily quantity'),'qty',s.qty,'type="number" inputmode="decimal" min=".001" step=".001" max="999999" required')}${weekdayEditor(s)}${specialEditor(s)}</div>
+ <div id="effective-box" hidden>${field(t('नया हिसाब कब से?','New rate or quantity from'),'effective',today,'type="date" min="'+currentPeriod()+'-01" max="'+today+'" required')}<small class="muted">${t('पहले की तारीखों का हिसाब नहीं बदलेगा।','Earlier dates keep their original amounts.')}</small></div>
+ <div data-kind="fixed">${restEditor(s)}
  <label class="check"><input type="checkbox" name="deduct" ${s.deduct?'checked':''}>${t('छुट्टी के पैसे काटें?','Deduct pay for leaves?')}</label>
  ${field(t('महीने में कितनी छुट्टी बिना कटौती?','Free leave days per month'),'free',s.free,'type="number" inputmode="numeric" min="0" max="31" required')}
  </div>
@@ -1030,6 +1001,8 @@ function editor(id,fromBill=false){
  <small id="phone-message" role="status" hidden></small>
  ${s.legacyContact?`<small class="muted">${t('पुराना नंबर','Previous number')} · ${esc(s.legacyContact)}. ${t('कॉल और चैट के लिए यह नंबर बंद है।','Calls and direct chats are disabled for this number.')}</small>`:''}
  <button class="primary wide">${t('सेव करें','Save')}</button>
+ ${s.contacts?.length?'<details class="weekly"><summary>'+t('पुराने संपर्क','Previous contacts')+'</summary>'+s.contacts.map(c=>'<p>'+esc(c.name)+' · '+esc(c.phone)+' · '+shortDate(c.until)+'</p>').join('')+'</details>':''}
+ ${id&&!s.stopped?btn('archive',t('सेवा बंद करें, हिसाब रखें','Stop service and keep records'),'outline','data-id="'+id+'"'):''}
  ${id?btn('delete',ic('trash',18)+t('हटाएं','Delete service'),'danger','data-id="'+id+'"'):''}</form>`);
  const f=$('#service'),e=f.elements;
  f.reset();
@@ -1046,7 +1019,14 @@ function editor(id,fromBill=false){
   e.free.parentElement.hidden=!e.deduct.checked;
   e.free.disabled=!e.deduct.checked||e.type.value!=='fixed'
  }
- e.type.onchange=e.deduct.onchange=update;update();
+ function changed(){
+  const changed=tariffChanged(f,s);
+  $('#effective-box').hidden=!changed;e.effective.disabled=!changed;
+  const all=f.querySelectorAll('.rest-week input:checked').length===7;
+  f.querySelectorAll('.rest-week input').forEach(x=>x.setCustomValidity(all&&e.type.value==='fixed'?t('एक काम का दिन चुनें','Keep at least one working day'):''))
+ }
+ f.addEventListener('input',changed);
+ e.type.onchange=e.deduct.onchange=()=>{update();changed()};update();changed();
  if(fromBill){
   e.vendorPhone.focus({preventScroll:true});
   e.vendorPhone.scrollIntoView({block:'center'})
@@ -1089,6 +1069,11 @@ function editor(id,fromBill=false){
    const since=(!id||s.type!=='daily')?(service.first||today):today;
    if(mask!==dayMask(service.weekly,since))service.weekly={...service.weekly,[since]:mask}
   }
+  applySchedule(f,s,service);
+  if(s.vendorPhone&&s.vendorPhone!==vendorPhone){
+   service.contacts=[...(s.contacts||[]),{until:today,name:s.vendorName,phone:s.vendorPhone}];
+   service.vendorSince=today
+  }
   if(vendorPhone)delete service.legacyContact;
   if(service.last!==s.last||service.cycle!==s.cycle)delete service.due;
   const apply=()=>{
@@ -1097,20 +1082,21 @@ function editor(id,fromBill=false){
    modal.close();
    change(nameOf(service)+' · '+t('सेव हो गया','Saved'),()=>{
     if(id)data[index]=service;else data.push(service);
-    if(!id||s.id===selected)selected=service.id
+    if(!id||s.id===selected)selected=service.id;
+    if(!id)month=currentPeriod()
    },s.type!==type);
-   reveal();
+   rememberSelection();reveal();
    if(fromBill&&active()===service&&service.type!=='remind')preview()
   };
-  if(id&&s.type!==type&&(Object.keys(s.days).length||Object.keys(s.paid).length||s.pauses||s.weekly||s.prior)){
-   service.days={};service.paid={};
+  if(id&&s.type!==type&&(Object.keys(s.days).length||Object.keys(s.paid).length||s.payments?.length||s.pauses||s.weekly||s.prior)){
+   service.days={};service.paid={};service.payments=[];
    confirmDialog(t('हिसाब का तरीका बदलें?','Change service type?'),t('इस सेवा की पुरानी एंट्री, तय दिन और पेमेंट हट जाएंगे।','This removes entries, schedules and payments for this service.'),t('बदलें','Change type'),apply)
   }else apply()
  }
 }
 function settings(){
  const option=standalone()?'':btn('install',ic('install')+installLabel(),'primary');
- show(t('सेटिंग्स','Settings'),'<div class="stack">'+option+btn('export',ic('down')+t('हिसाब की कॉपी सेव करें','Save a backup'),'soft')+btn('import',ic('up')+t('कॉपी से हिसाब वापस लाएं','Restore a backup'),'outline')+safetyOptions()+btn('reset',ic('trash')+t('सारा हिसाब मिटाएं','Reset all data'),'danger')+'</div>')
+ show(t('सेटिंग्स','Settings'),'<div class="stack">'+option+btn('export',ic('down')+t('हिसाब की कॉपी सेव करें','Save a backup'),'soft')+btn('import',ic('up')+t('कॉपी से हिसाब वापस लाएं','Restore a backup'),'outline')+safetyOptions()+(data.some(s=>s.stopped)?btn('stopped',t('बंद सेवाएँ','Stopped services'),'outline'):'')+btn('reset',ic('trash')+t('सारा हिसाब मिटाएं','Reset all data'),'danger')+'</div>')
 }
 function download(blob,name){
  const a=document.createElement('a');
@@ -1137,15 +1123,12 @@ function replaceAll(list){
  if(blocked&&!ok){storageError=true;render()}
  if(blocked&&ok)hideToast()
 }
-function receiptLines(s,b){
- return [[nameOf(s),monthTitle(b.period)],[t('रेट','Rate'),price(s,b)],...(s.type==='fixed'?[]:[[t('कुल आया','Delivered'),times(b.total,s)]]),...details(s,b),[t('पेमेंट','Payment'),b.paid?paidLabel(b.paid):b.amount?t('बाकी','Due'):noCharge()],[t('कुल हिसाब','Total'),money(b.amount)]]
-}
 function whatsappLink(s,text){
- const digits=activeDigits(s);
+ const digits=activeDigits(s,true);
  const label=digits?t('सीधे WhatsApp भेजें','Send Direct on WhatsApp')+' • '+recipient(s)
                    :t('WhatsApp पर भेजें','Send on WhatsApp');
  const url='https://wa.me/'+digits+'?text='+encodeURIComponent(text);
- const prompt=digits?'':btn('add-vendor',ic('plus',17)+t('सीधे चैट के लिए नंबर जोड़ें','Add vendor number for 1-tap WhatsApp'),'add-vendor','data-id="'+s.id+'"');
+ const prompt=digits?'':s.vendorSince&&month+'-01'<s.vendorSince?'<small class="muted">'+t('पुराने बिल के लिए संपर्क खुद चुनें।','Choose the contact for this earlier bill.')+'</small>':btn('add-vendor',ic('plus',17)+t('सीधे चैट के लिए नंबर जोड़ें','Add vendor number for 1-tap WhatsApp'),'add-vendor','data-id="'+s.id+'"');
  return `<div class="chat-option"><a class="direct primary" data-contact="${s.id}" target="_blank" rel="noopener noreferrer" href="${esc(url)}">${ic('wa',23)}<span>${esc(label)}</span></a>${prompt}<div class="offline-note" hidden role="status"></div></div>`
 }
 function billText(lines){
@@ -1239,7 +1222,7 @@ async function preview(){
   y+=Math.max(a.length,v.length)*28+14
  }
  dash(y-7);print(lines.at(-1)[0],220,y+30,21,'center');
- print(money(b.amount),220,y+84,40,'center','#285e40',900);
+ print(money(cardNumber(b)),220,y+84,40,'center','#285e40',900);
  const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
  if(!png)throw Error();
  if(!current())return;
@@ -1275,7 +1258,7 @@ document.addEventListener('click',e=>{
   }
   const s=active();
   if(!s||contact.dataset.contact!==s.id||!contact.isConnected){e.preventDefault();return}
-  const digits=activeDigits(s);
+  const digits=activeDigits(s,contact.classList.contains('direct'));
   const target=contact.classList.contains('call')?'tel:+'+digits:'https://wa.me/'+digits;
   if(contact.href.split('?')[0]!==target)e.preventDefault();
   return
@@ -1303,26 +1286,34 @@ document.addEventListener('click',e=>{
  case 'demo':
   hideToast();demo=!demo;
   if(demo){real=data;data=sample()}else data=real;
-  selected=data[0]?.id;month=today.slice(0,7);render();reveal();break;
+  selected=demo?data[0]?.id:startService(data);month=today.slice(0,7);render();reveal();break;
  case 'settings':settings();break;
  case 'folder':chooseFolder();break;
  case 'history':historySheet();break;
  case 'new':editor('');break;
  case 'edit':editor(id);break;
  case 'add-vendor':if(item&&item===s&&!activeDigits(s))editor(id,true);break;
- case 'select':selected=id;render();reveal();break;
+ case 'select':selected=id;rememberSelection();render();reveal();break;
  case 'overview':overview(el.dataset.period||month);break;
  case 'list-pay':paySheet(item,el.dataset.period,true);break;
- case 'list-undo':{
-  const period=el.dataset.period;
-  if(item?.paid[period]&&modal.open&&el.isConnected&&change(t('भुगतान हटाया','Payment removed'),()=>delete item.paid[period])){
-   hideToast();overview(period)
-  }
+ case 'list-undo':if(modal.open&&el.isConnected)removePayment(item,el.dataset.period,item?.payments.find(p=>p.id===el.dataset.entry),true);break;
+ case 'payments':paymentHistory();break;
+ case 'change-payment':case 'remove-payment':{
+  const p=s.payments.find(p=>p.id===el.dataset.entry&&p.month===month);
+  if(!p)return;
+  if(act==='change-payment')paySheet(s,month,false,p);
+  else confirmDialog(t('भुगतान हटाएँ?','Remove payment?'),nameOf(s)+' · '+shortDate(p.date)+' · '+money(p.value/100),t('हटाएँ','Remove'),()=>removePayment(s,month,p,false));
   break
  }
+ case 'leave-range':leaveSheet(s);break;
+ case 'archive':archiveService(item);break;
+ case 'stopped':oldServices();break;
+ case 'view-old':modal.close();selected=id;month=periodOf(item.stopped);render();reveal();break;
+ case 'renewal':selected=id;month=currentPeriod();rememberSelection();render();reveal();break;
+ case 'half':targetDay=today;saveDay(round(bill(s).qty/2));break;
  case 'open-bill':
   if(!item||item.type==='remind')return;
-  modal.close();month=el.dataset.period||month;selected=id;render();reveal();
+  modal.close();month=el.dataset.period||month;selected=id;rememberSelection();render();reveal();
   $('.summary').scrollIntoView({block:'center'});
   $('.billhead h3').focus({preventScroll:true});break;
  case 'today':month=today.slice(0,7);render();break;
@@ -1334,7 +1325,7 @@ document.addEventListener('click',e=>{
  case 'skipToday':targetDay=today;saveDay(0);break;
  case 'extra':case 'short':daySheet(targetDay,act);break;
  case 'skip':saveDay(0);break;
- case 'normal':saveDay(bill(s,targetDay.slice(0,7)).qty);break;
+ case 'normal':saveDay(bill(s,periodOf(targetDay)).cells[+targetDay.slice(-2)-1].qty);break;
  case 'clear':saveDay(null);break;
  case 'one':case 'less':targetDay=today;saveDay(Math.max(0,(s.days[today]||0)+(act==='one'?1:-1)));break;
  case 'step':{
@@ -1344,8 +1335,7 @@ document.addEventListener('click',e=>{
  }
  case 'pause':pauseSheet();break;
  case 'pay':paySheet();break;
- case 'method':if(el.isConnected)recordPayment(item,el.dataset.period,method,el.dataset.source==='list');break;
- case 'unpay':change(t('हिसाब बाकी है','Marked unpaid'),()=>delete s.paid[month]);break;
+ case 'method':break;
  case 'recharge':change(nameOf(item)+' · '+t('अगला रिचार्ज','Next recharge')+' '+fmt(shift(today,item.cycle),{day:'numeric',month:'short',year:'numeric'}),()=>{item.last=today;item.due=shift(today,item.cycle)});break;
  case 'delete':{
   const target=id;
@@ -1356,7 +1346,7 @@ document.addEventListener('click',e=>{
  case 'undo':{const fn=undo;hideToast();fn?.();reveal();break}
  case 'confirm':modal.close();confirmFn();break;
  case 'close':modal.close();break;
- case 'export':download(new Blob([demo?JSON.stringify({version:1,services:data,demo:true}):pack(data)],{type:'application/json'}),'HomeTally-'+(demo?'Demo-':'')+today+'.json');break;
+ case 'export':if(!demo)stampCopy('export');download(new Blob([demo?JSON.stringify({version:2,services:data,demo:true}):pack(data)],{type:'application/json'}),'HomeTally-'+(demo?'Demo-':'')+today+'.json');break;
  case 'import':$('#importer').click();break;
  case 'reset':confirmDialog(t('सारा डेटा रीसेट करें?','Reset all data?'),demo?t('डेमो की एंट्री हट जाएंगी।','This clears the demo entries.'):t('सारे बिल और एंट्री हट जाएंगे।','This will erase all bills and entries.'),t('आगे बढ़ें','Continue'),()=>confirmDialog(t('पक्का रीसेट करें?','Confirm reset?'),t('सिर्फ़ पहली पाँच सेवाएं बचेंगी।','Only the five default services will remain.'),t('रीसेट करें','Reset all'),()=>replaceAll(defaults())));break;
  case 'share':preview();break;
@@ -1370,7 +1360,7 @@ function refreshDate(){
  if(month===today.slice(0,7))month=k.slice(0,7);
  today=k;render()
 }
-document.addEventListener('visibilitychange',refreshDate);setInterval(refreshDate,60000);
+window.addEventListener('pageshow',refreshDate);document.addEventListener('visibilitychange',refreshDate);setInterval(refreshDate,60000);
 window.addEventListener('storage',e=>{
  if(e.key==='ht-theme'){
   setTheme(e.newValue==='light'?'light':'dark');
@@ -1501,15 +1491,42 @@ let lastRaw=null,recovering=false,mirrorOK=false,recovered=false,database=null;
 let pendingHistory=[],historyOpening=false;
 let historyOK=false,revisionQueue=Promise.resolve(),writeConflict=false;
 let folder=null,folderState='',folderQueue=Promise.resolve(),persistAttempted=false;
-const pack=list=>JSON.stringify({version:1,services:list});
+const pack=list=>JSON.stringify({version:2,services:list});
 function unpack(raw){
  if(!raw)return null;
  try{return validate(JSON.parse(raw))}catch{return null}
 }
-function openHistory(){
+function rememberSelection(){
+ if(!demo&&selected)try{localStorage.setItem(KEY+'-service',selected)}catch{}
+}
+function startService(list){
+ let id;
+ try{id=localStorage.getItem(KEY+'-service')}catch{}
+ return (list.find(s=>s.id===id&&!s.stopped)||list.find(s=>!s.stopped)||list[0])?.id
+}
+const checkpoint=KEY+'-protected',upgrade=KEY+'-original';
+function verifiedCopy(k,raw){
+ if(!unpack(raw))throw Error('Unreadable copy');
+ localStorage.setItem(k,raw);
+ if(localStorage.getItem(k)!==raw)throw Error('Copy not verified')
+}
+function stampCopy(kind){
+ try{localStorage.setItem(KEY+'-'+kind,Date.now().toString())}catch{}
+}
+function backupStatus(){
+ const lines=[];
+ for(const [kind,label] of [['local',t('इस डिवाइस पर कॉपी','Device copy')],['folder',t('फ़ोल्डर में कॉपी','Folder backup')],['export',t('डाउनलोड शुरू किया','Download requested')]]){
+  try{
+   const time=+localStorage.getItem(KEY+'-'+kind);
+   if(time)lines.push(label+' · '+new Date(time).toLocaleString(t('hi-IN','en-IN'),{dateStyle:'medium',timeStyle:'short'}))
+  }catch{}
+ }
+ return lines.length?'<small class="backup-times">'+lines.join('<br>')+'</small>':''
+}
+function openHistory(name=ARCHIVE){
  try{
   if(!window.indexedDB)return null;
-  const request=indexedDB.open(ARCHIVE,1);
+  const request=indexedDB.open(name,1);
   return new Promise(resolve=>{
    request.onupgradeneeded=()=>{
     request.result.createObjectStore('copies');
@@ -1564,7 +1581,7 @@ function storageWarning(){
   !storageError&&!mirrorOK&&!historyOK?t('एक ही कॉपी बची है। सेटिंग्स में हिसाब की कॉपी सेव करें।','Only one copy is available. Save a backup in Settings.'):''
 }
 function mirror(raw){
- try{localStorage.setItem(MIRROR,raw);mirrorOK=localStorage.getItem(MIRROR)===raw}
+ try{localStorage.setItem(MIRROR,raw);mirrorOK=localStorage.getItem(MIRROR)===raw;if(mirrorOK)stampCopy("local")}
  catch{mirrorOK=false}
 }
 function requestProtection(){
@@ -1572,22 +1589,56 @@ function requestProtection(){
  persistAttempted=true;
  try{navigator.storage.persist().catch(()=>{})}catch{}
 }
+async function upgradeFolder(){
+ const old=await openHistory(OLD+'-history');
+ if(!old)return;
+ try{
+  const previous=await new Promise((resolve,reject)=>{
+   const tx=old.transaction('options','readonly'),request=tx.objectStore('options').get('folder');
+   tx.oncomplete=()=>resolve(request.result);tx.onabort=()=>reject(tx.error)
+  });
+  if(!previous?.handle||folder)return;
+  // Keep the user's chosen parent folder but never overwrite files from v1.
+  const config={handle:previous.handle,name:'HomeTally-'+uid()};
+  await transact('options','readwrite',store=>store.add(config,'folder'));
+  folder=config
+ }finally{old.close()}
+}
+async function previousHistory(){
+ const old=await openHistory(OLD+'-history');
+ if(!old)return [];
+ try{
+  return await new Promise((resolve,reject)=>{
+   const tx=old.transaction('copies','readonly'),rows=tx.objectStore('copies').getAll();
+   tx.oncomplete=()=>resolve(rows.result);tx.onabort=()=>reject(tx.error)
+  })
+ }finally{old.close()}
+}
 function initializeRecords(){
- let primary=null,spare=null;
+ let primary=null,spare=null,old=null,original=null,protectedCopy=null,started=false;
  try{
   hi=localStorage.getItem('ht-lang')!=='en';
   lastRaw=localStorage.getItem(KEY);
   primary=unpack(lastRaw);
   spare=localStorage.getItem(MIRROR);
+  started=!!localStorage.getItem(KEY+'-active');
+  protectedCopy=localStorage.getItem(checkpoint);
+  original=localStorage.getItem(upgrade);
+  if(!started&&!lastRaw&&!spare){
+   const a=localStorage.getItem(OLD),b=localStorage.getItem(OLD+'-copy');
+   old=unpack(a)?a:b||a
+  }
  }catch{storageError=true}
  const start=lastRaw;
  const open=openHistory();historyOpening=Boolean(open);
  function finish(records){
-  data=records;real=records;selected=data[0]?.id;
+  data=records;real=records;selected=startService(data);
   const next=pack(data);
   try{
    if(localStorage.getItem(KEY)!==lastRaw)throw Error();
-   if(lastRaw!==next)localStorage.setItem(KEY,next);
+   if(old&&unpack(old)&&!original)verifiedCopy(upgrade,old);
+   if(lastRaw!==next)verifiedCopy(KEY,next);
+   localStorage.setItem(KEY+'-active','1');
    lastRaw=next;storageError=false;
    if(spare!==next)mirror(next);else mirrorOK=true
   }catch{storageError=true}
@@ -1595,7 +1646,9 @@ function initializeRecords(){
  if(primary)finish(primary);
  else if(open){recovering=true;data=real=[]}
  else if(unpack(spare)){recovered=true;finish(unpack(spare))}
- else if(!storageError&&lastRaw===null&&spare===null)finish(defaults());
+ else if(unpack(old))finish(unpack(old));
+ else if(unpack(protectedCopy)||unpack(original))finish(unpack(protectedCopy)||unpack(original));
+ else if(!storageError&&!started&&!old&&lastRaw===null&&spare===null)finish(defaults());
  else{storageError=true;data=real=[]}
  if(!open)return;
  return open.then(async db=>{
@@ -1614,14 +1667,22 @@ function initializeRecords(){
      restored=unpack(old[0]?.raw)
     }catch{failed=true}
    }
+   if(!restored&&!started&&!unpack(old)&&db){
+    try{
+     const versions=await previousHistory();
+     old=versions.sort((a,b)=>b.time-a.time).find(e=>unpack(e.raw))?.raw||old;
+     if(versions.length&&!old)failed=true
+    }catch{failed=true}
+   }
+   restored??=unpack(protectedCopy)||unpack(original)||unpack(old);
    let current=start;
    try{current=localStorage.getItem(KEY)}catch{failed=true}
    if(current!==start){
     lastRaw=current;restored=unpack(current);failed=true
    }
    if(restored){recovered=true;finish(restored)}
-   else if(!failed&&!storageError&&start===null&&spare===null&&!latest)finish(defaults());
-   else if(!db&&!storageError&&start===null&&spare===null)finish(defaults());
+   else if(!failed&&!storageError&&!started&&!old&&start===null&&spare===null&&!latest)finish(defaults());
+   else if(!db&&!storageError&&!started&&!old&&start===null&&spare===null)finish(defaults());
    else storageError=true;
    recovering=false;render();
    if(recovered)toast(t('कॉपी से हिसाब वापस आ गया','Diary recovered from a saved copy'))
@@ -1634,8 +1695,9 @@ function initializeRecords(){
   }
   if(db)try{
    folder=await transact('options','readonly',s=>s.get('folder'));
+   if(!folder&&!started&&old&&!storageError)await upgradeFolder();
    if(folder&&!storageError&&lastRaw)writeFolder(lastRaw)
-  }catch{}
+  }catch{folderState='error'}
   storageWarning()
  })
 }
@@ -1646,6 +1708,7 @@ function save(reason='',important=false){
  try{
   const previous=lastRaw;
   if(localStorage.getItem(KEY)!==previous){writeConflict=true;return false}
+  if(important&&previous&&unpack(previous))verifiedCopy(checkpoint,previous);
   const raw=pack(data);
   if(!unpack(raw))return false;
   localStorage.setItem(KEY,raw);
@@ -1658,7 +1721,14 @@ function save(reason='',important=false){
 }
 async function listCopies(){
  await revisionQueue;
- const entries=await transact('copies','readonly',s=>s.getAll());
+ const entries=database?await transact('copies','readonly',s=>s.getAll()):[];
+ try{
+  for(const [k,title] of [[checkpoint,t('बड़े बदलाव से पहले','Before major change')],[upgrade,t('अपडेट से पहले','Before upgrade')]]){
+   const raw=localStorage.getItem(k);
+   if(raw)entries.push({time:0,raw,title})
+  }
+  if(database&&localStorage.getItem(upgrade))entries.push(...await previousHistory())
+ }catch{}
  const seen=new Set([lastRaw]);
  return entries.filter(e=>e&&typeof e.raw==='string').sort((a,b)=>b.time-a.time)
   .filter(e=>{if(seen.has(e.raw)||!unpack(e.raw))return false;seen.add(e.raw);return true})
@@ -1678,7 +1748,7 @@ function restorePrompt(raw){
  modal.querySelector('p').className='restore-note'
 }
 async function historySheet(){
- if(demo||!database)return;
+ if(demo)return;
  show(t('पुराना हिसाब','Earlier copies'),'<div id="versions" class="stack"></div>');
  const host=$('#versions');
  try{
@@ -1690,7 +1760,7 @@ async function historySheet(){
    const row=document.createElement('button');
    row.type='button';row.className='soft copy-row';
    const previous=e.reason?t('इससे पहले','Before')+' · '+e.reason:'';
-   row.textContent=label+(previous?'\n'+previous:'');
+   row.textContent=e.title||label+(previous?'\n'+previous:'');
    row.onclick=()=>{if(row.isConnected&&modal.open&&!demo)restorePrompt(e.raw)};
    host.append(row)
   }
@@ -1698,12 +1768,12 @@ async function historySheet(){
 }
 function safetyOptions(){
  if(demo)return '';
- const history=database?btn('history',ic('clock')+t('पुराना हिसाब वापस लाएं','Earlier copies'),'outline'):'';
+ const history=btn('history',ic('clock')+t('पुराना हिसाब वापस लाएं','Earlier copies'),'outline');
  const auto=database&&typeof window.showDirectoryPicker==='function'?
   btn('folder',ic('down')+(folder&&folderState!=='error'?t('फ़ोल्डर की कॉपी बंद करें','Stop folder backups'):t('फ़ोल्डर में अपने आप कॉपी रखें','Back up automatically to a folder')),'outline'):'';
- const note=folderState==='ok'?t('फ़ोल्डर में भी कॉपी सेव है।','A copy is saved in your folder.'):
+ const note=folderState==='error'?t('फ़ोल्डर की अनुमति जाँचें या कॉपी डाउनलोड करें।','Check folder permission or download a backup.'):folderState==='ok'?t('फ़ोल्डर में भी कॉपी सेव है।','A copy is saved in your folder.'):
   t('फ़ोन बदलने या ब्राउज़र का डेटा मिटने पर हिसाब बचाने के लिए एक कॉपी फ़ोन से बाहर भी रखें।','Keep a backup outside this device in case it is lost or browser data is cleared.');
- return history+auto+'<small class="muted">'+note+'</small>'
+ return backupStatus()+history+auto+'<small class="muted">'+note+'</small>'
 }
 // A folder is used only after an explicit choice in Settings. One verified file
 // per day, inside a unique directory, never overwrites an unrelated user file.
@@ -1723,7 +1793,7 @@ function writeFolder(raw){
     await writer.write(raw);await writer.close();
     if((await (await file.getFile()).text())!==raw)throw Error()
    }
-   if(config===folder)folderState='ok'
+   if(config===folder){folderState='ok';stampCopy('folder')}
   }catch{if(config===folder)folderState='error'}
   storageWarning()
  })
@@ -1803,7 +1873,7 @@ function weekdayEditor(s){
  ${s.id?'<div class="first-date">'+first+'<small class="muted">'+t('इससे पहले सिर्फ़ हाथ से दर्ज डिलीवरी गिनी जाएँगी। चुकाए बिल नहीं बदलेंगे।','Only manual entries count before this date. Paid bills stay unchanged.')+'</small></div>':''}</details>`
 }
 function chosenMask(form){
- return Array.from(form.querySelectorAll('.weekdays input:checked')).reduce((v,x)=>v|Number(x.value),0)
+ return Array.from(form.querySelectorAll('.weekdays:not(.rest-week) input:checked')).reduce((v,x)=>v|Number(x.value),0)
 }
 function bindPattern(form){
  const panel=form.querySelector('.weekly');
@@ -1816,7 +1886,7 @@ function nextDate(k){
  const d=date(k);d.setDate(d.getDate()+1);return key(d)
 }
 function pauseSheet(){
- const services=data.filter(s=>s.type==='daily');
+ const services=data.filter(s=>s.type==='daily'&&!s.stopped);
  const choices=services.map(s=>`<label class="check"><input type="checkbox" name="service" value="${s.id}" ${s===active()?'checked':''}>${art(s.icon,26)}${esc(nameOf(s))}</label>`).join('');
  const canResume=services.some(s=>Object.keys(s.pauses||{}).length);
  show(t('कई दिन रोकें','Pause deliveries'),`<form id="pause" class="stack">
@@ -1838,7 +1908,7 @@ function pauseSheet(){
    if(!selected.has(s.id))continue;
    const before=changes.length;
    for(let k=start;k<=end;){
-    if(s.paid[k.slice(0,7)]||Object.hasOwn(s.days,k))protectedDays++;
+    if(s.paid[k.slice(0,7)]?.locks?.[k]||s.paid[k.slice(0,7)]?.legacyEnd>=k||Object.hasOwn(s.days,k))protectedDays++;
     else if(remove?s.pauses?.[k]:k>=(s.first||'')&&!s.pauses?.[k]&&scheduled(s.weekly,k))changes.push({s,k});
     if(k===end)break;
     k=nextDate(k)
@@ -1871,8 +1941,412 @@ function pauseSheet(){
  }
 }
 
+// Amounts in the payment book are integer paise. Carry credit forward within
+// one service only. An unpaid month remains separately payable.
+const paise=x=>Math.round(x*100);
+const periodOf=d=>d.slice(0,7);
+const nextMonth=m=>periodOf(shift(m+'-01',1));
+function dated(map,k,fallback){
+ let found='';
+ for(const d of Object.keys(map||{}))if(d<=k&&d>found)found=d;
+ return found?map[found]:fallback
+}
+function holiday(s,k){return Boolean(dated(s.rest,k,0)&(1<<date(k).getDay()))}
+function dayTerms(s,k,base=terms(s,periodOf(k))){
+ const sheet=dated(s.tariffs,k,base);
+ const override=sheet.special?.[date(k).getDay()];
+ return {rate:override?.rate??sheet.rate,qty:override?.qty??sheet.qty}
+}
+function entriesFor(s,m){return (s.payments||[]).filter(p=>p.month===m)}
+function checkBook(s){
+ const validMonth=m=>typeof m==='string'&&validDate(m+'-01');
+ const pair=p=>record(p)&&num(p.rate)&&num(p.qty)&&p.qty>0;
+ function mapOK(obj,test){
+  if(obj!==undefined&&(!record(obj)||Object.entries(obj).some(([k,v])=>!validDate(k)||!test(v))))throw Error()
+ }
+ const ids=new Set();
+ if(s.payments!==undefined&&!Array.isArray(s.payments))throw Error();
+ for(const p of s.payments||[]){
+  if(!record(p)||typeof p.id!=='string'||!/^[-a-z0-9]{1,80}$/.test(p.id)||ids.has(p.id)||!validMonth(p.month)||!validDate(p.date)||!Number.isSafeInteger(p.value)||p.value<=0||!['','Cash','UPI'].includes(p.method))throw Error();
+  ids.add(p.id)
+ }
+ if(s.tracking!==undefined&&(!validMonth(s.tracking)||s.tracking<'1900-01'))throw Error();
+ if(s.stopped!==undefined&&!validDate(s.stopped))throw Error();
+ if(s.vendorSince!==undefined&&!validDate(s.vendorSince))throw Error();
+ if(s.contacts!==undefined&&(!Array.isArray(s.contacts)||s.contacts.some(c=>!record(c)||!validDate(c.until)||typeof c.name!=='string'||typeof c.phone!=='string'||c.name.length>60||c.phone.length>32)))throw Error();
+ mapOK(s.rest,v=>Number.isInteger(v)&&v>=0&&v<127);
+ mapOK(s.tariffs,p=>pair(p)&&record(p.special)&&Object.entries(p.special).every(([k,v])=>/^[0-6]$/.test(k)&&pair(v)));
+ for(const p of Object.values(s.paid)){
+  mapOK(p.locks,v=>pair(v)&&typeof v.on==='boolean'&&typeof v.rest==='boolean');
+  if(p.legacyEnd!==undefined&&!validDate(p.legacyEnd))throw Error()
+ }
+}
+function migrateBook(s){
+ // v1 settled snapshots only stored terms and a cutoff. Calculate once,
+ // using the exact old formula, including any manually entered future dates.
+ s.payments=[];
+ for(const [m,p] of Object.entries(s.paid)){
+  const dates=Array.from({length:countDays(m)},(_,i)=>m+'-'+pad(i+1));
+  const units=round(dates.reduce((sum,k)=>{
+   const q=s.days[k];
+   if(s.type==='count')return sum+(q||0);
+   if(s.type==='fixed')return sum+Number(q===0);
+   return sum+(q??(k<=(p.through||today)&&k>=(p.first||'')&&scheduled(p.weekly,k)&&!s.pauses?.[k]?p.qty:0))
+  },0));
+  const cuts=p.deduct?Math.max(0,units-p.free):0;
+  const value=s.type==='fixed'?Math.round(paise(p.rate)*(dates.length-cuts)/dates.length):paise(charge(units,p.rate));
+  p.legacyEnd=m<periodOf(today)?dates.at(-1):today;
+  if(value)s.payments.push({id:'old-'+m,month:m,date:p.date,method:p.method,value})
+ }
+}
+function charges(s,m,now){
+ const days=countDays(m),lock=s.paid[m],base=terms(s,m),fixed=s.type==='fixed';
+ const {free,deduct}=lock||base,weekly=s.weekly,first=lock?.first||s.first||'';
+ const future=m>periodOf(now);
+ let total=0,normal=0,extra=[],skip=[],orders=[],cells=[],off=[],scale=0n;
+ const groups=new Map();
+ for(let n=1;n<=days;n++){
+  const k=m+'-'+pad(n),raw=s.days[k],frozen=lock?.locks?.[k];
+  const legacy=lock?.legacyEnd&&k<=lock.legacyEnd;
+  const {qty,rate}=frozen||(legacy?lock:dayTerms(s,k,base));
+  const ended=s.stopped&&k>s.stopped;
+  const later=k>now;
+  const listed=raw!==undefined;
+  let q=null,status='',on=false,rest=false;
+  if(s.type==='daily'){
+   const rules=legacy?lock.weekly:weekly;
+   const begins=legacy?lock.first:s.first;
+   rest=frozen?.rest??(k>=(begins||'')&&!scheduled(rules,k));
+   on=frozen?.on??(k>=(begins||'')&&!rest&&(!legacy||k<=lock.through));
+   const paused=!!s.pauses?.[k];
+   if(later&&listed&&!ended)status='planned';
+   else if(!later&&listed&&!ended)q=raw;
+   else if(!ended){
+    if(rest||paused){
+     status=rest?'off':'paused';
+     if(!later)off.push(k)
+    }else if(!later&&on)q=qty
+   }
+   if(q!==null)status=q===0?'skip':q===qty?'normal':q<qty?'less':'extra';
+   if(status==='normal')normal++;
+   if(status==='skip')skip.push(k);
+   if(status==='extra'||status==='less')extra.push({k,q:round(q-qty)})
+  }else if(s.type==='count'&&raw>0&&!ended){
+   if(later)status='planned';
+   else{q=raw;status='normal';orders.push({k,q})}
+  }else if(fixed){
+   rest=frozen?.rest??holiday(s,k);
+   if(rest&&!ended)status='off';
+   else if(!ended&&raw===0){status=later?'planned':'skip';if(!later)skip.push(k)}
+  }
+  if(q>0){
+   const units=Math.round(q*1000);
+   scale+=BigInt(units)*BigInt(paise(rate));
+   const group=groups.get(rate)||{rate,units:0,dates:[]};
+   group.units+=units;group.dates.push(k);groups.set(rate,group)
+  }
+  total+=q||0;cells.push({n,k,q,status,qty,rate,on,rest})
+ }
+ const relevant=cells[m===periodOf(now)?Number(now.slice(-2))-1:days-1];
+ const qty=relevant.qty,rate=fixed?(lock||base).rate:relevant.rate;
+ const cuts=deduct?Math.max(0,skip.length-free):0;
+ const upcoming=future&&fixed&&(!s.stopped||m<=periodOf(s.stopped));
+ const cents=fixed?(future||s.stopped&&m>periodOf(s.stopped)?0:Math.round(paise(rate)*(days-cuts)/days)):Number((scale+500n)/1000n);
+ return {days,rate,qty,total:round(total),normal,extra,skip,orders,cells,amount:cents/100,cuts,deduct,free,off,weekly,first,period:m,future,upcoming,groups:[...groups.values()]}
+}
+function carryInto(s,m,now){
+ const funds=new Map();
+ for(const p of s.payments||[])if(p.month<m)funds.set(p.month,(funds.get(p.month)||0)+p.value);
+ let carry=0,last='';
+ for(const period of [...funds.keys()].sort()){
+  while(carry&&last&&last<period){
+   if(last>periodOf(now)||s.stopped&&last>periodOf(s.stopped))break;
+   carry=Math.max(0,carry-paise(charges(s,last,now).amount));last=nextMonth(last)
+  }
+  carry=Math.max(0,carry+funds.get(period)-paise(charges(s,period,now).amount));
+  last=nextMonth(period)
+ }
+ while(carry&&last&&last<m){
+  if(s.stopped&&last>periodOf(s.stopped))break;
+  if(last>periodOf(now))break;
+  carry=Math.max(0,carry-paise(charges(s,last,now).amount));last=nextMonth(last)
+ }
+ return carry
+}
+function bill(s,m=month,now=today){
+ const b=charges(s,m,now),entries=entriesFor(s,m);
+ const brought=carryInto(s,m,now),received=entries.reduce((a,p)=>a+p.value,0);
+ const delta=paise(b.amount)-brought-received;
+ const paid=delta<=0&&b.amount>0?(entries.at(-1)||{credit:true}):null;
+ return {...b,entries,paid,brought:brought/100,received:received/100,due:Math.max(0,delta)/100,credit:Math.max(0,-delta)/100}
+}
+function rememberCharges(s,m){
+ const prev=s.paid[m],b=charges(s,m,today);
+ const locks={...prev?.locks};
+ for(const {k,rate,qty,on,rest} of b.cells)if(k<=today)locks[k]={rate,qty,on,rest};
+ const p=entriesFor(s,m).at(-1);
+ if(!p){delete s.paid[m];return}
+ s.paid[m]={...prev,rate:b.rate,qty:b.qty,free:b.free,deduct:b.deduct,through:today,first:prev?.first||s.first,date:p.date,method:p.method,locks}
+}
+function olderBills(m){
+ const rows=[];
+ for(const s of data){
+  if(s.type==='remind')continue;
+  // Do not invent years of debt before the diary was in use.
+  const dates=new Set([...Object.keys(s.days).map(periodOf),...(s.payments||[]).map(p=>p.month)]);
+  for(let k=s.tracking;k&&k<m&&k<periodOf(today)&&(!s.stopped||k<=periodOf(s.stopped));k=nextMonth(k))dates.add(k);
+  for(const k of dates)if(k<m&&k<periodOf(today)){
+   const b=bill(s,k);
+   if(b.due)rows.push({s,b})
+  }
+ }
+ return rows.sort((a,b)=>b.b.period.localeCompare(a.b.period))
+}
+
+const currentPeriod=()=>periodOf(today);
+const shortDate=k=>fmt(k,{day:'numeric',month:'short',year:'numeric'});
+const methodLabel=method=>method==='Cash'?t('नकद','Cash'):method;
+const creditWord=()=>t('अग्रिम शेष','Credit left');
+const dueWord=()=>t('देना बाकी','Still due');
+const gotWord=()=>t('कुल दिए','Paid');
+const chargeWord=()=>t('कुल बिल','Charges');
+const cardNumber=b=>b.credit||b.due;
+const statusWord=b=>b.future?t('आने वाला महीना','Upcoming'):b.credit?creditWord():b.paid?paidLabel(b.paid):b.due?dueWord():noCharge();
+function amounts(b){
+ const rows=[];
+ if(b.brought)rows.push([t('पिछला अग्रिम','Credit brought forward'),money(b.brought)]);
+ for(const p of b.entries)rows.push([t('दिए','Paid')+' · '+shortDate(p.date)+(p.method?' · '+methodLabel(p.method):''),money(p.value/100)]);
+ return rows
+}
+// Compress only consecutive delivery dates. Gaps and exceptions remain visible.
+function dateRuns(dates){
+ const runs=[];
+ for(const k of dates){
+  const n=Number(k.slice(-2)),last=runs.at(-1);
+  if(last&&last.end+1===n)last.end=n;
+  else runs.push({start:n,end:n})
+ }
+ return runs.map(r=>r.start===r.end?r.start:r.start+'–'+r.end).join(', ')+' '+fmt(dates[0],{month:'short'})
+}
+function rateRows(s,b){
+ if(s.type==='fixed'||!b.groups.length)return [[t('रेट','Rate'),price(s,b)]];
+ return b.groups.map(g=>[b.groups.length>1?dateRuns(g.dates):t('कुल आया','Delivered'),times(g.units/1000,s)+' × '+money(g.rate)])
+}
+function receiptLines(s,b){
+ return [[nameOf(s),monthTitle(b.period)],...rateRows(s,b),...(s.type!=='fixed'&&b.groups.length!==1?[[t('कुल आया','Delivered'),times(b.total,s)]]:[]),...details(s,b),[chargeWord(),money(b.amount)],...amounts(b),[t('स्थिति','Status'),b.paid?t('हिसाब हो गया','Paid'):b.due?t('बाकी','Due'):noCharge()],[b.credit?creditWord():dueWord(),money(cardNumber(b))]]
+}
+function paymentControls(s,b){
+ if(b.future)return '<div class="nothing-due">'+t('अभी भुगतान बाकी नहीं है','No payment due yet')+'</div>';
+ const history=b.entries.length?btn('payments',ic('clock',18)+t('दिए हुए पैसे देखें','Payment history'),'link wide'):'';
+ const status=b.paid?'<div class="paid">'+ic('done')+'<strong>'+esc(paidLabel(b.paid))+'</strong></div>':!b.due?'<div class="nothing-due">'+noCharge()+'</div>':'';
+ const label=b.due?t('पैसे दिए','Record payment')+' · '+money(b.due):t('अग्रिम दर्ज करें','Record advance');
+ return status+history+((!s.stopped&&b.period===currentPeriod())||b.due?btn('pay',ic('done')+label,b.due?'primary wide':'link wide'):'')
+}
+function paySheet(s=active(),m=month,fromList=false,edit=null){
+ if(!s||s.type==='remind'||m>currentPeriod())return;
+ const b=bill(s,m),who=nameOf(s)+(s.vendorName?' · '+s.vendorName:'');
+ const amount=edit?edit.value/100:b.due||'';
+ const back=edit?btn('payments',t('वापस','Back'),'link'):fromList?btn('overview',t('सभी बिल देखें','Back to bills'),'link','data-period="'+m+'"'):'';
+ const option=(method,label)=>btn('method',label,edit?.method===method?'primary':!method?'link':'soft','data-method="'+method+'"');
+ show(edit?t('भुगतान सुधारें','Edit payment'):t('भुगतान दर्ज करें','Record payment'),`<div class="payment-detail"><strong>${esc(who)}</strong><span>${monthTitle(m)}</span><strong>${dueWord()} · ${money(b.due)}</strong></div>
+ <form id="payment" class="stack">${field(t('कितने दिए? (₹)','Amount paid (₹)'),'sum',amount,'type="number" inputmode="decimal" required min=".01" max="100000000" step=".01"')}
+ ${field(t('कब दिए?','Payment date'),'when',edit?.date||today,'type="date" required min="1900-01-01" max="'+today+'"')}
+ <output class="net" aria-live="polite"></output>
+ ${s.type==='daily'&&m===currentPeriod()&&Number(today.slice(8))<b.days?'<small class="muted cutoff">'+t('आगे की डिलीवरी अपने आप जुड़ती रहेंगी।','New deliveries will keep counting.')+'</small>':''}
+ <div class="pair">${option('Cash',t('नकद दिए','Paid in cash'))}${option('UPI',t('UPI से दिए','Paid by UPI'))}</div>
+ ${option('',t('तरीका बताए बिना दर्ज करें','Save without method'))}${back}</form>`);
+ const f=$('#payment'),{sum,when}=f.elements;
+ function info(){
+  const after=paise(b.due)-paise(b.credit)+(edit?.value||0)-paise(+sum.value);
+  f.querySelector('.net').textContent=sum.validity.valid?(after<0?t('इसके बाद अग्रिम','Credit after payment'):t('इसके बाद बाकी','Due after payment'))+' · '+money(Math.abs(after)/100):'';
+ }
+ f.oninput=info;info();
+ f.onsubmit=e=>e.preventDefault();
+ f.onclick=e=>{
+  const button=e.target.closest('[data-method]');
+  if(!button||!f.isConnected||!modal.open||!f.reportValidity()||!data.includes(s))return;
+  const payment={id:edit?.id||uid(),month:m,date:when.value,method:button.dataset.method,value:paise(+sum.value)};
+  const duplicate=b.entries.some(p=>p.id!==payment.id&&p.date===payment.date&&p.value===payment.value);
+  const commit=()=>{
+   if(!data.includes(s))return;
+   modal.close();
+   const ok=change(nameOf(s)+' · '+money(payment.value/100)+' · '+t('दर्ज हुआ','Recorded'),()=>{
+    s.payments??=[];
+    if(edit)s.payments[s.payments.indexOf(edit)]=payment;
+    else s.payments.push(payment);
+    rememberCharges(s,m)
+   },true);
+   if(ok&&fromList){hideToast();overview(m,s.id)}
+   else if(ok&&edit){hideToast();paymentHistory()}
+  };
+  if(duplicate)confirmDialog(t('इतने पैसे पहले भी दर्ज हैं','Possible duplicate payment'),who+' · '+shortDate(payment.date)+' · '+money(payment.value/100)+' — '+t('क्या यह अलग भुगतान है?','Was this another payment?'),t('हाँ, अलग है','Record another'),commit);
+  else commit()
+ }
+}
+function removePayment(s,m,p,fromList){
+ if(!p||!s?.payments?.includes(p))return;
+ modal.close();
+ const ok=change(t('भुगतान हटाया','Payment removed'),()=>{
+  s.payments=s.payments.filter(v=>v.id!==p.id);
+  rememberCharges(s,m)
+ },true);
+ if(ok&&fromList){hideToast();overview(m)}
+}
+function paymentHistory(){
+ const s=active(),b=bill(s);
+ show(t('दिए हुए पैसे','Payment history'),'<p>'+esc(nameOf(s))+' · '+monthTitle()+'</p><div class="stack">'+b.entries.map(p=>
+  '<div class="pay-entry"><strong>'+money(p.value/100)+'</strong><span>'+shortDate(p.date)+' '+methodLabel(p.method)+'</span><div class="pair">'+btn('change-payment',t('सुधारें','Edit'),'soft','data-entry="'+p.id+'"')+btn('remove-payment',t('हटाएँ','Remove'),'danger','data-entry="'+p.id+'"')+'</div></div>').join('')+'</div>')
+}
+function ledgerRows(entries){
+ const rank=({b})=>b.paid?2:b.due?0:1;
+ return entries.sort((a,b)=>rank(a)-rank(b)).map(({s,b})=>{
+  const attrs='data-id="'+s.id+'" data-period="'+b.period+'"';
+  const open=btn('open-bill',art(s.icon,30)+'<span>'+esc(nameOf(s))+'<small>'+esc(statusWord(b))+'</small></span><strong>'+money(b.credit||b.due||b.amount)+'</strong>'+ic('next',17),'bill-row'+(b.paid?' closed':b.due?'':' empty-bill'),attrs);
+  const record=b.due?btn('list-pay',t('पैसे दिए','Mark paid'),'soft record',attrs+' aria-label="'+esc(t(nameOf(s)+' का भुगतान दर्ज करें','Record payment for '+nameOf(s)))+'"'):'';
+  return '<div class="ledger-line">'+open+record+'</div>'
+ }).join('')
+}
+function relevant(s,m){
+ return s.type!=='remind'&&(!s.stopped||m<=periodOf(s.stopped)||entriesFor(s,m).length||Object.keys(s.days).some(k=>periodOf(k)===m))
+}
+function overview(period=month,lastPaid=''){
+ const entries=data.filter(s=>relevant(s,period)).map(s=>({s,b:bill(s,period)}));
+ const {total,paidAmount,remaining,credit}=balance(entries.map(v=>v.b));
+ const last=data.find(s=>s.id===lastPaid),payment=last&&entriesFor(last,period).at(-1);
+ const undoRow=payment?`<div class="payment-note" role="status"><span>${esc(nameOf(last))} · ${money(payment.value/100)} ${t('दर्ज हुआ','recorded')}</span>${btn('list-undo',t('वापस करें','Undo'),'link','data-id="'+last.id+'" data-period="'+period+'" data-entry="'+payment.id+'"')}</div>`:'';
+ const step=(d,label)=>iconBtn('overview',d<0?'prev':'next',label,'icon',(d<0?period==='1000-01':period>=currentPeriod())?'disabled':'data-period="'+shift(period+'-01',d).slice(0,7)+'"');
+ const prior=period===currentPeriod()?olderBills(period):[];
+ const arrears=prior.reduce((a,v)=>a+paise(v.b.due),0);
+ const earlier=arrears?'<details class="weekly"><summary>'+t('पिछला बाकी','Earlier dues')+' · '+money(arrears/100)+'</summary>'+prior.map(({s,b})=>btn('overview',esc(nameOf(s))+' · '+monthTitle(b.period)+' · '+money(b.due),'link wide','data-period="'+b.period+'"')).join('')+'</details>':'';
+ show(monthTitle(period),`<div class="ledger-totals"><div>${dueWord()}<strong>${money(remaining)}</strong></div><div>${gotWord()}<strong>${money(paidAmount)}</strong></div></div>
+ <div class="ledger-sub">${chargeWord()} · ${money(total)}${credit?'　'+creditWord()+' · '+money(credit):''}</div>
+ ${undoRow}<div class="all-bills">${ledgerRows(entries)}</div>${earlier}`);
+ const heading=$('#heading');
+ heading.insertAdjacentHTML('beforebegin',step(-1,t('पिछला महीना','Previous month')));
+ heading.insertAdjacentHTML('afterend',step(1,t('अगला महीना','Next month')));
+ heading.parentElement.classList.add('ledger-title')
+}
+
+function specialEditor(s){
+ const config=dated(s.tariffs,today,{}).special||{};
+ return `<details class="weekly special-days"><summary>${t('किसी दिन अलग रेट या मात्रा?', 'Different price or quantity on some days?')}</summary>
+ <small class="muted">${t('खाली छोड़ने पर रोज़ वाला हिसाब लगेगा।','Leave a box empty to use the usual value.')}</small>
+ <div class="special-grid"><span></span><strong>${t('रेट','Rate')} ₹</strong><strong>${t('मात्रा','Quantity')}</strong>
+ ${weekdayNames().map((name,i)=>`<span>${name}</span>${['rate','qty'].map(k=>`<input type="number" inputmode="decimal" name="${k}${i}" value="${config[i]?.[k]??''}" aria-label="${name} ${k==='rate'?t('रेट','rate'):t('मात्रा','quantity')}" min="${k==='rate'?0:.001}" step="${k==='rate'?.01:.001}" max="999999">`).join('')}`).join('')}</div></details>`
+}
+function restEditor(s){
+ const mask=dated(s.rest,today,0);
+ return `<details class="weekly"><summary>${t('साप्ताहिक छुट्टी','Weekly holidays')}</summary><div class="weekdays rest-week">${weekdayNames().map((name,i)=>`<label><input type="checkbox" value="${1<<i}" ${(mask&(1<<i))?'checked':''}><span>${name}</span></label>`).join('')}</div><small class="muted">${t('इन दिनों की कटौती नहीं होगी। बदलाव आज से लागू होगा।','No deduction on these days. Changes start today.')}</small></details>`
+}
+function specials(form){
+ const result={};
+ for(let i=0;i<7;i++){
+  const row={};
+  for(const k of ['rate','qty']){
+   const input=form.elements[k+i];
+   if(input.value!=='')row[k]=+input.value
+  }
+  if(Object.keys(row).length)result[i]=row
+ }
+ return result
+}
+function tariffChanged(f,s){
+ const e=f.elements;
+ return s.id&&e.type.value===s.type&&['daily','count'].includes(s.type)&&
+  (+e.rate.value!==s.rate||s.type==='daily'&&(+e.qty.value!==s.qty||JSON.stringify(specials(f))!==JSON.stringify(dated(s.tariffs,today,{}).special||{})))
+}
+function applySchedule(f,s,service){
+ const kind=service.type;
+ if(!s.id||s.type!==kind){
+  delete service.tariffs;delete service.rest;
+  service.tracking=periodOf(service.first||today)
+ }
+ if(kind==='fixed'){
+  const mask=Array.from(f.querySelectorAll('.rest-week input:checked')).reduce((m,input)=>m|+input.value,0);
+  if(mask!==dated(service.rest,today,0))service.rest={...service.rest,[today]:mask}
+  return
+ }
+ if(kind==='remind')return;
+ const special=kind==='daily'?specials(f):{};
+ if(!s.id||s.type!==kind){
+  if(Object.keys(special).length)service.tariffs={[service.first||today]:{rate:service.rate,qty:service.qty,special}};
+  return
+ }
+ if(!tariffChanged(f,s))return;
+ const since=f.elements.effective.value||today;
+ const history={...s.tariffs},first=currentPeriod()+'-01';
+ if(!history[first]&&since>first){
+  const base=dated(history,first,s);
+  history[first]={rate:base.rate,qty:base.qty,special:base.special||{}}
+ }
+ for(const k of Object.keys(history))if(k>=since)delete history[k];
+ history[since]={rate:service.rate,qty:service.qty,special};
+ service.tariffs=history
+}
+function leaveSheet(s){
+ show(t('छुट्टी दर्ज करें','Record leave')+' · '+nameOf(s),`<form id="leave" class="stack">
+ <div class="pause-dates">${field(t('कब से','From'),'start',today,'type="date" required min="1900-01-01"')}${field(t('कब तक','Through'),'end',today,'type="date" required max="9999-12-31"')}</div>
+ <label class="check"><input type="checkbox" name="remove">${t('पहले दर्ज छुट्टी हटाएँ','Remove recorded leave')}</label>
+ <output class="net" aria-live="polite"></output>
+ <small class="muted">${t('साप्ताहिक छुट्टी नहीं कटेगी। आने वाले दिन तारीख आने पर गिने जाएँगे।','Weekly holidays are excluded. Future leave counts on the day.')}</small>
+ <button class="primary">${t('सेव करें','Save')}</button></form>`);
+ const form=$('#leave'),e=form.elements;
+ function plan(){
+  const a=e.start.value,b=e.end.value,clear=e.remove.checked;
+  const good=validDate(a)&&validDate(b)&&b>=a&&b<=shift(a,12);
+  const copy=clone(s),dates=[],periods=new Set();
+  if(good)for(let d=a;d<=b;d=nextDate(d)){
+   if(!holiday(s,d)&&(clear?s.days[d]===0:s.days[d]!==0)){
+    if(clear)delete copy.days[d];else copy.days[d]=0;
+    dates.push(d);periods.add(periodOf(d))
+   }
+   if(d===b)break
+  }
+  const rows=[good?dayCount(dates.length):t('एक साल तक की सही तारीखें चुनें।','Choose a valid range up to one year.')];
+  for(const m of periods){
+   const last=m+'-'+pad(countDays(m)),preview=charges(copy,m,last);
+   rows.push(monthTitle(m)+' · '+t('कटौती','Deduction')+' '+money(preview.rate-preview.amount)+' · '+t('वेतन','Salary')+' '+money(preview.amount))
+  }
+  form.querySelector('output').textContent=rows.join('\n');form.querySelector('button').disabled=!dates.length;
+  return {dates,clear,copy,periods}
+ }
+ form.oninput=()=>{if(e.start.value>e.end.value)e.end.value=e.start.value;plan()};form.onchange=plan;plan();
+ form.onsubmit=event=>{
+  event.preventDefault();
+  if(!form.isConnected||s!==active())return;
+  const {dates,clear,copy,periods}=plan();
+  if(!dates.length)return;
+  const apply=()=>{modal.close();change(nameOf(s)+' · '+dayCount(dates.length),()=>{s.days=copy.days},true)};
+  if([...periods].some(m=>s.paid[m]))confirmDialog(t('वेतन सुधारें?','Update salary?'),t('दिए हुए पैसे सुरक्षित रहेंगे।','Recorded payments will stay.'),t('सेव करें','Save'),apply);
+  else apply()
+ }
+}
+function archiveService(s){
+ if(!s||s.stopped)return;
+ const note=t('आज के बाद अपने आप गिनती बंद होगी। पुराने बिल और नंबर सेटिंग्स में मिलेंगे।','Automatic counting stops after today. Find past bills and contacts in Settings.');
+ confirmDialog(t('सेवा बंद करें?','Stop service?'),nameOf(s)+' · '+shortDate(today)+' — '+note,t('बंद करें','Stop service'),()=>{
+  change(nameOf(s)+' · '+t('सेवा बंद','Stopped'),()=>{
+   s.stopped=today;
+   if(s.id===selected)selected=data.find(x=>!x.stopped)?.id||s.id
+  },true);
+  rememberSelection();reveal()
+ })
+}
+function oldServices(){
+ show(t('बंद सेवाएँ','Stopped services'),'<div class="stack">'+data.filter(s=>s.stopped).map(s=>btn('view-old',esc(nameOf(s))+' · '+shortDate(s.stopped),'soft','data-id="'+s.id+'"')).join('')+'</div>')
+}
+function showReminder(reminders,s){
+ $('#renewals').innerHTML=reminders.filter(v=>v!==s&&v.last).map(v=>{
+  const due=v.due||shift(v.last,v.cycle);
+  const n=Math.round((date(due)-date(today))/86400000);
+  if(n>7)return '';
+  const text=n===0?t('आज रिचार्ज','Recharge today'):n<0?t('रिचार्ज बाकी','Recharge overdue'):t('रिचार्ज','Recharge');
+  return btn('renewal',ic('clock',18)+esc(nameOf(v))+' · '+text+' · '+shortDate(due),'link','data-id="'+v.id+'"')
+ }).join('')
+}
+
 const storageReady=initializeRecords();
-render();
+render();reveal();
 </script>
 <!--
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/devanagari)

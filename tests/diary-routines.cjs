@@ -34,13 +34,15 @@ try{
  pause('2028-02-27','2028-03-03');
  act('pay');act('method');
  pause('2028-02-27','2028-03-02',true);
- assert.equal(run('active().pauses["2028-02-29"]'),true);
+ assert.equal(run('active().pauses["2028-02-29"]'),undefined);
  assert.equal(run('bill(data[1]).total'),28);
  assert.equal(run('bill(active(),"2028-03","2028-03-04").total'),3);
  const paid=run('bill(active()).amount');
  run('today="2028-03-04";month="2028-03";render()');
  act('edit');el('.weekdays input[value="1"]').click();el('[name="rate"]').value='75';submit('#service');
- assert.equal(run('bill(active(),"2028-02").amount'),paid);
+ assert.equal(run('bill(active(),"2028-02").amount'),paid+65);
+ assert.equal(run('bill(active(),"2028-02").received'),paid);
+ assert.equal(run('bill(active(),"2028-02").due'),65);
  assert.equal(run('bill(active(),"2028-01").rate'),60);
  assert.equal(run('bill(active(),"2028-03","2028-03-05").total'),4);
  assert.equal(run('bill(active(),"2028-03").rate'),75);

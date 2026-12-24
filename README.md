@@ -25,9 +25,12 @@ The diary in `diary/` is a separate edition. Keep using the same address to see 
 - Milk and newspaper deliveries count automatically through today. In **Edit → Delivery days**, choose the weekdays once. Changes apply from today. Tap an individual date for an exception. Rate changes apply to the current month and later months. Earlier months keep their rates.
 - Going away? Use **Pause deliveries**, choose the dates and tick all affected services. Both dates are included. Counting resumes on the next scheduled day. Existing entries and paid months stay unchanged. Tell each vendor separately.
 - Tap the month total for the amount still due and the amount already paid. Use the arrows to review a different month without leaving the list. Tap a service to check its bill, or use **Mark paid** beside it to record a payment. Check the service, amount and month before choosing how you paid. This only records a payment. It never transfers money.
-- ₹0 entries stay available without counting as unpaid. A new delivery can make a previously empty bill due. Marking a bill paid freezes automatic deliveries for that month. Use **Undo** to reverse the last payment in the list, or reopen the paid bill to correct it.
-- A new daily service starts counting today by default. Choose an earlier start date when adding it if needed. For existing deliveries, look under **Edit → Delivery days**. Recorded exceptions and paid bills keep their entries.
-- For monthly help, tap **Mark leave today** once. Tap again to clear it. The service’s leave allowance and deduction settings determine the amount.
+- Payments reduce the balance. Record the amount and payment date, then choose cash, UPI or no method. A new delivery after payment counts automatically. For example, a ₹900 payment against ₹990 of deliveries leaves ₹90 due. A surplus covers later charges for the same service, including the next month. **Payment history** lets you edit or remove a single payment.
+- A new daily service starts today by default. Select another first delivery date when adding it. Changes to rates and daily quantities start today unless you choose another date in this month. Under **Edit**, set a special quantity or price for Sundays or other weekdays. A manually recorded quantity overrides the schedule.
+- Tap **Yesterday** for a missed entry. **Half** records half of today's usual milk quantity. Future entries count only when their dates arrive. Removing a manual exception restores the underlying pause or weekly pattern.
+- Set paid weekly holidays under **Edit** for monthly help. **Several days** previews the salary and leave deduction per month. Weekly holidays are excluded. Future months show a projection without adding money due.
+- The monthly list shows previous unpaid amounts separately, starting with the tracking month or earlier explicit entries. No previous debts are inferred from an unused default calendar. Long-cycle reminders stay separate. When you open the diary, a short reminder appears from seven days before renewal until recharged.
+- **Edit → Stop service and keep records** ends automatic counting after today. Find the service under **Settings → Stopped services**. Fixed salaries retain the full current month, subject to leave deductions. When replacing a vendor, stop the old service and add the new one to keep balances separate. Changing a phone number keeps the same service balance and requires manual WhatsApp contact selection for earlier or mixed months.
 - Open once online to cache the app. Install it from Settings on supported devices. Offline, save the bill photo and send it when connected.
 
 ### Service names and vendor numbers
@@ -39,6 +42,8 @@ Leave the vendor number blank or enter ten Indian mobile digits starting with 6,
 The diary also blocks a single digit occurring nine or ten times, repeated two- or five-digit blocks and complete counting sequences. These are local safeguards against placeholders and can reject real numbers. [Vi sells patterned numbers](https://www.myvi.in/new-connection/choose-your-fancy-mobile-numbers-online). No contact is uploaded for screening. A passing number does not establish the vendor's identity. Check the recipient before sharing. [DoT Chakshu](https://sancharsaathi.gov.in/sfc/) explains suspicious communications.
 
 ### Keeping records safe
+
+The upgrade reads version 1 backups and stores the new version separately. Close older tabs on upgrade. The previous diary and a verified migration copy are preserved. Previously settled months retain their recorded cutoffs. New charges resume after the upgrade for active services. A previously selected backup folder uses a fresh HomeTally subfolder, subject to browser permission. Settings distinguishes a verified folder copy from a requested download.
 
 The phone and desktop have separate diaries. Each edit is saved locally with a second browser copy when space allows. Where IndexedDB is available, **Settings → Earlier copies** can recover previous versions. HomeTally keeps up to 30 daily snapshots, 15 recent changes and 10 copies before major changes. Resetting the current diary or deleting a service can leave older entries in these copies and in exported files.
 
@@ -52,6 +57,10 @@ From the repository root, run the following with Node, Playwright, Chromium, jsd
 node tests/diary.cjs
 node tests/diary-locales.cjs
 node tests/diary-billing.cjs
+node tests/diary-household.cjs
+node tests/diary-upgrade.cjs
+node tests/diary-offline.cjs
+node tests/diary-share.cjs
 node tests/diary-routines.cjs
 node tests/diary-month.cjs
 node tests/diary-recovery.cjs
